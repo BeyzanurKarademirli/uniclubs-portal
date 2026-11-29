@@ -58,8 +58,9 @@ npm run dev
 - `main` korumalıdır. Doğrudan push yapılmaz, her değişiklik PR ile gelir.
 - Her iş için ayrı dal açılır: `feature/<kısa-ad>` veya `fix/<kısa-ad>`.
 - PR açıklamasına ilgili FR/NFR numarası yazılır.
-- PR birleşmeden önce en az 1 onay alır ve CI yeşil olur.
-- İnceleme eşleri: Meryem ile Beyza birbirini, Meryem Dilara'yı inceler; Beyza'nın PR'larına Dilara da bakar.
+- PR, CI kontrolleri (backend, frontend, security) yeşil olunca birleştirilir. Onay zorunlu değildir; PR'ı açan kişi kendisi birleştirebilir.
+- Her PR doğrudan `main`'e açılır, başka bir PR'ın dalına açılmaz.
+- PR açınca ekibe haber verilir; isteyen göz atıp yorum bırakabilir.
 
 ```bash
 git checkout main && git pull
@@ -67,7 +68,7 @@ git checkout -b feature/club-list-page
 # ... çalış ...
 git add . && git commit -m "Kulüp listesi sayfası eklendi"
 git push -u origin feature/club-list-page
-# GitHub'da PR aç
+# GitHub'da PR aç, CI yeşil olunca Merge
 ```
 
 ## Testler
