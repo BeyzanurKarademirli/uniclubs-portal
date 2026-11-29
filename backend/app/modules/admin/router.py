@@ -1,0 +1,118 @@
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.deps import require_role
+from app.modules.admin import service
+from app.modules.admin.schemas import (
+    AuditPage,
+    StudentCreate,
+    StudentOut,
+    StudentPage,
+    StudentUpdate,
+)
+from app.modules.auth.models import User
+
+router = APIRouter(tags=["admin"])
+ADMIN = require_role("admin")
+
+
+class RejectIn(BaseModel):
+    reason: str = Field(default="", max_length=500)
+
+
+@router.get("/admin/stats")
+def stats(_: User = Depends(ADMIN), db: Session = Depends(get_db)):
+    return service.stats(db)
+
+
+@router.get("/admin/pending")
+def pending(_: User = Depends(ADMIN), db: Session = Depends(get_db)):
+    return service.pending(db)
+
+
+@router.post("/events/{event_id}/reject", status_code=204)
+def reject_event(
+    event_id: int,
+    request: Request,
+    data: RejectIn | None = None,
+    admin: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    service.reject_event(db, admin, event_id, data.reason if data else "", request)
+
+
+@router.get("/admin/audit-log", response_model=AuditPage)
+def audit_log(
+    actor_id: int | None = None,
+    action: str | None = None,
+    target_type: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=200),
+    _: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    items, total = service.list_audit(
+        db,
+        actor_id=actor_id,
+        action=action,
+        target_type=target_type,
+        date_from=date_from,
+        date_to=date_to,
+        page=page,
+        size=size,
+    )
+    return AuditPage(items=items, total=total, page=page, size=size)
+
+
+@router.get("/students", response_model=StudentPage)
+def list_students(
+    q: str | None = None,
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
+    _: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    items, total = service.list_students(db, q, page, size)
+    return StudentPage(items=items, total=total, page=page, size=size)
+
+
+@router.get("/students/{student_id}", response_model=StudentOut)
+def get_student(student_id: int, _: User = Depends(ADMIN), db: Session = Depends(get_db)):
+    return service.get_student(db, student_id)
+
+
+@router.post("/students", response_model=StudentOut, status_code=201)
+def create_student(
+    data: StudentCreate,
+    request: Request,
+    admin: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    return service.create_student(db, admin, data, request)
+
+
+@router.patch("/students/{student_id}", response_model=StudentOut)
+def update_student(
+    student_id: int,
+    data: StudentUpdate,
+    request: Request,
+    admin: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    return service.update_student(db, admin, student_id, data, request)
+
+
+@router.delete("/students/{student_id}", status_code=204)
+def delete_student(
+    student_id: int,
+    request: Request,
+    admin: User = Depends(ADMIN),
+    db: Session = Depends(get_db),
+):
+    service.delete_student(db, admin, student_id, request)

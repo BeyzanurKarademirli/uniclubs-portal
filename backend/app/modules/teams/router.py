@@ -1,0 +1,86 @@
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.deps import current_student, current_user, optional_user
+from app.modules.auth.models import Student, User
+from app.modules.teams import service
+from app.modules.teams.schemas import (
+    Competition,
+    JoinIn,
+    JoinRequestOut,
+    TeamCreate,
+    TeamOut,
+    TeamPage,
+)
+
+router = APIRouter(prefix="/teams", tags=["teams"])
+
+
+@router.get("", response_model=TeamPage)
+def list_(
+    competition: Competition | None = None,
+    role: str | None = None,
+    status: str | None = Query(None, pattern="^(open|closed)$"),
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
+    user: User | None = Depends(optional_user),
+    db: Session = Depends(get_db),
+):
+    rows, total = service.list_(
+        db, competition=competition, role=role, status=status, page=page, size=size
+    )
+    return TeamPage(
+        items=[service.to_out(db, t, user) for t in rows], total=total, page=page, size=size
+    )
+
+
+@router.get("/{team_id}", response_model=TeamOut)
+def get(team_id: int, user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
+    return service.to_out(db, service._get(db, team_id), user)
+
+
+@router.post("", response_model=TeamOut, status_code=201)
+def create(
+    data: TeamCreate,
+    st: Student = Depends(current_student),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    return service.to_out(db, service.create(db, st, data), user)
+
+
+@router.post("/{team_id}/join", status_code=201)
+def join(
+    team_id: int,
+    data: JoinIn,
+    st: Student = Depends(current_student),
+    db: Session = Depends(get_db),
+):
+    service.join(db, st, team_id, data.message)
+    return {"status": "pending"}
+
+
+@router.get("/{team_id}/requests", response_model=list[JoinRequestOut])
+def requests_(team_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return service.requests_of(db, user, team_id)
+
+
+@router.post("/requests/{request_id}/approve")
+def approve(request_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return {"status": service.decide(db, user, request_id, True).status}
+
+
+@router.post("/requests/{request_id}/reject")
+def reject(request_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return {"status": service.decide(db, user, request_id, False).status}
+
+
+@router.delete("/{team_id}", status_code=204)
+def delete(
+    team_id: int,
+    request: Request,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    service.delete(db, user, team_id, request)
