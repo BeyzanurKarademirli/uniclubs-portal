@@ -1,14 +1,16 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-pydantic>=2.8
-pydantic-settings>=2.4
-email-validator>=2.2
-SQLAlchemy>=2.0
-alembic>=1.13
-bcrypt>=4.2
-PyJWT>=2.9
-itsdangerous>=2.2
-python-multipart>=0.0.9
-qrcode[pil]>=7.4
-reportlab>=4.2
-Pillow>=10.4
+# Doğrudan bağımlılıklar tam sürümle sabitlenir (T8). Güncelleme: sürümü değiştirip
+# `pip install -r requirements-dev.txt && pytest && pip-audit -r requirements.txt` ile PR açın.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+email-validator==2.4.0
+SQLAlchemy==2.1.9
+alembic==1.20.1
+bcrypt==5.0.0
+PyJWT==2.15.1
+itsdangerous==2.2.0
+python-multipart==0.0.34
+qrcode[pil]==8.2
+reportlab==5.1.2
+Pillow==13.0.0

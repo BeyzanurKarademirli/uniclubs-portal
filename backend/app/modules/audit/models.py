@@ -22,8 +22,26 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
 
 
+# Saklama süresi (NFR-15) dolan kayıtları yalnızca `cli.prune_notifications --all` siler;
+# bunun için oturumda bu bayrağı açık olarak işaretler.
+RETENTION_FLAG = "audit_retention_delete"
+
+
 @event.listens_for(Session, "before_flush")
 def _audit_append_only(session, _ctx, _inst):
     for obj in list(session.dirty) + list(session.deleted):
         if isinstance(obj, AuditLog):
             raise ValueError("AuditLog salt eklemelidir; güncelleme/silme yasak")
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _audit_no_bulk(state):
+    """Toplu UPDATE/DELETE de engellenir (§10); ORM nesne kontrolünü atlatamaz."""
+    if not (state.is_update or state.is_delete):
+        return
+    targets = {m.class_ for m in state.all_mappers}
+    if AuditLog not in targets:
+        return
+    if state.is_delete and state.session.info.get(RETENTION_FLAG):
+        return
+    raise ValueError("AuditLog salt eklemelidir; toplu güncelleme/silme yasak")

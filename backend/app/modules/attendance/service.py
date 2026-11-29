@@ -5,15 +5,14 @@ from io import BytesIO
 import qrcode
 from fastapi import Request
 from itsdangerous import BadSignature, URLSafeSerializer
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.modules.attendance import repository as repo
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
-from app.modules.clubs.models import Club
 from app.modules.events.models import Event, EventRegistration
 from app.modules.events.service import now_tr, start_of
 
@@ -47,14 +46,14 @@ def registration_qr_png(event_id: int) -> bytes:
 
 
 def _event(db: Session, event_id: int) -> Event:
-    e = db.get(Event, event_id)
+    e = repo.get_event(db, event_id)
     if not e or not e.is_approved:
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
 
 
 def authorize(db: Session, user: User, e: Event) -> None:
-    club = db.get(Club, e.club_id)
+    club = repo.get_club(db, e.club_id)
     if user.role != "admin" and not (club and club.manager_id == user.id):
         raise AppError(403, "forbidden", "Başka kulübün etkinliğini yönetemezsiniz")
 
@@ -104,13 +103,7 @@ def check_in(db: Session, student: Student, event_id: int, token: str) -> EventR
         raise AppError(403, "invalid_token", "QR geçersiz veya süresi dolmuş")
     if not is_open(e):
         raise AppError(409, "attendance_closed", "Yoklama açık değil")
-    reg = db.scalar(
-        select(EventRegistration).where(
-            EventRegistration.event_id == event_id,
-            EventRegistration.student_id == student.id,
-            EventRegistration.status == "registered",
-        )
-    )
+    reg = repo.active_registration(db, event_id, student.id)
     if not reg:
         raise AppError(403, "not_registered", "Bu etkinliğe kayıtlı değilsiniz")
     if not reg.attended:  # idempotent: ikinci okutmada attended_at değişmez
@@ -126,13 +119,7 @@ def manual_mark(
 
     e = _event(db, event_id)
     authorize(db, user, e)
-    reg = db.scalar(
-        select(EventRegistration).where(
-            EventRegistration.event_id == event_id,
-            EventRegistration.student_id == student_id,
-            EventRegistration.status == "registered",
-        )
-    )
+    reg = repo.active_registration(db, event_id, student_id)
     if not reg:
         raise AppError(404, "not_found", "Kayıt bulunamadı")
     if reg.attended != attended:

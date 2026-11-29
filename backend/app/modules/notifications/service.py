@@ -1,10 +1,11 @@
-from sqlalchemy import event, select
+from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from app.core import mailer
 from app.core.config import get_settings
-from app.core.database import count
-from app.modules.auth.models import User
+from app.core.errors import AppError
+from app.core.pagination import PageParams, paginate_scalars
+from app.modules.notifications import repository as repo
 from app.modules.notifications.models import Notification, NotificationPreference
 
 TYPES = {
@@ -33,24 +34,13 @@ def notify(
     n = Notification(
         user_id=user_id, type=type, title=title, body=body, url=url, dedupe_key=dedupe_key
     )
-    if dedupe_key:
-        exists = db.scalar(
-            select(Notification.id).where(
-                Notification.user_id == user_id, Notification.dedupe_key == dedupe_key
-            )
-        )
-        if exists:
-            return None  # aynı olay iki kez bildirim üretmez (FR-40)
+    if dedupe_key and repo.dedupe_exists(db, user_id, dedupe_key):
+        return None  # aynı olay iki kez bildirim üretmez (FR-40)
     # SAVEPOINT kullanılmaz: pysqlite'ta işlem başlamadan açılan savepoint dış işlemden
     # bağımsız commit olur. Yarış için benzersiz kısıt (user, dedupe_key) son güvencedir.
     db.add(n)
-    pref = db.scalar(
-        select(NotificationPreference.email_enabled).where(
-            NotificationPreference.user_id == user_id
-        )
-    )
-    if pref is not False:
-        email = db.scalar(select(User.email).where(User.id == user_id))
+    if repo.email_enabled(db, user_id) is not False:
+        email = repo.email_of(db, user_id)
         if email:
             db.info.setdefault("pending_emails", []).append((email, title, body))
     return n
@@ -69,23 +59,42 @@ def _drop_emails(session: Session) -> None:
 
 
 def unread_count(db: Session, user_id: int) -> int:
-    from sqlalchemy import func
+    return repo.unread_count(db, user_id)
 
-    return count(
-        db,
-        select(func.count())
-        .select_from(Notification)
-        .where(Notification.user_id == user_id, Notification.is_read.is_(False)),
-    )
+
+def list_(db: Session, user_id: int, unread_only: bool, p: PageParams):
+    return paginate_scalars(db, repo.list_stmt(user_id, unread_only), p)
+
+
+def mark_read(db: Session, user_id: int, notif_id: int) -> Notification:
+    n = repo.get(db, notif_id)
+    if not n or n.user_id != user_id:
+        raise AppError(404, "not_found", "Bildirim bulunamadı")
+    n.is_read = True
+    db.commit()
+    return n
+
+
+def mark_all_read(db: Session, user_id: int) -> None:
+    repo.mark_all_read(db, user_id)
+    db.commit()
 
 
 def get_prefs(db: Session, user_id: int) -> NotificationPreference:
-    p = db.scalar(select(NotificationPreference).where(NotificationPreference.user_id == user_id))
+    """Okuma yazmaz (§4): kayıt yoksa varsayılan (e-posta açık) döner, kaydedilmez."""
+    return repo.get_prefs(db, user_id) or NotificationPreference(
+        user_id=user_id, email_enabled=True
+    )
+
+
+def set_prefs(db: Session, user_id: int, email_enabled: bool) -> NotificationPreference:
+    p = repo.get_prefs(db, user_id)
     if not p:
         p = NotificationPreference(user_id=user_id)
         db.add(p)
-        db.commit()
+    p.email_enabled = email_enabled
+    db.commit()
     return p
 
 
-__all__ = ["notify", "unread_count", "get_prefs", "get_settings"]
+__all__ = ["notify", "unread_count", "get_prefs", "set_prefs", "get_settings"]

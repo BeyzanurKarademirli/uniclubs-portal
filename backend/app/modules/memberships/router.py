@@ -3,9 +3,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import current_student, require_role
+from app.core.pagination import Page, Paging
 from app.modules.auth.models import Student, User
 from app.modules.memberships import service
-from app.modules.memberships.schemas import CoreApplicationOut, CoreApplyIn, MemberOut
+from app.modules.memberships.schemas import (
+    CoreApplicationOut,
+    CoreApplyIn,
+    MemberOut,
+    MyCoreApplicationOut,
+)
 
 router = APIRouter(tags=["memberships"])
 MGR = require_role("club_manager", "admin")
@@ -22,9 +28,10 @@ def leave(club_id: int, st: Student = Depends(current_student), db: Session = De
     service.leave(db, st, club_id)
 
 
-@router.get("/clubs/{club_id}/members", response_model=list[MemberOut])
-def members(club_id: int, user: User = Depends(MGR), db: Session = Depends(get_db)):
-    return service.list_members(db, user, club_id)
+@router.get("/clubs/{club_id}/members", response_model=Page[MemberOut])
+def members(club_id: int, p: Paging, user: User = Depends(MGR), db: Session = Depends(get_db)):
+    items, total = service.list_members(db, user, club_id, p)
+    return Page[MemberOut](items=items, total=total, page=p.page, size=p.size)
 
 
 @router.delete("/clubs/{club_id}/members/{student_id}", status_code=204)
@@ -48,9 +55,23 @@ def core_apply(
     return service.core_apply(db, st, club_id, data.department)
 
 
-@router.get("/clubs/{club_id}/core-team/applications", response_model=list[CoreApplicationOut])
-def core_list(club_id: int, user: User = Depends(MGR), db: Session = Depends(get_db)):
-    return service.list_applications(db, user, club_id)
+@router.get("/clubs/{club_id}/core-team/applications", response_model=Page[CoreApplicationOut])
+def core_list(club_id: int, p: Paging, user: User = Depends(MGR), db: Session = Depends(get_db)):
+    items, total = service.list_applications(db, user, club_id, p)
+    return Page[CoreApplicationOut](
+        items=[CoreApplicationOut.model_validate(a) for a in items],
+        total=total,
+        page=p.page,
+        size=p.size,
+    )
+
+
+@router.get("/students/me/core-team-applications", response_model=Page[MyCoreApplicationOut])
+def my_core_applications(
+    p: Paging, st: Student = Depends(current_student), db: Session = Depends(get_db)
+):
+    items, total = service.my_applications(db, st, p)
+    return Page[MyCoreApplicationOut](items=items, total=total, page=p.page, size=p.size)
 
 
 @router.post("/core-team/{app_id}/approve", response_model=CoreApplicationOut)

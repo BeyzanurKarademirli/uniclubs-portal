@@ -1,9 +1,8 @@
 import threading
 
+import pytest
 from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
 
-from app.core.database import Base, make_engine
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import Student
 from app.modules.notifications.models import Notification
@@ -62,12 +61,13 @@ def test_private_meeting_hidden_from_visitor_fr35(client, db_session):
         json={**M, "title": "Gizli", "is_public": False},
         headers=h,
     )
-    assert len(client.get(f"/api/v1/clubs/{a.id}/meetings").json()) == 2  # yönetici hepsini görür
+    url = f"/api/v1/clubs/{a.id}/meetings"
+    assert client.get(url).json()["total"] == 2  # yönetici hepsini görür
     client.cookies.clear()
-    pub = client.get(f"/api/v1/clubs/{a.id}/meetings").json()
+    pub = client.get(url).json()["items"]
     assert [m["title"] for m in pub] == ["Haftalık toplantı"]
     login(client, "mb@x.edu")  # başka kulüp yöneticisi de gizliyi görmez
-    assert len(client.get(f"/api/v1/clubs/{a.id}/meetings").json()) == 1
+    assert client.get(url).json()["total"] == 1
 
 
 def test_meetings_unapproved_club_404_for_visitor(client, db_session):
@@ -151,7 +151,7 @@ def test_requests_visible_only_to_owner(client, db_session):
     login(client, "b@x.edu")
     assert client.get(f"/api/v1/teams/{tid}/requests").status_code == 403
     login(client, "owner@x.edu")
-    r = client.get(f"/api/v1/teams/{tid}/requests").json()
+    r = client.get(f"/api/v1/teams/{tid}/requests").json()["items"]
     assert r[0]["student_name"] == "A" and r[0]["status"] == "pending"
 
 
@@ -237,10 +237,9 @@ def test_fr33_admin_removes_with_audit_owner_removes_without(client, db_session)
     assert db_session.query(AuditLog).filter_by(action="team.remove").count() == 1
 
 
-def test_concurrent_approvals_never_exceed_needed_count(tmp_path):
-    engine = make_engine(f"sqlite:///{tmp_path}/t.db")
-    Base.metadata.create_all(engine)
-    S = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+@pytest.mark.concurrency
+def test_concurrent_approvals_never_exceed_needed_count(concurrent_db):
+    S = concurrent_db
     with S() as db:
         owner = mk_student(db, "owner@x.edu")
         mk_student(db, "adm@x.edu", "admin")

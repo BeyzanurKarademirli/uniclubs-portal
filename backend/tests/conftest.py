@@ -2,6 +2,7 @@ import os
 import tempfile
 
 os.environ.setdefault("MEDIA_DIR", tempfile.mkdtemp(prefix="uc-media-"))
+os.environ["MAINTENANCE_INTERVAL_SECONDS"] = "0"  # testlerde arka plan bakım döngüsü kapalı
 
 import pytest
 from fastapi.testclient import TestClient
@@ -90,3 +91,18 @@ def mk_student(db, email, role="student", name="Öğrenci"):
     db.add(Student(user_id=u.id, full_name=name, email=email))
     db.commit()
     return u
+
+
+@pytest.fixture()
+def concurrent_db(tmp_path):
+    """Eşzamanlılık testleri için gerçek, çok bağlantılı veritabanı (NFR-12, TC-08).
+
+    `TEST_POSTGRES_URL` tanımlıysa (CI adım 3) PostgreSQL'de, değilse dosya SQLite'ta çalışır.
+    """
+    url = os.environ.get("TEST_POSTGRES_URL") or f"sqlite:///{tmp_path}/concurrency.db"
+    engine = make_engine(url)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    Base.metadata.drop_all(engine)
+    engine.dispose()

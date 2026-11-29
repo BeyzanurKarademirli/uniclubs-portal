@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import current_student, current_user, optional_user
+from app.core.pagination import Page, Paging
 from app.modules.auth.models import Student, User
 from app.modules.teams import service
 from app.modules.teams.schemas import (
@@ -22,22 +23,20 @@ def list_(
     competition: Competition | None = None,
     role: str | None = None,
     status: str | None = Query(None, pattern="^(open|closed)$"),
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    *,
+    p: Paging,
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
 ):
-    rows, total = service.list_(
-        db, competition=competition, role=role, status=status, page=page, size=size
-    )
+    rows, total = service.list_(db, p, competition=competition, role=role, status=status)
     return TeamPage(
-        items=[service.to_out(db, t, user) for t in rows], total=total, page=page, size=size
+        items=service.to_out_many(db, rows, user), total=total, page=p.page, size=p.size
     )
 
 
 @router.get("/{team_id}", response_model=TeamOut)
 def get(team_id: int, user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
-    return service.to_out(db, service._get(db, team_id), user)
+    return service.to_out(db, service.get(db, team_id), user)
 
 
 @router.post("", response_model=TeamOut, status_code=201)
@@ -61,9 +60,12 @@ def join(
     return {"status": "pending"}
 
 
-@router.get("/{team_id}/requests", response_model=list[JoinRequestOut])
-def requests_(team_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return service.requests_of(db, user, team_id)
+@router.get("/{team_id}/requests", response_model=Page[JoinRequestOut])
+def requests_(
+    team_id: int, p: Paging, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    items, total = service.requests_of(db, user, team_id, p)
+    return Page[JoinRequestOut](items=items, total=total, page=p.page, size=p.size)
 
 
 @router.post("/requests/{request_id}/approve")

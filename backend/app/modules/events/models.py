@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import (
     CheckConstraint,
@@ -11,6 +11,7 @@ from sqlalchemy import (
     Text,
     Time,
     UniqueConstraint,
+    event,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -35,6 +36,10 @@ class Event(Base):
     image: Mapped[str | None] = mapped_column(String(255))
     gallery_url: Mapped[str | None] = mapped_column(String(500))
     attendance_open_until: Mapped[datetime | None] = mapped_column(DateTime)
+    # event_date/event_time/duration_minutes'tan türetilir (TR yerel saat, app/core/clock.py);
+    # durum filtreleri bu iki sütunla SQL'de hesaplanır, GET isteği hiçbir şey yazmaz.
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     club = relationship("Club")
@@ -43,6 +48,18 @@ class Event(Base):
         CheckConstraint("max_participants > 0", name="ck_event_capacity"),
         Index("ix_events_status_date", "status", "event_date"),
     )
+
+
+def fill_times(e: "Event") -> None:
+    if e.event_date is not None and e.event_time is not None:
+        e.starts_at = datetime.combine(e.event_date, e.event_time)
+        e.ends_at = e.starts_at + timedelta(minutes=e.duration_minutes or 120)
+
+
+@event.listens_for(Event, "before_insert")
+@event.listens_for(Event, "before_update")
+def _derive_times(_mapper, _conn, target: Event) -> None:
+    fill_times(target)
 
 
 class EventRegistration(Base):

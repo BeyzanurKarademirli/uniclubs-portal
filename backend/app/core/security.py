@@ -23,10 +23,11 @@ def verify_password(pw: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(email: str, role: str) -> str:
+def create_access_token(user_id: int, role: str) -> str:
+    """`sub` = kullanıcı kimliği: e-posta değişse de oturum geçerli kalır (M01)."""
     s = get_settings()
     exp = datetime.now(UTC) + timedelta(minutes=s.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": email, "role": role, "exp": exp}, s.SECRET_KEY, ALGO)
+    return jwt.encode({"sub": str(user_id), "role": role, "exp": exp}, s.SECRET_KEY, ALGO)
 
 
 def decode_access_token(token: str) -> dict | None:

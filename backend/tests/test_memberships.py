@@ -53,7 +53,8 @@ def test_manager_lists_own_not_other_club(client, db_session):
     client.post(f"/api/v1/clubs/{a.id}/join", headers=sh)
     login(client, "ma@x.edu")
     r = client.get(f"/api/v1/clubs/{a.id}/members")
-    assert r.status_code == 200 and r.json()[0]["full_name"] == "Ali"
+    assert r.status_code == 200 and r.json()["items"][0]["full_name"] == "Ali"
+    assert r.json()["total"] == 1 and r.json()["page"] == 1
     assert client.get(f"/api/v1/clubs/{b.id}/members").status_code == 403
 
 

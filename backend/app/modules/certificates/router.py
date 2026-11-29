@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import current_user
+from app.core.pagination import Page, Paging
 from app.modules.auth.models import User
 from app.modules.certificates import service
 
@@ -26,9 +27,10 @@ class VerifyOut(BaseModel):
     event_date: date
 
 
-@router.get("/me", response_model=list[CertOut])
-def mine(user: User = Depends(current_user), db: Session = Depends(get_db)):
-    return service.my_certificates(db, user)
+@router.get("/me", response_model=Page[CertOut])
+def mine(p: Paging, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    items, total = service.my_certificates(db, user, p)
+    return Page[CertOut](items=items, total=total, page=p.page, size=p.size)
 
 
 @router.get("/verify/{code}", response_model=VerifyOut)

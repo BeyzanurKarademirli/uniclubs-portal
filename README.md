@@ -44,6 +44,8 @@ python -m cli.create_admin e-posta@firat.edu.tr "Parola123!"   # gerçek admin h
 
 Windows'ta kısa yol: `backend\calistir_windows.bat` dosyasına çift tıklayın (kurulum + migration + seed + sunucu).
 Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları ve bilinen sınırlar: `backend/NOTES.md`.
+Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir çalışır;
+ayrı bir zamanlayıcı gerekmez. Mimari kararlar: `docs/adr/`.
 
 **Ön yüz** (http://localhost:5173):
 
@@ -91,5 +93,8 @@ git push -u origin feature/club-list-page
 
 ```bash
 cd backend  && ruff check . && black --check . && mypy app && pytest
+cd backend  && python -m cli.export_openapi --check   # openapi.json güncel mi
+# eşzamanlılık testlerini PostgreSQL'de koşmak için (CI bunu kendisi yapar):
+# TEST_POSTGRES_URL=postgresql+psycopg://kullanici:parola@localhost:5432/uc_test pytest -m concurrency
 cd frontend && npm run lint && npm run typecheck && npm test && npm audit
 ```

@@ -35,6 +35,8 @@ class ProfileOut(BaseModel):
 
 class ProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    email: EmailStr | None = None
+    student_id: str | None = Field(default=None, max_length=30)
     department: str | None = None
     faculty: str | None = None
     grade: int | None = Field(default=None, ge=1, le=8)

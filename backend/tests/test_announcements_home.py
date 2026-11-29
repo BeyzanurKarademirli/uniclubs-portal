@@ -187,7 +187,8 @@ def test_popular_clubs_and_my_clubs(client, db_session):
     client.post(f"/api/v1/clubs/{b.id}/join", headers=h)
     out = client.get("/api/v1/stats/home").json()
     assert out["popular_clubs"][0] == {"id": a.id, "name": "A", "members": 2}
-    assert [c["name"] for c in client.get("/api/v1/students/me/clubs").json()] == ["A", "B"]
+    page = client.get("/api/v1/students/me/clubs").json()
+    assert [c["name"] for c in page["items"]] == ["A", "B"] and page["total"] == 2
     client.cookies.clear()
     assert client.get("/api/v1/students/me/clubs").status_code == 401
 
@@ -200,10 +201,19 @@ def test_home_stats_cache_ttl(client, db_session):
     cfg.STATS_CACHE_SECONDS = 300
     service.clear_cache()
     try:
+        from sqlalchemy import insert
+
+        from app.modules.clubs.models import Club
+
         a, _ = world(db_session)
         assert client.get("/api/v1/stats/home").json()["counts"]["clubs"] == 2
-        mk_club(db_session, "C")
+        # ORM dışı (izlenmeyen) değişiklik: TTL dolana kadar önbellekten gelir
+        db_session.execute(insert(Club).values(name="Ham", is_approved=True))
+        db_session.commit()
         assert client.get("/api/v1/stats/home").json()["counts"]["clubs"] == 2  # önbellekten
+        # ana sayfayı etkileyen ORM değişikliği commit edilince önbellek hemen temizlenir
+        mk_club(db_session, "C")
+        assert client.get("/api/v1/stats/home").json()["counts"]["clubs"] == 4
     finally:
         cfg.STATS_CACHE_SECONDS = 0
         service.clear_cache()

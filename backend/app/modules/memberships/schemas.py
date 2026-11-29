@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict
 
 from app.modules.clubs.models import CORE_TEAM_DEPARTMENTS  # noqa: F401
@@ -21,3 +23,12 @@ class CoreApplicationOut(BaseModel):
     student_id: int
     department: str
     status: str
+
+
+class MyCoreApplicationOut(BaseModel):
+    id: int
+    club_id: int
+    club_name: str
+    department: str
+    status: str  # pending | approved | rejected
+    applied_at: datetime
