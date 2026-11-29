@@ -126,20 +126,46 @@ test("yazma isteklerinde CSRF başlığı gönderilir, çıkışta kullanıcı s
   expect(logout?.headers.get("X-CSRF-Token")).toBe("tok-1");
 });
 
-test("kayıt QR sayfası: kontenjan doluysa bekleme listesine alır", async () => {
+test("kayıt QR sayfası: kontenjan doluysa backend bekleme listesine alır (202)", async () => {
   mockApi(({ method, path }) => {
     if (path === "/api/v1/users/me") return { body: ME };
     if (path === "/api/v1/events/5") return { body: EVENT };
     if (method === "POST" && path === "/api/v1/events/5/registrations")
-      return { status: 409, body: { code: "event_full", message: "Kontenjan dolu" } };
-    if (method === "POST" && path === "/api/v1/events/5/waitlist") return { body: { position: 3 } };
+      return { status: 202, body: { event_id: 5, status: "waiting", attended: false, position: 3 } };
     return { status: 404 };
   });
   renderAt("/events/5/register");
   expect(await screen.findByRole("heading", { name: "AI Workshop" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Register for this event" }));
-  await userEvent.click(await screen.findByRole("button", { name: "Join the waitlist" }));
   expect(await screen.findByText("Waitlist #3")).toBeInTheDocument();
+  expect(screen.queryByText("Registered")).not.toBeInTheDocument();
+});
+
+test("kayıt QR sayfası: yer varsa kayıt olur (201)", async () => {
+  mockApi(({ method, path }) => {
+    if (path === "/api/v1/users/me") return { body: ME };
+    if (path === "/api/v1/events/5") return { body: EVENT };
+    if (method === "POST" && path === "/api/v1/events/5/registrations")
+      return { status: 201, body: { event_id: 5, status: "registered", attended: false, position: null } };
+    return { status: 404 };
+  });
+  renderAt("/events/5/register");
+  await userEvent.click(await screen.findByRole("button", { name: "Register for this event" }));
+  expect(await screen.findByText("Registered")).toBeInTheDocument();
+});
+
+test("bekleme listesindeyken QR tekrar okutulursa sırası gösterilir", async () => {
+  mockApi(({ method, path }) => {
+    if (path === "/api/v1/users/me") return { body: ME };
+    if (path === "/api/v1/events/5") return { body: EVENT };
+    if (method === "POST" && path === "/api/v1/events/5/registrations")
+      return { status: 409, body: { code: "already_waiting", message: "zaten" } };
+    if (path === "/api/v1/events/5/waitlist/me") return { body: { position: 2 } };
+    return { status: 404 };
+  });
+  renderAt("/events/5/register");
+  await userEvent.click(await screen.findByRole("button", { name: "Register for this event" }));
+  expect(await screen.findByText("Waitlist #2")).toBeInTheDocument();
 });
 
 test("yoklama sayfası token'ı backend'e gönderir", async () => {
