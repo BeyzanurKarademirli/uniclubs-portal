@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type Status = "registered" | "waitlisted" | "full" | "ended" | "pending";
+export type Status = "registered" | "waiting" | "full" | "ended" | "pending";
 
 /** Kayıt/etkinlik durum rozeti (doküman Bölüm 14, ilke 3). */
 export default function StatusBadge({ status, position }: { status: Status; position?: number }) {

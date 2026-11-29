@@ -10,4 +10,11 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// <html lang> arayüz diliyle aynı olmalı (ekran okuyucular ve büyük harf dönüşümü için).
+const syncLang = (lng: string) => {
+  if (typeof document !== "undefined") document.documentElement.lang = lng;
+};
+syncLang(i18n.language);
+i18n.on("languageChanged", syncLang);
+
 export default i18n;

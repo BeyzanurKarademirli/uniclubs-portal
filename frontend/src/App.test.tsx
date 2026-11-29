@@ -11,9 +11,9 @@ function renderAt(path: string, user: User | null = null) {
   );
 }
 
-const student: User = { id: 1, name: "Ayşe", role: "student" };
-const manager: User = { id: 2, name: "Ali", role: "club_manager" };
-const admin: User = { id: 3, name: "Admin", role: "admin" };
+const student: User = { id: 1, email: "a@x.edu", full_name: "Ayşe", role: "student" };
+const manager: User = { id: 2, email: "b@x.edu", full_name: "Ali", role: "club_manager" };
+const admin: User = { id: 3, email: "c@x.edu", full_name: "Admin", role: "admin" };
 
 test("ana sayfa herkese açık", () => {
   renderAt("/");

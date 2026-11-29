@@ -1,31 +1,41 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { api, ApiError, unwrap } from "../api/client";
 
 export type Role = "student" | "club_manager" | "admin";
 
 export interface User {
   id: number;
-  name: string;
+  email: string;
   role: Role;
+  full_name: string | null;
+}
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  full_name: string;
+  student_id?: string;
 }
 
 interface AuthContextValue {
   user: User | null;
-  setUser: (user: User | null) => void;
+  /** İlk açılışta /users/me cevabı beklenirken true. */
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (data: RegisterInput) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-/**
- * Backend hazır olana kadar giriş yapılmış kullanıcı yoktur.
- * Geliştirmede sayfaları rol ile denemek için frontend/.env.local içine
- * VITE_DEV_ROLE=student | club_manager | admin yazılabilir (yalnızca `npm run dev`).
- */
-function devUser(): User | null {
-  const role = import.meta.env.DEV ? import.meta.env.VITE_DEV_ROLE : undefined;
-  if (role === "student" || role === "club_manager" || role === "admin") {
-    return { id: 0, name: `Dev ${role}`, role };
+async function fetchMe(): Promise<User | null> {
+  try {
+    const me = unwrap(await api.GET("/api/v1/users/me"));
+    return { id: me.id, email: me.email, role: me.role as Role, full_name: me.full_name ?? null };
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return null;
+    throw e;
   }
-  return null;
 }
 
 export function AuthProvider({
@@ -33,12 +43,51 @@ export function AuthProvider({
   initialUser,
 }: {
   children: ReactNode;
+  /** Testler için: verilirse backend'e sorulmaz. */
   initialUser?: User | null;
 }) {
-  const [user, setUser] = useState<User | null>(
-    initialUser !== undefined ? initialUser : devUser(),
+  const [user, setUser] = useState<User | null>(initialUser ?? null);
+  const [loading, setLoading] = useState(initialUser === undefined);
+
+  useEffect(() => {
+    if (initialUser !== undefined) return;
+    fetchMe()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  }, [initialUser]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    unwrap(await api.POST("/api/v1/auth/login", { body: { email, password } }));
+    setUser(await fetchMe());
+  }, []);
+
+  const register = useCallback(
+    async (data: RegisterInput) => {
+      unwrap(
+        await api.POST("/api/v1/auth/register", {
+          // department/faculty backend'de varsayılanlı; profil sayfasından sonra doldurulur.
+          body: { ...data, department: "General", faculty: "" },
+        }),
+      );
+      await login(data.email, data.password);
+    },
+    [login],
   );
-  return <AuthContext.Provider value={{ user, setUser }}>{children}</AuthContext.Provider>;
+
+  const logout = useCallback(async () => {
+    try {
+      await api.POST("/api/v1/auth/logout");
+    } finally {
+      setUser(null);
+    }
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

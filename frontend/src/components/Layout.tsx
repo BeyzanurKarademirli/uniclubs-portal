@@ -5,7 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 
 export default function Layout() {
   const { t } = useTranslation();
-  const { user, setUser } = useAuth();
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const [lastPath, setLastPath] = useState(location.pathname);
@@ -68,7 +68,7 @@ export default function Layout() {
             </ul>
             <div className="site-nav__auth">
               {user ? (
-                <button type="button" className="btn btn--ghost" onClick={() => setUser(null)}>
+                <button type="button" className="btn btn--ghost" onClick={() => void logout()}>
                   {t("nav.logout")}
                 </button>
               ) : (

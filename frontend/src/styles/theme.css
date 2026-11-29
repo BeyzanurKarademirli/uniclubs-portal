@@ -257,7 +257,7 @@ h1 {
 .badge--registered {
   color: var(--color-success);
 }
-.badge--waitlisted,
+.badge--waiting,
 .badge--pending {
   color: var(--color-warning);
 }
@@ -273,4 +273,85 @@ h1 {
   padding: var(--space-3) 0;
   color: var(--color-text-muted);
   font-size: 0.875rem;
+}
+
+/* Formlar */
+.auth-card,
+.action-card {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+.field small {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.field input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 400;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.field input:focus-visible {
+  border-color: var(--color-primary);
+}
+.btn--block {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.auth-card__switch {
+  text-align: center;
+  margin-top: var(--space-4);
+}
+
+/* Uyarılar */
+.alert {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid currentColor;
+  margin: 0 0 var(--space-3);
+}
+.alert--error {
+  color: var(--color-primary-dark);
+  background: var(--color-primary-light);
+}
+.alert--success {
+  color: var(--color-success);
+  background: #eaf5ee;
+}
+
+/* QR ile açılan tek eylemli sayfalar */
+.action-card__eyebrow {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.action-card__meta {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-4);
+}
+.action-card__result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
 }

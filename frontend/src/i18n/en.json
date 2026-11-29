@@ -1,5 +1,9 @@
 {
-  "app": { "name": "UniClubs", "skipToContent": "Skip to content", "footer": "Fırat University · UniClubs Portal" },
+  "app": {
+    "name": "UniClubs",
+    "skipToContent": "Skip to content",
+    "footer": "Fırat University · UniClubs Portal"
+  },
   "nav": {
     "home": "Home",
     "clubs": "Clubs",
@@ -19,13 +23,16 @@
   },
   "status": {
     "registered": "Registered",
-    "waitlisted": "Waitlist #{{position}}",
+    "waiting": "Waitlist #{{position}}",
     "full": "Full",
     "ended": "Ended",
     "pending": "Pending approval"
   },
   "pages": {
-    "home": { "title": "Welcome to UniClubs", "lead": "Discover campus clubs, join events and collect your certificates." },
+    "home": {
+      "title": "Welcome to UniClubs",
+      "lead": "Discover campus clubs, join events and collect your certificates."
+    },
     "clubs": "Clubs",
     "clubDetail": "Club",
     "events": "Events",
@@ -55,14 +62,62 @@
     "systemAdminClubs": "All Clubs",
     "systemAdminEvents": "All Events",
     "systemAdminStudents": "Students",
-    "systemAdminAudit": "Audit Log"
+    "systemAdminAudit": "Audit Log",
+    "eventRegister": "Event Registration"
   },
-  "placeholder": { "title": "Coming soon", "description": "This page is not built yet. Modules: {{modules}}" },
+  "placeholder": {
+    "title": "Coming soon",
+    "description": "This page is not built yet. Modules: {{modules}}"
+  },
   "errors": {
     "forbiddenTitle": "Access denied",
     "forbiddenText": "You don't have permission to view this page.",
     "notFoundTitle": "Page not found",
     "notFoundText": "The page you are looking for doesn't exist.",
     "backHome": "Back to home"
+  },
+  "common": {
+    "loading": "Loading…",
+    "optional": "optional"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "studentId": "Student ID",
+    "passwordHint": "At least 8 characters.",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?"
+  },
+  "eventRegister": {
+    "eyebrow": "Event registration",
+    "register": "Register for this event",
+    "fullText": "This event is full. You can join the waitlist and we'll notify you if a spot opens.",
+    "joinWaitlist": "Join the waitlist",
+    "viewEvent": "View event details"
+  },
+  "checkIn": {
+    "confirm": "Confirm my attendance",
+    "done": "Your attendance is recorded. Thanks for coming!",
+    "missingToken": "This check-in link is incomplete. Please scan the QR code again."
+  },
+  "apiErrors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "invalid_credentials": "Email or password is incorrect.",
+    "login_locked": "Too many attempts. Please try again later.",
+    "duplicate_user": "This email or student ID is already registered.",
+    "validation_error": "Please check the form fields.",
+    "unauthenticated": "Please log in to continue.",
+    "forbidden": "You don't have permission to do this.",
+    "csrf_failed": "Your session expired. Please refresh the page and try again.",
+    "not_found": "Not found.",
+    "already_registered": "You're already registered for this event.",
+    "already_waiting": "You're already on the waitlist.",
+    "event_started": "This event has already started.",
+    "attendance_closed": "Attendance is not open right now.",
+    "invalid_token": "This QR code is invalid or expired. Please scan the current code.",
+    "not_registered": "You're not registered for this event.",
+    "no_student_profile": "A student profile is required for this action.",
+    "internal_error": "Something went wrong. Please try again."
   }
 }
