@@ -1,0 +1,78 @@
+import { Route, Routes } from "react-router";
+import Layout from "../components/Layout";
+import HomePage from "../pages/HomePage";
+import PlaceholderPage from "../pages/PlaceholderPage";
+import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
+import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
+import type { Role } from "../auth/AuthContext";
+
+// Rotalar: doküman Bölüm 14, "Ön yüz rotaları".
+// Bir sayfa yapıldığında ilgili PlaceholderPage gerçek bileşenle değiştirilir.
+const LOGGED_IN: Role[] = ["student", "club_manager", "admin"];
+
+function p(titleKey: string, modules: string) {
+  return <PlaceholderPage titleKey={titleKey} modules={modules} />;
+}
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Genel: herkes */}
+        <Route index element={<HomePage />} />
+        <Route path="clubs" element={p("pages.clubs", "M02, M03")} />
+        <Route path="clubs/:id" element={p("pages.clubDetail", "M02, M03, M19")} />
+        <Route path="events" element={p("pages.events", "M06-M11")} />
+        <Route path="events/archive" element={p("pages.eventArchive", "M19")} />
+        <Route path="events/:id" element={p("pages.eventDetail", "M06-M11, M18, M19")} />
+        <Route path="announcements" element={p("pages.announcements", "M12")} />
+        <Route path="teams" element={p("pages.teams", "M16")} />
+        <Route path="teams/:id" element={p("pages.teamDetail", "M16")} />
+        <Route
+          path="certificates/verify/:code"
+          element={p("pages.certificateVerify", "M10")}
+        />
+
+        {/* Kimlik: yalnızca ziyaretçi */}
+        <Route element={<GuestOnlyRoute />}>
+          <Route path="login" element={p("pages.login", "M01")} />
+          <Route path="register" element={p("pages.register", "M01")} />
+        </Route>
+
+        {/* Öğrenci: giriş yapmış her kullanıcı */}
+        <Route element={<ProtectedRoute roles={LOGGED_IN} />}>
+          <Route path="dashboard" element={p("pages.dashboard", "M01, M10, M22")} />
+          <Route path="profile" element={p("pages.profile", "M01")} />
+          <Route path="messages" element={p("pages.messages", "M13")} />
+          <Route path="notifications" element={p("pages.notifications", "M20")} />
+          <Route path="events/:id/check-in" element={p("pages.checkIn", "M09")} />
+          <Route path="teams/new" element={p("pages.teamNew", "M16")} />
+        </Route>
+
+        {/* Kulüp paneli */}
+        <Route path="club-admin" element={<ProtectedRoute roles={["club_manager"]} />}>
+          <Route index element={p("pages.clubAdmin", "M04, M05, M21")} />
+          <Route path="events" element={p("pages.clubAdminEvents", "M06")} />
+          <Route path="events/:id/attendance" element={p("pages.clubAdminAttendance", "M09")} />
+          <Route path="members" element={p("pages.clubAdminMembers", "M04, M05")} />
+          <Route path="announcements" element={p("pages.clubAdminAnnouncements", "M12")} />
+          <Route path="meetings" element={p("pages.clubAdminMeetings", "M17")} />
+          <Route path="messages" element={p("pages.clubAdminMessages", "M13")} />
+          <Route path="analytics" element={p("pages.clubAdminAnalytics", "M21, M23")} />
+        </Route>
+
+        {/* Sistem paneli */}
+        <Route path="system-admin" element={<ProtectedRoute roles={["admin"]} />}>
+          <Route index element={p("pages.systemAdmin", "M24")} />
+          <Route path="clubs" element={p("pages.systemAdminClubs", "M24")} />
+          <Route path="events" element={p("pages.systemAdminEvents", "M24")} />
+          <Route path="students" element={p("pages.systemAdminStudents", "M24")} />
+          <Route path="audit" element={p("pages.systemAdminAudit", "M25")} />
+        </Route>
+
+        <Route path="403" element={<ForbiddenPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}
