@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../auth/AuthContext";
+
+export default function Layout() {
+  const { t } = useTranslation();
+  const { user, setUser } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const [lastPath, setLastPath] = useState(location.pathname);
+
+  // Sayfa değişince mobil menüyü kapat
+  if (location.pathname !== lastPath) {
+    setLastPath(location.pathname);
+    setMenuOpen(false);
+  }
+
+  const links: { to: string; label: string }[] = [
+    { to: "/", label: t("nav.home") },
+    { to: "/clubs", label: t("nav.clubs") },
+    { to: "/events", label: t("nav.events") },
+    { to: "/announcements", label: t("nav.announcements") },
+    { to: "/teams", label: t("nav.teams") },
+  ];
+  if (user) {
+    links.push(
+      { to: "/dashboard", label: t("nav.dashboard") },
+      { to: "/messages", label: t("nav.messages") },
+      { to: "/notifications", label: t("nav.notifications") },
+    );
+  }
+  if (user?.role === "club_manager") links.push({ to: "/club-admin", label: t("nav.clubAdmin") });
+  if (user?.role === "admin") links.push({ to: "/system-admin", label: t("nav.systemAdmin") });
+
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        {t("app.skipToContent")}
+      </a>
+      <header className="site-header">
+        <div className="container site-header__bar">
+          <Link to="/" className="brand">
+            {t("app.name")}
+          </Link>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {t("nav.menu")}
+          </button>
+          <nav
+            id="main-nav"
+            aria-label={t("nav.mainNav")}
+            className={`site-nav${menuOpen ? " site-nav--open" : ""}`}
+          >
+            <ul className="site-nav__links">
+              {links.map((l) => (
+                <li key={l.to}>
+                  <NavLink to={l.to} end={l.to === "/"}>
+                    {l.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <div className="site-nav__auth">
+              {user ? (
+                <button type="button" className="btn btn--ghost" onClick={() => setUser(null)}>
+                  {t("nav.logout")}
+                </button>
+              ) : (
+                <>
+                  <Link to="/login" className="btn btn--ghost">
+                    {t("nav.login")}
+                  </Link>
+                  <Link to="/register" className="btn btn--primary">
+                    {t("nav.register")}
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        </div>
+      </header>
+      <main id="main" className="container site-main" tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="container">{t("app.footer")}</div>
+      </footer>
+    </>
+  );
+}
