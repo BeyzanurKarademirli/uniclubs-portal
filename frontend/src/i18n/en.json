@@ -97,9 +97,9 @@
   "eventRegister": {
     "eyebrow": "Event registration",
     "register": "Register for this event",
-    "fullText": "This event is full. You can join the waitlist and we'll notify you if a spot opens.",
-    "joinWaitlist": "Join the waitlist",
-    "viewEvent": "View event details"
+    "viewEvent": "View event details",
+    "fullHint": "If the event is full, you'll be added to the waitlist automatically.",
+    "waitingText": "The event is full. We'll notify you if a spot opens up."
   },
   "checkIn": {
     "confirm": "Confirm my attendance",
