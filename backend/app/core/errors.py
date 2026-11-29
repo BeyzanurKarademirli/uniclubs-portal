@@ -1,0 +1,41 @@
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+class AppError(Exception):
+    def __init__(self, status_code: int, code: str, message: str, details=None):
+        self.status_code, self.code, self.message, self.details = (
+            status_code,
+            code,
+            message,
+            details,
+        )
+
+
+def conflict(message: str, code: str = "conflict") -> AppError:
+    return AppError(409, code, message)
+
+
+def _body(code: str, message: str, details=None) -> dict:
+    return {"code": code, "message": message, "details": details}
+
+
+def register_handlers(app: FastAPI) -> None:
+    @app.exception_handler(AppError)
+    async def _app(_: Request, e: AppError):
+        return JSONResponse(_body(e.code, e.message, e.details), e.status_code)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(_: Request, e: StarletteHTTPException):
+        return JSONResponse(_body(f"http_{e.status_code}", str(e.detail)), e.status_code)
+
+    @app.exception_handler(RequestValidationError)
+    async def _val(_: Request, e: RequestValidationError):
+        details = [{"loc": x["loc"], "msg": x["msg"]} for x in e.errors()]
+        return JSONResponse(_body("validation_error", "Geçersiz istek", details), 422)
+
+    @app.exception_handler(Exception)
+    async def _any(_: Request, e: Exception):
+        return JSONResponse(_body("internal_error", "Beklenmeyen hata"), 500)
