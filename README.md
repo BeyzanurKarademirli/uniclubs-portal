@@ -63,5 +63,5 @@ git push -u origin feature/club-list-page
 
 ```bash
 cd backend  && ruff check . && black --check . && mypy app && pytest
-cd frontend && npm run lint && npm run typecheck && npm test
+cd frontend && npm run lint && npm run typecheck && npm test && npm audit
 ```
