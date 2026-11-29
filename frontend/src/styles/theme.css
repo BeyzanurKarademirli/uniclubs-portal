@@ -598,6 +598,9 @@ h1 {
   font-weight: 600;
 }
 .event-list__place {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
 .field-hint {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
