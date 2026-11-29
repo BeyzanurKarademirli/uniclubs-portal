@@ -3,6 +3,7 @@ import Layout from "../components/Layout";
 import HomePage from "../pages/HomePage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
+import ClubListPage from "../pages/ClubListPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
@@ -24,7 +25,7 @@ export default function AppRoutes() {
       <Route element={<Layout />}>
         {/* Genel: herkes */}
         <Route index element={<HomePage />} />
-        <Route path="clubs" element={p("pages.clubs", "M02, M03")} />
+        <Route path="clubs" element={<ClubListPage />} />
         <Route path="clubs/:id" element={p("pages.clubDetail", "M02, M03, M19")} />
         <Route path="events" element={p("pages.events", "M06-M11")} />
         <Route path="events/archive" element={p("pages.eventArchive", "M19")} />

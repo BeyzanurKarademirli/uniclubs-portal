@@ -1,13 +1,20 @@
 import { vi } from "vitest";
 
 type Reply = { status?: number; body?: unknown };
-type Handler = (req: { method: string; path: string; body: unknown; headers: Headers }) => Reply;
+export type MockRequest = {
+  method: string;
+  path: string;
+  query: URLSearchParams;
+  body: unknown;
+  headers: Headers;
+};
+type Handler = (req: MockRequest) => Reply;
 
 let handler: Handler = () => ({ status: 404, body: { code: "not_found", message: "no mock" } });
 
 /** Testte backend yanıtlarını tanımlar. Çağrılan istekleri döndürür. */
 export function mockApi(h: Handler) {
-  const calls: { method: string; path: string; body: unknown; headers: Headers }[] = [];
+  const calls: MockRequest[] = [];
   handler = (req) => {
     calls.push(req);
     return h(req);
@@ -20,9 +27,11 @@ export function installFetchMock() {
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const req = input instanceof Request ? input : new Request(input, init);
     const text = await req.text();
+    const url = new URL(req.url);
     const reply = handler({
       method: req.method,
-      path: new URL(req.url).pathname,
+      path: url.pathname,
+      query: url.searchParams,
       body: text ? JSON.parse(text) : undefined,
       headers: req.headers,
     });
