@@ -267,6 +267,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/me/core-team-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Core Applications */
+        get: operations["my_core_applications_api_v1_students_me_core_team_applications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/core-team/{app_id}/approve": {
         parameters: {
             query?: never;
@@ -1554,6 +1571,24 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** MyCoreApplicationOut */
+        MyCoreApplicationOut: {
+            /** Id */
+            id: number;
+            /** Club Id */
+            club_id: number;
+            /** Club Name */
+            club_name: string;
+            /** Department */
+            department: string;
+            /** Status */
+            status: string;
+            /**
+             * Applied At
+             * Format: date-time
+             */
+            applied_at: string;
+        };
         /** MyRegOut */
         MyRegOut: {
             /** Event Id */
@@ -1564,6 +1599,8 @@ export interface components {
             event_date: string;
             /** Event Time */
             event_time: string;
+            /** Event Status */
+            event_status: string;
             /** Status */
             status: string;
             /** Attended */
@@ -1613,6 +1650,105 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** Page[AttendeeOut] */
+        Page_AttendeeOut_: {
+            /** Items */
+            items: components["schemas"]["AttendeeOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[CertOut] */
+        Page_CertOut_: {
+            /** Items */
+            items: components["schemas"]["CertOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[ClubOut] */
+        Page_ClubOut_: {
+            /** Items */
+            items: components["schemas"]["ClubOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[CoreApplicationOut] */
+        Page_CoreApplicationOut_: {
+            /** Items */
+            items: components["schemas"]["CoreApplicationOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[JoinRequestOut] */
+        Page_JoinRequestOut_: {
+            /** Items */
+            items: components["schemas"]["JoinRequestOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[MeetingOut] */
+        Page_MeetingOut_: {
+            /** Items */
+            items: components["schemas"]["MeetingOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[MemberOut] */
+        Page_MemberOut_: {
+            /** Items */
+            items: components["schemas"]["MemberOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[MyCoreApplicationOut] */
+        Page_MyCoreApplicationOut_: {
+            /** Items */
+            items: components["schemas"]["MyCoreApplicationOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[MyRegOut] */
+        Page_MyRegOut_: {
+            /** Items */
+            items: components["schemas"]["MyRegOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** Prefs */
         Prefs: {
             /** Email Enabled */
@@ -1641,6 +1777,10 @@ export interface components {
         ProfileUpdate: {
             /** Full Name */
             full_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Student Id */
+            student_id?: string | null;
             /** Department */
             department?: string | null;
             /** Faculty */
@@ -1666,6 +1806,12 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["RatingOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
         };
         /** RatingOut */
         RatingOut: {
@@ -1690,6 +1836,8 @@ export interface components {
              * @default false
              */
             attended: boolean;
+            /** Position */
+            position?: number | null;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -2387,7 +2535,10 @@ export interface operations {
     };
     members_api_v1_clubs__club_id__members_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 club_id: number;
@@ -2402,7 +2553,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MemberOut"][];
+                    "application/json": components["schemas"]["Page_MemberOut_"];
                 };
             };
             /** @description Validation Error */
@@ -2483,7 +2634,10 @@ export interface operations {
     };
     core_list_api_v1_clubs__club_id__core_team_applications_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 club_id: number;
@@ -2498,7 +2652,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CoreApplicationOut"][];
+                    "application/json": components["schemas"]["Page_CoreApplicationOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_core_applications_api_v1_students_me_core_team_applications_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_MyCoreApplicationOut_"];
                 };
             };
             /** @description Validation Error */
@@ -2837,7 +3023,10 @@ export interface operations {
     };
     attendees_api_v1_events__event_id__registrations_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 event_id: number;
@@ -2852,7 +3041,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendeeOut"][];
+                    "application/json": components["schemas"]["Page_AttendeeOut_"];
                 };
             };
             /** @description Validation Error */
@@ -2879,6 +3068,15 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegOut"];
+                };
+            };
+            /** @description Kontenjan dolu: bekleme listesine alındı */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2928,7 +3126,10 @@ export interface operations {
     };
     mine_api_v1_students_me_registrations_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2941,7 +3142,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyRegOut"][];
+                    "application/json": components["schemas"]["Page_MyRegOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3232,7 +3442,10 @@ export interface operations {
     };
     mine_api_v1_certificates_me_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3245,7 +3458,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CertOut"][];
+                    "application/json": components["schemas"]["Page_CertOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3312,7 +3534,10 @@ export interface operations {
     };
     get_api_v1_events__event_id__ratings_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 event_id: number;
@@ -3730,7 +3955,10 @@ export interface operations {
     };
     my_clubs_api_v1_students_me_clubs_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3743,7 +3971,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ClubOut"][];
+                    "application/json": components["schemas"]["Page_ClubOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4021,7 +4258,10 @@ export interface operations {
     };
     list__api_v1_clubs__club_id__meetings_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 club_id: number;
@@ -4036,7 +4276,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeetingOut"][];
+                    "application/json": components["schemas"]["Page_MeetingOut_"];
                 };
             };
             /** @description Validation Error */
@@ -4314,7 +4554,10 @@ export interface operations {
     };
     requests__api_v1_teams__team_id__requests_get: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                size?: number;
+            };
             header?: never;
             path: {
                 team_id: number;
@@ -4329,7 +4572,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JoinRequestOut"][];
+                    "application/json": components["schemas"]["Page_JoinRequestOut_"];
                 };
             };
             /** @description Validation Error */
