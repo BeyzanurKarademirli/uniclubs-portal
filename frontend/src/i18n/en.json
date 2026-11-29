@@ -78,7 +78,11 @@
   },
   "common": {
     "loading": "Loading…",
-    "optional": "optional"
+    "optional": "optional",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
   },
   "auth": {
     "email": "Email",
@@ -119,5 +123,17 @@
     "not_registered": "You're not registered for this event.",
     "no_student_profile": "A student profile is required for this action.",
     "internal_error": "Something went wrong. Please try again."
+  },
+  "clubs": {
+    "search": "Search clubs by name",
+    "category": "Category",
+    "allCategories": "All categories",
+    "recruitingOnly": "Recruiting members",
+    "recruiting": "Recruiting",
+    "count_one": "{{count}} club",
+    "count_other": "{{count}} clubs",
+    "noResults": "No clubs match your filters.",
+    "empty": "There are no clubs yet.",
+    "clearFilters": "Clear filters"
   }
 }
