@@ -82,7 +82,8 @@
     "pagination": "Pagination",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {{page}} of {{total}}"
+    "pageOf": "Page {{page}} of {{total}}",
+    "opensInNewTab": "opens in a new tab"
   },
   "auth": {
     "email": "Email",
@@ -122,7 +123,11 @@
     "invalid_token": "This QR code is invalid or expired. Please scan the current code.",
     "not_registered": "You're not registered for this event.",
     "no_student_profile": "A student profile is required for this action.",
-    "internal_error": "Something went wrong. Please try again."
+    "internal_error": "Something went wrong. Please try again.",
+    "already_member": "You're already a member of this club.",
+    "not_recruiting": "This club isn't accepting core team applications right now.",
+    "duplicate_application": "You've already applied to this unit.",
+    "invalid_department": "Please choose a valid unit."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -135,5 +140,29 @@
     "noResults": "No clubs match your filters.",
     "empty": "There are no clubs yet.",
     "clearFilters": "Clear filters"
+  },
+  "clubDetail": {
+    "backToClubs": "All clubs",
+    "notFound": "This club could not be found.",
+    "join": "Join club",
+    "leave": "Leave club",
+    "member": "Member",
+    "leaveConfirm": "Are you sure you want to leave this club?",
+    "joined": "You joined the club.",
+    "left": "You left the club.",
+    "loginToJoin": "Log in to join",
+    "website": "Visit website",
+    "coreTeamTitle": "Core team applications",
+    "coreTeamText": "This club is looking for core team members. Choose a unit and apply.",
+    "department": "Unit",
+    "apply": "Apply",
+    "applied": "Your application was sent.",
+    "applicationStatus": {
+      "pending": "Pending",
+      "approved": "Accepted",
+      "rejected": "Not accepted"
+    },
+    "upcomingEvents": "Upcoming events",
+    "noEvents": "No upcoming events."
   }
 }

@@ -21,8 +21,8 @@ test("ana sayfa herkese açık", () => {
 });
 
 test("genel rotalar ziyaretçiye açık", () => {
-  renderAt("/clubs/5");
-  expect(screen.getByRole("heading", { name: "Club" })).toBeInTheDocument();
+  renderAt("/events/5");
+  expect(screen.getByRole("heading", { name: "Event" })).toBeInTheDocument();
 });
 
 test("giriş yapmamış kullanıcı korumalı sayfadan /login'e yönlendirilir", () => {
