@@ -1,0 +1,9 @@
+{
+  "name": "UniClubs Portal",
+  "short_name": "UniClubs",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#800020",
+  "icons": []
+}

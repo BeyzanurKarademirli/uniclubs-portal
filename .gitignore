@@ -1,0 +1,33 @@
+# Ortam ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Veritabanı ve yüklenen dosyalar
+*.db
+*.sqlite3
+*.db-wal
+*.db-shm
+backend/media/
+
+# Node / ön yüz
+node_modules/
+frontend/dist/
+coverage/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
