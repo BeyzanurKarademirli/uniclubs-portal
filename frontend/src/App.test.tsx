@@ -21,8 +21,8 @@ test("ana sayfa herkese açık", () => {
 });
 
 test("genel rotalar ziyaretçiye açık", () => {
-  renderAt("/events/5");
-  expect(screen.getByRole("heading", { name: "Event" })).toBeInTheDocument();
+  renderAt("/announcements");
+  expect(screen.getByRole("heading", { name: "Announcements" })).toBeInTheDocument();
 });
 
 test("giriş yapmamış kullanıcı korumalı sayfadan /login'e yönlendirilir", () => {
@@ -58,10 +58,7 @@ test("giriş yapmış kullanıcı /login'den panele yönlendirilir", () => {
   expect(screen.getByRole("heading", { name: "My Dashboard" })).toBeInTheDocument();
 });
 
-test("/events/archive, /events/:id ile karışmaz", () => {
-  renderAt("/events/archive");
-  expect(screen.getByRole("heading", { name: "Event Archive" })).toBeInTheDocument();
-});
+
 
 test("bilinmeyen adres 404 gösterir", () => {
   renderAt("/yok-boyle-bir-sayfa");

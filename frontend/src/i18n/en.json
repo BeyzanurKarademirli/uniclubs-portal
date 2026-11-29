@@ -127,7 +127,8 @@
     "already_member": "You're already a member of this club.",
     "not_recruiting": "This club isn't accepting core team applications right now.",
     "duplicate_application": "You've already applied to this unit.",
-    "invalid_department": "Please choose a valid unit."
+    "invalid_department": "Please choose a valid unit.",
+    "event_not_full": "There are still spots left, so you can register directly."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -164,5 +165,49 @@
     },
     "upcomingEvents": "Upcoming events",
     "noEvents": "No upcoming events."
+  },
+  "events": {
+    "archiveLink": "Past events",
+    "backToEvents": "All events",
+    "statusFilter": "Event status",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "ongoing": "Happening now"
+    },
+    "search": "Search events by title",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events",
+    "noResults": "No events match your search.",
+    "empty": {
+      "upcoming": "No upcoming events yet.",
+      "ongoing": "Nothing is happening right now.",
+      "past": "No past events yet."
+    },
+    "status": {
+      "upcoming": "Upcoming",
+      "ongoing": "Happening now",
+      "past": "Ended"
+    },
+    "ratingLabel": "Rated {{avg}} out of 5 by {{count}} people"
+  },
+  "eventDetail": {
+    "notFound": "This event could not be found.",
+    "date": "Date",
+    "time": "Time",
+    "location": "Location",
+    "capacity": "Capacity",
+    "duration": "{{minutes}} min",
+    "about": "About this event",
+    "loginToRegister": "Log in to register",
+    "register": "Register",
+    "registered": "You're registered for this event.",
+    "addedToWaitlist": "The event is full. You're #{{position}} on the waitlist.",
+    "cancel": "Cancel registration",
+    "cancelConfirm": "Cancel your registration for this event?",
+    "cancelled": "Your registration was cancelled.",
+    "leaveWaitlist": "Leave waitlist",
+    "leftWaitlist": "You left the waitlist.",
+    "checkInHint": "Scan the QR code at the event to check in.",
+    "gallery": "Photo gallery"
   }
 }

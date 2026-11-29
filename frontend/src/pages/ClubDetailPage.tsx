@@ -5,6 +5,7 @@ import { api, ApiError, unwrap, type Schemas } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import EmptyState from "../components/EmptyState";
 import { useApiError } from "../hooks/useApiError";
+import { safeUrl, shortTime } from "../utils/format";
 
 type Club = Schemas["ClubOut"];
 type Event = Schemas["EventOut"];
@@ -19,17 +20,6 @@ const CORE_TEAM_DEPARTMENTS = [
   "Social Media",
   "Coordinator",
 ] as const;
-
-/** Yalnızca http/https bağlantılar gösterilir (FR-07). */
-function safeUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Kulüp detayı (M02, M03, M05): katıl/ayrıl, web sitesi, çekirdek ekip başvurusu, etkinlikler. */
 export default function ClubDetailPage() {
@@ -101,15 +91,16 @@ export default function ClubDetailPage() {
   async function act(action: () => Promise<void>, success: string) {
     setMessage(null);
     setBusy(true);
+    let result: { kind: "error" | "success"; text: string };
     try {
       await action();
-      setMessage({ kind: "success", text: success });
-      await loadMine();
+      result = { kind: "success", text: success };
     } catch (e) {
-      setMessage({ kind: "error", text: errorText(e) });
-    } finally {
-      setBusy(false);
+      result = { kind: "error", text: errorText(e) };
     }
+    await loadMine();
+    setMessage(result);
+    setBusy(false);
   }
 
   const join = () =>
@@ -275,7 +266,7 @@ export default function ClubDetailPage() {
               <li key={e.id}>
                 <Link to={`/events/${e.id}`} className="event-list__item">
                   <span className="event-list__date">
-                    {e.event_date} · {e.event_time.slice(0, 5)}
+                    {e.event_date} · {shortTime(e.event_time)}
                   </span>
                   <span className="event-list__title">{e.title}</span>
                   <span className="event-list__place">{e.location}</span>
