@@ -1,0 +1,60 @@
+import createClient, { type Middleware } from "openapi-fetch";
+import type { components, paths } from "./schema";
+
+// Tipler backend/openapi.json'dan üretilir: `npm run gen:api`.
+export type Schemas = components["schemas"];
+
+const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
+
+function readCookie(name: string): string | null {
+  const match = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+}
+
+/** Çerez oturumunda yazma isteklerine CSRF başlığı eklenir (backend: X-CSRF-Token). */
+const csrf: Middleware = {
+  onRequest({ request }) {
+    if (!SAFE_METHODS.includes(request.method)) {
+      const token = readCookie("csrf_token");
+      if (token) request.headers.set("X-CSRF-Token", token);
+    }
+    return request;
+  },
+};
+
+// Aynı köken: geliştirmede Vite proxy'si, demoda backend ön yüzü kendisi sunar.
+export const api = createClient<paths>({
+  baseUrl: typeof window !== "undefined" ? window.location.origin : "",
+  credentials: "include",
+});
+api.use(csrf);
+
+/** Backend hata gövdesi: {code, message, details}. */
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+interface ApiResult<T> {
+  data?: T;
+  error?: unknown;
+  response: Response;
+}
+
+/** openapi-fetch sonucunu veriye çevirir; hata varsa ApiError fırlatır. */
+export function unwrap<T>(result: ApiResult<T>): T {
+  if (result.error !== undefined || !result.response.ok) {
+    const body = (result.error ?? {}) as { code?: string; message?: string };
+    throw new ApiError(
+      result.response.status,
+      body.code ?? `http_${result.response.status}`,
+      body.message ?? result.response.statusText,
+    );
+  }
+  return result.data as T;
+}

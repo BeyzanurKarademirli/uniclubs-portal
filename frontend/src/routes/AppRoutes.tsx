@@ -3,6 +3,10 @@ import Layout from "../components/Layout";
 import HomePage from "../pages/HomePage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
+import LoginPage from "../pages/LoginPage";
+import RegisterPage from "../pages/RegisterPage";
+import EventRegisterPage from "../pages/EventRegisterPage";
+import CheckInPage from "../pages/CheckInPage";
 import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
 import type { Role } from "../auth/AuthContext";
 
@@ -35,8 +39,8 @@ export default function AppRoutes() {
 
         {/* Kimlik: yalnızca ziyaretçi */}
         <Route element={<GuestOnlyRoute />}>
-          <Route path="login" element={p("pages.login", "M01")} />
-          <Route path="register" element={p("pages.register", "M01")} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
         </Route>
 
         {/* Öğrenci: giriş yapmış her kullanıcı */}
@@ -45,7 +49,9 @@ export default function AppRoutes() {
           <Route path="profile" element={p("pages.profile", "M01")} />
           <Route path="messages" element={p("pages.messages", "M13")} />
           <Route path="notifications" element={p("pages.notifications", "M20")} />
-          <Route path="events/:id/check-in" element={p("pages.checkIn", "M09")} />
+          <Route path="events/:id/check-in" element={<CheckInPage />} />
+          {/* Etkinlik kayıt QR'ı buraya yönlendirir (backend: attendance.registration_qr_png) */}
+          <Route path="events/:id/register" element={<EventRegisterPage />} />
           <Route path="teams/new" element={p("pages.teamNew", "M16")} />
         </Route>
 

@@ -53,6 +53,22 @@ npm install
 npm run dev
 ```
 
+**Demo verisi** (boş veritabanına, `backend/` içinde):
+
+```bash
+alembic upgrade head
+python -m cli.seed
+```
+
+Demo hesapların parolası `Demo1234!`: `ogrenci1@demo.edu` … `ogrenci5@demo.edu`, `yonetici@demo.edu` (kulüp yöneticisi), `admin@demo.edu`.
+
+**API tipleri:** Ön yüzdeki API istemcisinin tipleri `backend/openapi.json`'dan üretilir. Backend'de bir uç değişince:
+
+```bash
+cd backend && python -c "import json;from app.main import app;json.dump(app.openapi(),open('openapi.json','w'),ensure_ascii=False,indent=1)"
+cd ../frontend && npm run gen:api
+```
+
 ## Çalışma kuralları
 
 - `main` korumalıdır. Doğrudan push yapılmaz, her değişiklik PR ile gelir.
