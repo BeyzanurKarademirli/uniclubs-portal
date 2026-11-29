@@ -1,10 +1,10 @@
-import { Route, Routes } from "react-router-dom";
-import HomePage from "./pages/HomePage";
+import { AuthProvider, type User } from "./auth/AuthContext";
+import AppRoutes from "./routes/AppRoutes";
 
-export default function App() {
+export default function App({ initialUser }: { initialUser?: User | null }) {
   return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-    </Routes>
+    <AuthProvider initialUser={initialUser}>
+      <AppRoutes />
+    </AuthProvider>
   );
 }

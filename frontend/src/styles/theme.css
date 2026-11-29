@@ -1,0 +1,276 @@
+/* Fırat Üniversitesi bordo teması. Mobil öncelikli: önce 320-375 px, sonra genişler. */
+:root {
+  --color-primary: #800020;        /* bordo: beyaz üzerinde ~10:1 kontrast (WCAG AA) */
+  --color-primary-dark: #5c0017;
+  --color-primary-light: #f6e8eb;
+  --color-text: #1f1f1f;
+  --color-text-muted: #555555;
+  --color-bg: #ffffff;
+  --color-surface: #f7f5f5;
+  --color-border: #e2dcdd;
+  --color-success: #1e7a3c;
+  --color-warning: #8a5a00;
+  --color-neutral: #5f6368;
+  --radius: 10px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+}
+
+/* Erişilebilirlik: klavye kullanıcıları için "içeriğe geç" bağlantısı */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-primary);
+  color: #fff;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: var(--space-2);
+}
+
+/* Üst menü */
+.site-header {
+  background: var(--color-primary);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.site-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+.brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.menu-toggle {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.site-nav {
+  display: none;
+  width: 100%;
+  padding-bottom: var(--space-3);
+}
+.site-nav--open {
+  display: block;
+}
+.site-nav__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav__links a {
+  display: block;
+  padding: var(--space-2) var(--space-1);
+  min-height: 44px;
+  line-height: 28px;
+  color: #fff;
+  text-decoration: none;
+}
+.site-nav__links a.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.site-nav__auth {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 900px) {
+  .menu-toggle {
+    display: none;
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: auto;
+    flex: 1;
+    padding: 0;
+    margin-left: var(--space-4);
+  }
+  .site-nav__links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+  }
+  .site-nav__auth {
+    margin-top: 0;
+  }
+}
+
+/* Butonlar: en az 44 px dokunma alanı */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn--primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+.btn--primary:hover {
+  background: var(--color-primary-dark);
+}
+.site-header .btn--primary {
+  background: #fff;
+  color: var(--color-primary);
+}
+.btn--ghost {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.site-main {
+  flex: 1;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+.site-main:focus {
+  outline: none;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin: 0 0 var(--space-3);
+}
+@media (min-width: 900px) {
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+.hero {
+  padding: var(--space-4) 0;
+}
+.hero__lead {
+  color: var(--color-text-muted);
+  font-size: 1.125rem;
+  margin-bottom: var(--space-4);
+}
+
+/* Boş durum */
+.empty-state {
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+.empty-state__title {
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+}
+.empty-state__text {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-3);
+}
+
+/* Durum rozetleri */
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+.badge--registered {
+  color: var(--color-success);
+}
+.badge--waitlisted,
+.badge--pending {
+  color: var(--color-warning);
+}
+.badge--full {
+  color: var(--color-primary);
+}
+.badge--ended {
+  color: var(--color-neutral);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3) 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

@@ -24,6 +24,7 @@ backend/media/
 # Node / ön yüz
 node_modules/
 frontend/dist/
+*.tsbuildinfo
 coverage/
 
 # Editör / işletim sistemi
