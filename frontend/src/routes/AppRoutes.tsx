@@ -4,6 +4,9 @@ import HomePage from "../pages/HomePage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
 import ClubDetailPage from "../pages/ClubDetailPage";
+import EventArchivePage from "../pages/EventArchivePage";
+import EventDetailPage from "../pages/EventDetailPage";
+import EventListPage from "../pages/EventListPage";
 import ClubListPage from "../pages/ClubListPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
@@ -28,9 +31,9 @@ export default function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="clubs" element={<ClubListPage />} />
         <Route path="clubs/:id" element={<ClubDetailPage />} />
-        <Route path="events" element={p("pages.events", "M06-M11")} />
-        <Route path="events/archive" element={p("pages.eventArchive", "M19")} />
-        <Route path="events/:id" element={p("pages.eventDetail", "M06-M11, M18, M19")} />
+        <Route path="events" element={<EventListPage />} />
+        <Route path="events/archive" element={<EventArchivePage />} />
+        <Route path="events/:id" element={<EventDetailPage />} />
         <Route path="announcements" element={p("pages.announcements", "M12")} />
         <Route path="teams" element={p("pages.teams", "M16")} />
         <Route path="teams/:id" element={p("pages.teamDetail", "M16")} />

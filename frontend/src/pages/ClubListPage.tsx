@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { api, unwrap, type Schemas } from "../api/client";
 import ClubCard from "../components/ClubCard";
 import EmptyState from "../components/EmptyState";
+import Pager from "../components/Pager";
 import { useApiError } from "../hooks/useApiError";
 import { useDebounced } from "../hooks/useDebounced";
 
@@ -157,27 +158,7 @@ export default function ClubListPage() {
               <ClubCard key={c.id} club={c} />
             ))}
           </div>
-          {totalPages > 1 && (
-            <nav className="pager" aria-label={t("common.pagination")}>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                disabled={page <= 1}
-                onClick={() => update({ page: String(page - 1) })}
-              >
-                {t("common.previous")}
-              </button>
-              <span>{t("common.pageOf", { page, total: totalPages })}</span>
-              <button
-                type="button"
-                className="btn btn--ghost"
-                disabled={page >= totalPages}
-                onClick={() => update({ page: String(page + 1) })}
-              >
-                {t("common.next")}
-              </button>
-            </nav>
-          )}
+          <Pager page={page} totalPages={totalPages} onChange={(n) => update({ page: String(n) })} />
         </>
       )}
     </section>
