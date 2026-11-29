@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import optional_user, require_role
+from app.core.pagination import Paging
 from app.modules.auth.models import User
 from app.modules.events import service
 from app.modules.events.schemas import EventCreate, EventOut, EventPage, EventUpdate
@@ -16,6 +17,7 @@ def _with_ratings(db: Session, events) -> list[EventOut]:
     out = []
     for e in events:
         o = EventOut.model_validate(e)
+        o.status = service.status_of(e)  # her okumada hesaplanır; GET hiçbir şey yazmaz
         o.average_rating, o.rating_count = st.get(e.id, (None, 0))
         out.append(o)
     return out
@@ -29,25 +31,19 @@ def list_events(
     club_id: int | None = None,
     status: str | None = Query(None, pattern="^(upcoming|ongoing|past)$"),
     q: str | None = None,
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    *,
+    p: Paging,
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
 ):
-    items, total = service.list_events(
-        db, user, club_id=club_id, status=status, q=q, page=page, size=size
-    )
-    return EventPage(items=_with_ratings(db, items), total=total, page=page, size=size)
+    items, total = service.list_events(db, user, p, club_id=club_id, status=status, q=q)
+    return EventPage(items=_with_ratings(db, items), total=total, page=p.page, size=p.size)
 
 
 @router.get("/archive", response_model=EventPage)
-def archive(
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-):
-    items, total = service.list_events(db, None, archive=True, page=page, size=size)
-    return EventPage(items=_with_ratings(db, items), total=total, page=page, size=size)
+def archive(p: Paging, db: Session = Depends(get_db)):
+    items, total = service.list_events(db, None, p, archive=True)
+    return EventPage(items=_with_ratings(db, items), total=total, page=p.page, size=p.size)
 
 
 @router.get("/{event_id}", response_model=EventOut)
@@ -59,14 +55,14 @@ def get_event(
 
 @router.post("", response_model=EventOut, status_code=201)
 def create_event(data: EventCreate, user: User = Depends(MGR), db: Session = Depends(get_db)):
-    return service.create(db, user, data)
+    return _with_ratings(db, [service.create(db, user, data)])[0]
 
 
 @router.patch("/{event_id}", response_model=EventOut)
 def update_event(
     event_id: int, data: EventUpdate, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
-    return service.update(db, user, event_id, data)
+    return _with_ratings(db, [service.update(db, user, event_id, data)])[0]
 
 
 @router.delete("/{event_id}", status_code=204)
@@ -83,7 +79,7 @@ def approve_event(
     admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
-    return service.approve(db, admin, event_id, request)
+    return _with_ratings(db, [service.approve(db, admin, event_id, request)])[0]
 
 
 @router.post("/{event_id}/image", response_model=EventOut)

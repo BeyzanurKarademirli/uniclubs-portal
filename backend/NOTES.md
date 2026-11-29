@@ -1,51 +1,97 @@
 # Backend notları (Meryem'in kısmı)
 
 Bu dosya dokümandaki (UniClubs Portal Proje Dokümantasyonu v1.1) tasarımdan **sapmaları**, ekip arkadaşlarına
-**devir noktalarını** ve **bilinen sınırları** listeler.
+**devir noktalarını** ve **bilinen sınırları** listeler. Mimari kararlar: `docs/adr/`.
 
 ## Tamamlanan modüller
 M01–M12 (M13 hariç), M14, M16, M17, M20, M24, M27, M28 + M25'in brute-force/audit kısmı (audit log görüntüleme dahil).
 Dilara'da kalan: M13 mesajlaşma, M15 sohbet, M18 takvim/.ics, M19 galeri butonu (alan hazır), M21 analitik,
 M22 rozet, M23 dışa aktarma, M25 hız sınırı (slowapi).
 
+## Katmanlar (ADR-005)
+Her modül `router → service → repository`. Router yalnızca HTTP (doğrulama, yanıt şekli), service iş kuralları
+ve işlem sınırı (commit/rollback), repository yalnızca sorgular. Servis ve router'larda doğrudan sorgu yoktur.
+Liste uç noktaları ortak `app/core/pagination.py` (`page`, `size` ≤ 100; yanıt `{items, total, page, size}`) kullanır.
+
 ## Dokümandan sapmalar / ek kararlar
-- **ADR-007**: e-posta `BackgroundTasks` yerine SQLAlchemy `after_commit` kancası + küçük thread havuzu ile gönderilir.
-  Sebep: `notify()` her serviste çağrılıyor; `BackgroundTasks` taşımak tüm imzaları değiştirirdi. Davranış aynı:
-  commit sonrası, hata işlemi bozmaz (`app/core/mailer.py`, `notifications/service.py`).
-- **Kontenjan kilidi**: `UPDATE events SET id=id` ile işlemin ilk ifadesinde yazma kilidi (SQLite: yazıcı kilidi,
-  PostgreSQL: satır kilidi). Aynı teknik proje ekibi kabul sayısında da var.
-- **Yoklama penceresi (Q3)**: etkinlik başladıktan sonra açılır, bitişten en geç 60 dk sonra kapanır.
-- **Yoklama kaldırılırsa sertifika silinir**, kapalı yoklamada manuel işaretlenirse üretilir.
+- **ADR-011** (ADR-007'nin yerine geçti): e-posta `BackgroundTasks` yerine `after_commit` kancası + küçük thread
+  havuzu ile gönderilir. Rollback'te gitmez; CLI ve arka plan işinde de çalışır.
+- **ADR-012**: etkinlik durumu her okumada saatten hesaplanır (`events.starts_at/ends_at`, migration 0003);
+  **GET istekleri hiçbir şey yazmaz** (§4). Zamana bağlı yazmalar `app/jobs.py` bakım işinde:
+  saklanan `status` sütunu, başlamış etkinliğin bekleme listesinin kapanması ve **penceresi kendiliğinden dolan
+  yoklamanın sertifikaları** (FR-21; yönetici "kapat"a basmasa da üretilir, audit: `attendance.auto_close`).
+- **Dolu etkinliğe kayıt** (§11.3/1, TC-06): `POST /events/{id}/registrations` kontenjan doluysa öğrenciyi otomatik
+  bekleme listesine alır ve **202** `{status: "waiting", position}` döner (boşsa 201 `{status: "registered"}`).
+  Ayrı `POST /events/{id}/waitlist` de çalışmaya devam eder.
+- **Kontenjan** (FR-17): `PATCH /events/{id}` ile kontenjan kayıtlı kişi sayısının altına indirilemez
+  (409 `capacity_below_registered`); işlem satır kilidiyle yapılır. Artırınca bekleyenler sırayla kayda geçer
+  (etkinlik başladıysa geçmez).
+- **Profil** (M01, FR-02): `PATCH /users/me` e-posta ve öğrenci numarasını da değiştirir; çakışmada 409
+  (`duplicate_email`, `duplicate_student_id`). JWT `sub` artık kullanıcı kimliği: e-posta değişince oturum düşmez.
+- **Çekirdek ekip başvuru durumu** (FR-11): `GET /students/me/core-team-applications`.
+- **Sertifika**: kulüp logosu sol üstte (Ek A Q4: logo var, imza yok). Uzun ad/başlık önce küçülür, sonra iki
+  satıra bölünür, gerekirse "…" ile kısalır; sayfadan taşmaz.
+- **Ana sayfa önbelleği** (`STATS_CACHE_SECONDS`, 5 dk): ana sayfayı etkileyen bir kayıt (duyuru, kulüp, etkinlik,
+  kayıt, puan, üyelik, öğrenci) commit edildiği anda temizlenir; yeni duyuru beklemeden görünür.
+- **Audit log salt eklemelidir** (§10, NFR-14): ORM nesne güncellemesi/silmesi **ve toplu UPDATE/DELETE** engellenir.
+  Tek istisna saklama süresi: `python -m cli.prune_notifications --all` (1 yıl).
+- **Kontenjan kilidi**: `UPDATE events SET id=id` ile işlemin ilk yazma ifadesinde kilit (SQLite: yazıcı kilidi,
+  PostgreSQL: satır kilidi). Aynı teknik proje ekibi kabul sayısında da var. CI'da PostgreSQL'de de test edilir.
+- **Yoklama penceresi (Q3)**: etkinlik başladıktan sonra açılır, bitişten en geç 60 dk sonra kapanır
+  (dokümandaki "yönetici başlatınca açılır"ın daha katı yorumu: başlamadan açılamaz).
+- **Yoklama kaldırılırsa sertifika silinir**, kapalı yoklamada manuel işaretlenirse hemen üretilir.
 - Kulüp yöneticisi hesabı açılınca otomatik **Student** profili oluşur (yetki matrisi: yönetici öğrenci yeteneklerine sahip).
-- `login_attempts` tablosu (21. tablo) brute-force koruması için eklendi.
-- Etkinlik reddi: `POST /events/{id}/reject` etkinliği siler, yöneticiye bildirim gönderir, audit log yazar.
-- Görseller (`/clubs/{id}/logo`, `/events/{id}/image`, `/announcements/{id}/image`) ayrı `multipart` uç noktalarıdır.
-  Yalnızca `/media/images` sunulur; sertifika PDF'leri dışarı açılmaz.
-- `GET /stats/home` 5 dk önbellekli (`STATS_CACHE_SECONDS`, 0 = kapalı).
+- **Tablo sayısı**: 20 doküman tablosu + `login_attempts` (§11.8'de adı geçen brute-force tablosu) = 21.
+  Doküman §10'daki "20 tablo" ifadesi güncellenmeli.
+- **Etkinlik reddi**: `POST /events/{id}/reject` (yalnızca admin) onaylanmamış etkinliği siler, yöneticiye bildirim
+  gönderir, audit log yazar. Doküman §12 API tablosuna eklenmeli.
+- **Görseller** (`/clubs/{id}/logo`, `/events/{id}/image`, `/announcements/{id}/image`) ayrı `multipart` uç noktalarıdır
+  (§12 "ilgili POST/PATCH'te multipart" yerine; JSON uç noktaları sade kalır). Yalnızca `/media/images` sunulur;
+  sertifika PDF'leri dışarı açılmaz. Doküman §12 güncellenmeli.
 
 ## Devir noktaları
+- **Beyza (ön yüz)**:
+  - Tüm uçlar `/docs` ve `backend/openapi.json` içinde (`python -m cli.export_openapi` ile üretilir; CI güncel
+    olmadığında kırmızı olur). TS istemcisi bu dosyadan üretilmeli (ADR-010).
+  - Giriş çerezle: `POST /auth/login` sonrası `csrf_token` çerezini her POST/PUT/PATCH/DELETE'te `X-CSRF-Token`
+    başlığına yazın; `fetch(..., { credentials: "include" })`. Sayfa açılışında `GET /users/me` ile oturumu geri
+    yükleyin, çıkışta `POST /auth/logout` çağırın.
+  - Kullanıcı yanıtı: `/auth/login` → `{id, email, role}`, `/users/me` → `{id, email, role, full_name, student_id, ...}`.
+  - **Liste yanıtları sayfalıdır**: `{items, total, page, size}`. Bu turda sayfalıya geçenler: üyeler, katılımcılar,
+    çekirdek ekip başvuruları, toplantılar, puanlar (ek olarak `average`, `count`), `/certificates/me`,
+    `/students/me/registrations` (ek alan `event_status`), `/students/me/clubs`, `/teams/{id}/requests`.
+  - Bekleme listesi durumu backend'de `waiting` (ön yüzdeki `waitlisted` ile eşleyin).
+  - Hata yanıtı her yerde `{code, message, details}`.
+  - `/events/:id/check-in?t=<token>` sayfası onay ekranı gösterip `POST /events/{id}/check-in` {token} atmalı;
+    girişe yönlendirirken `?t=` korunmalı. Kayıt QR'ı `FRONTEND_URL/events/{id}/register` adresine gider.
+  - Geliştirmede görseller için Vite proxy'ye `/media` ekleyin (yalnızca `/api` var).
 - **Dilara / M13**: yanıt bildirimi için `notify(db, user_id, "message_reply", ...)` hazır tip. Mesaj saklama (1 yıl)
   `python -m cli.prune_notifications --all` içinde.
-- **Dilara / M22 rozet**: yoklama kapanışı (`attendance.service.close_attendance` / `manual_mark`), puanlama
-  (`ratings.service.rate`) ve ekip kabulü (`teams.service.decide`) sonrası çağrılacak yerler.
-- **Beyza**: `openapi.json` güncel (yeniden üretmek için `python -c "import json;from app.main import app;json.dump(app.openapi(),open('openapi.json','w'),ensure_ascii=False,indent=1)"`).
-  Hata yanıtı her yerde `{code, message, details}`. CSRF: giriş sonrası `csrf_token` çerezini `X-CSRF-Token` başlığına yazın.
-  `/events/:id/check-in?t=<token>` sayfası onay ekranı gösterip `POST /events/{id}/check-in` {token} atmalı.
+- **Dilara / M22 rozet**: yoklama kapanışı (`attendance.service.close_attendance` / `manual_mark` ve bakım işi
+  `app/jobs.run_maintenance`), puanlama (`ratings.service.rate`) ve ekip kabulü (`teams.service.decide`) sonrası
+  çağrılacak yerler.
 
 ## Çalıştırma
 ```
 python -m cli.seed                    # demo verisi (boş DB'ye; parola Demo1234!: admin@demo.edu, yonetici@demo.edu, ogrenci1..5@demo.edu)
 python -m cli.create_admin admin@firat.edu.tr "Parola123!"
+python -m cli.maintenance             # bakım işi (uygulama içinde zaten dakikada bir çalışır; MAINTENANCE_INTERVAL_SECONDS=0 ise cron)
 python -m cli.send_reminders          # saatlik
 python -m cli.prune_notifications     # günlük (--all: mesaj + audit 1 yıl)
+python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check: CI kontrolü)
 ```
+
+## Testler
+- `pytest` (SQLite). Eşzamanlılık testleri (`-m concurrency`) `TEST_POSTGRES_URL` tanımlıysa PostgreSQL'de koşar;
+  CI'da `backend-postgres` işi bunu yapar (doküman §16 adım 3).
+- `tests/test_query_counts.py`: liste uç noktalarının sorgu sayısı kayıt sayısından bağımsız (NFR-06).
+- `tests/test_doc_compliance.py`: bu dosyadaki sapma/karar maddelerinin testleri.
 
 ## Bilinen sınırlar
 - **Swagger**: `/docs` → Authorize (kullanıcı adı = e-posta). `POST /auth/token` yalnızca geliştirmede açıktır, ENV=production'da 404. Bearer başlığı CSRF'ye tabi değildir; tarayıcı uygulaması çerez + `X-CSRF-Token` kullanır (ADR-009).
-- **N+1**: `GET /teams` her ilan için birkaç sorgu çalıştırır (NFR-06 "sabit sorgu sayısı" bu uç noktada sağlanmıyor); sayfa boyutu 20 iken sorun değil, ölçekte toplulaştırmaya çevrilmeli.
-- Proje genelinde sorgu sayacı testi (NFR-06) yazılmadı.
-- SQLite tek yazıcı; yoğun yazmada PostgreSQL'e geçiş (DATABASE_URL). Eşzamanlılık testleri SQLite'ta çalışır;
-  CI'da PostgreSQL ile de koşulmalı (dokümandaki adım 3 henüz yok).
-- Yük testi (Locust) ve ölçülmüş performans değerleri yapılmadı (doküman bölüm 25'te "ölçülecek").
+- `requirements.txt` doğrudan bağımlılıkları tam sürümle sabitler; dolaylı bağımlılıklar `pip-audit` ile CI'da denetlenir
+  (platforma özgü paketler — ör. Windows'ta olmayan `uvloop` — yüzünden tam kilit dosyası tutulmadı).
+- SQLite tek yazıcı; yoğun yazmada PostgreSQL'e geçiş: `pip install "psycopg[binary]"` ve
+  `DATABASE_URL=postgresql+psycopg://...` (sürücü geliştirme bağımlılıklarında zaten var).
+- Yük testi (Locust) ve ölçülmüş performans değerleri yapılmadı (doküman bölüm 25'te "ölçülecek"; Dilara'nın 6. hafta işi).
 - Hesap silme: kişisel veri anonimleşir; yönetici/admin hesapları bu uç noktadan silinemez.
-- PDF sertifika örnek çıktıyla gözle kontrol edildi (Türkçe karakterler ve QR doğru); farklı uzunlukta ad/etkinlik başlıklarıyla taşma denenmedi.

@@ -21,7 +21,8 @@ def current_user(
     payload = decode_access_token(token) if token else None
     if not payload:
         raise AppError(401, "unauthenticated", "Giriş gerekli")
-    user = db.scalar(select(User).where(User.email == payload["sub"]))
+    sub = str(payload.get("sub", ""))
+    user = db.get(User, int(sub)) if sub.isdigit() else None
     if not user or not user.is_active:
         raise AppError(401, "unauthenticated", "Giriş gerekli")
     if not bearer and request.method not in SAFE_METHODS:  # yalnızca çerez oturumunda CSRF

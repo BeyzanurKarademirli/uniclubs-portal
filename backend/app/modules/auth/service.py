@@ -1,4 +1,3 @@
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -45,16 +44,39 @@ def authenticate(db: Session, email: str, password: str) -> tuple[User, str]:
         raise BAD_LOGIN
     repo.clear_failures(db, email)
     db.commit()
-    return user, create_access_token(user.email, user.role)
+    return user, create_access_token(user.id, user.role)
 
 
 def update_profile(db: Session, user: User, data: ProfileUpdate) -> User:
+    """M01: ad soyad, bölüm, fakülte, sınıf, e-posta ve öğrenci numarası düzenlenir.
+
+    E-posta ve öğrenci numarası benzersizdir (FR-02); çakışmada 409 döner.
+    """
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
     student = repo.get_student_by_user(db, user.id)
+    if "email" in changes:
+        email = changes.pop("email").lower()
+        if email != user.email:
+            if repo.email_taken(db, email, exclude_user_id=user.id):
+                raise conflict("Bu e-posta zaten kayıtlı", "duplicate_email")
+            user.email = email
+            if student:
+                student.email = email
+    if "student_id" in changes:
+        sid = changes.pop("student_id").strip() or None
+        if not student:
+            raise AppError(409, "no_student_profile", "Bu hesapta öğrenci profili yok")
+        if sid and repo.student_number_taken(db, sid, exclude_student_id=student.id):
+            raise conflict("Bu öğrenci numarası zaten kayıtlı", "duplicate_student_id")
+        student.student_id = sid
     if student:
-        for k, v in data.model_dump(exclude_unset=True).items():
-            if v is not None:
-                setattr(student, k, v)
+        for k, v in changes.items():
+            setattr(student, k, v)
+    try:
         db.commit()
+    except IntegrityError:  # eşzamanlı aynı değer: benzersizlik kısıtı son sözü söyler
+        db.rollback()
+        raise conflict("Bu e-posta veya öğrenci numarası zaten kayıtlı", "duplicate_user") from None
     return user
 
 
@@ -62,23 +84,17 @@ def delete_account(db: Session, user: User) -> None:
     """KVKK/NFR-15: kişisel veriler anonimleşir; sertifika doğrulama kaydı adsız kalır."""
     import secrets
 
-    from app.modules.clubs.models import Club
-    from app.modules.messages.models import Message
-    from app.modules.notifications.models import Notification
-
     if user.role == "admin":
         raise AppError(409, "admin_delete", "Sistem yöneticisi hesabı buradan silinemez")
-    if db.scalar(select(Club.id).where(Club.manager_id == user.id)):
+    if repo.has_managed_club(db, user.id):
         raise AppError(409, "manager_delete", "Önce kulüp yöneticiliği devredilmeli")
     anon = f"deleted-{user.id}@anon.invalid"
     st = repo.get_student_by_user(db, user.id)
     if st:
         st.full_name, st.student_id, st.email = "Silinmiş Kullanıcı", None, anon
         st.department, st.faculty, st.grade, st.year = "", "", None, None
-    db.query(Message).filter(Message.sender_id == user.id).update(
-        {"sender_name": "Silinmiş Kullanıcı", "sender_id": None}
-    )
-    db.query(Notification).filter(Notification.user_id == user.id).delete()
+    repo.anonymize_messages(db, user.id)
+    repo.delete_notifications(db, user.id)
     user.email, user.is_active = anon, False
     user.hashed_password = hash_password(secrets.token_urlsafe(32))
     db.commit()

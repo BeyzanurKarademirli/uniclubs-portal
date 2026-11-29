@@ -1,10 +1,9 @@
 import threading
 from datetime import timedelta
 
+import pytest
 from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
 
-from app.core.database import Base, make_engine
 from app.modules.auth.models import Student
 from app.modules.events.models import Event, EventRegistration, EventWaitlist
 from app.modules.events.service import now_tr
@@ -52,15 +51,32 @@ def test_register_and_duplicate_tc05(client, db_session):
     assert r.status_code == 409 and r.json()["code"] == "already_registered"
 
 
-def test_full_event_rejects_and_waitlist_tc06(client, db_session):
+def test_full_event_goes_to_waitlist_tc06(client, db_session):
+    """TC-06: dolu etkinliğe kayıt → bekleme listesine girer, sıra 1 (§11.3/1)."""
     _, ev = world(db_session)
     reg(client, "s0@x.edu", ev.id)
     reg(client, "s1@x.edu", ev.id)
     r, h = reg(client, "s2@x.edu", ev.id)
-    assert r.status_code == 409 and r.json()["code"] == "event_full"
+    assert r.status_code == 202
+    assert r.json() == {"event_id": ev.id, "status": "waiting", "attended": False, "position": 1}
+    r3, _ = reg(client, "s3@x.edu", ev.id)
+    assert r3.status_code == 202 and r3.json()["position"] == 2
+    h = login(client, "s2@x.edu")
+    again = client.post(f"/api/v1/events/{ev.id}/registrations", headers=h)
+    assert again.status_code == 409 and again.json()["code"] == "already_waiting"
+    w = client.post(f"/api/v1/events/{ev.id}/waitlist", headers=h)
+    assert w.status_code == 409 and w.json()["code"] == "already_waiting"
+    assert client.get(f"/api/v1/events/{ev.id}/waitlist/me", headers=h).json()["position"] == 1
+    n = db_session.query(EventRegistration).filter_by(event_id=ev.id, status="registered").count()
+    assert n == 2  # kontenjan aşılmadı
+
+
+def test_explicit_waitlist_endpoint_still_works(client, db_session):
+    _, ev = world(db_session, cap=1)
+    reg(client, "s0@x.edu", ev.id)
+    h = login(client, "s1@x.edu")
     w = client.post(f"/api/v1/events/{ev.id}/waitlist", headers=h)
     assert w.status_code == 201 and w.json()["position"] == 1
-    assert client.post(f"/api/v1/events/{ev.id}/waitlist", headers=h).status_code == 409
 
 
 def test_waitlist_not_allowed_when_space(client, db_session):
@@ -110,7 +126,9 @@ def test_visitor_401_and_my_registrations(client, db_session):
     _, ev = world(db_session)
     assert client.post(f"/api/v1/events/{ev.id}/registrations").status_code == 401
     _, h = reg(client, "s0@x.edu", ev.id)
-    assert client.get("/api/v1/students/me/registrations").json()[0]["event_id"] == ev.id
+    page = client.get("/api/v1/students/me/registrations").json()
+    assert page["total"] == 1 and page["items"][0]["event_id"] == ev.id
+    assert page["items"][0]["event_status"] == "upcoming"
 
 
 def test_attendee_list_only_own_club_manager(client, db_session):
@@ -122,7 +140,8 @@ def test_attendee_list_only_own_club_manager(client, db_session):
     login(client, "s0@x.edu")
     assert client.get(f"/api/v1/events/{ev.id}/registrations").status_code == 403
     login(client, "m@x.edu")
-    assert client.get(f"/api/v1/events/{ev.id}/registrations").json()[0]["full_name"] == "S0"
+    page = client.get(f"/api/v1/events/{ev.id}/registrations").json()
+    assert page["items"][0]["full_name"] == "S0" and page["total"] == 1
 
 
 def test_capacity_increase_promotes_waiting(client, db_session):
@@ -174,20 +193,15 @@ def test_different_location_no_conflict(client, db_session):
     assert _post(client, h, location="B202").status_code == 201
 
 
-# ---- Eşzamanlılık (NFR-12, TC-08) ----
-def _file_db(tmp_path):
-    engine = make_engine(f"sqlite:///{tmp_path}/c.db")
-    Base.metadata.create_all(engine)
-    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-
-
+# ---- Eşzamanlılık (NFR-12, TC-08): CI'da PostgreSQL'de de koşar ----
 def _run(threads):
     [t.start() for t in threads]
     [t.join() for t in threads]
 
 
-def test_concurrent_register_never_exceeds_capacity(tmp_path):
-    S = _file_db(tmp_path)
+@pytest.mark.concurrency
+def test_concurrent_register_never_exceeds_capacity(concurrent_db):
+    S = concurrent_db
     with S() as db:
         club, ev = world(db, n=10, cap=3)
         ev_id = ev.id
@@ -197,19 +211,24 @@ def test_concurrent_register_never_exceeds_capacity(tmp_path):
     def work(sid):
         with S() as db:
             try:
-                service.register(db, db.get(Student, sid), ev_id)
-                results.append("ok")
+                results.append(service.register(db, db.get(Student, sid), ev_id))
             except Exception as e:  # noqa: BLE001
                 results.append(getattr(e, "code", repr(e)))
 
     _run([threading.Thread(target=work, args=(i,)) for i in ids])
     with S() as db:
         n = db.query(EventRegistration).filter_by(event_id=ev_id, status="registered").count()
-    assert n == 3 and results.count("ok") == 3 and results.count("event_full") == 7
+        w = db.query(EventWaitlist).filter_by(event_id=ev_id, status="waiting").count()
+    statuses = [getattr(r, "status", r) for r in results]
+    assert n == 3 and statuses.count("registered") == 3 and statuses.count("waiting") == 7
+    assert w == 7
+    # bekleme sıraları benzersiz ve kesintisiz (1..7)
+    assert sorted(r.position for r in results if r.status == "waiting") == list(range(1, 8))
 
 
-def test_tc08_concurrent_cancels_keep_capacity_and_order(tmp_path):
-    S = _file_db(tmp_path)
+@pytest.mark.concurrency
+def test_tc08_concurrent_cancels_keep_capacity_and_order(concurrent_db):
+    S = concurrent_db
     with S() as db:
         club, ev = world(db, n=6, cap=2)
         ev_id = ev.id

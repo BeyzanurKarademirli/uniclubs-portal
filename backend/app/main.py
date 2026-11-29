@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -21,9 +24,26 @@ from app.modules.stats.router import router as stats_router
 from app.modules.teams.router import router as teams_router
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    from app.core.database import SessionLocal
+    from app.jobs import MaintenanceLoop
+
+    interval = get_settings().MAINTENANCE_INTERVAL_SECONDS
+    loop = MaintenanceLoop(SessionLocal, interval) if interval > 0 else None
+    if loop:
+        loop.start()
+    try:
+        yield
+    finally:
+        if loop:
+            loop.stop()
+
+
 def create_app() -> FastAPI:
     s = get_settings()
     app = FastAPI(
+        lifespan=lifespan,
         title="UniClubs Portal API",
         version="0.1.0",
         docs_url=None if s.is_production else "/docs",

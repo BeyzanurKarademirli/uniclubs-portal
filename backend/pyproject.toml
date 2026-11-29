@@ -24,3 +24,6 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning:fastapi"]
+markers = [
+    "concurrency: çok bağlantılı yarış testleri; TEST_POSTGRES_URL ile PostgreSQL'de de koşar",
+]

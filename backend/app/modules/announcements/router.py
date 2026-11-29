@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import optional_user, require_role
 from app.core.images import delete_image, save_image
+from app.core.pagination import Paging
 from app.modules.announcements import service
 from app.modules.announcements.schemas import (
     AnnouncementCreate,
@@ -22,13 +23,13 @@ MGR = require_role("club_manager", "admin")
 def list_(
     type: AnnType | None = None,
     club_id: int | None = None,
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    *,
+    p: Paging,
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
 ):
-    items, total = service.list_(db, user, type=type, club_id=club_id, page=page, size=size)
-    return AnnouncementPage(items=items, total=total, page=page, size=size)
+    items, total = service.list_(db, user, p, type=type, club_id=club_id)
+    return AnnouncementPage(items=items, total=total, page=p.page, size=p.size)
 
 
 @router.get("/{ann_id}", response_model=AnnouncementOut)

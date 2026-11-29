@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "UniClubs <no-reply@uniclubs.local>"
     STATS_CACHE_SECONDS: int = 300
+    # bakım işi (durum sütunu, bekleme listesi kapanışı, süresi dolan yoklamanın sertifikaları)
+    # uygulama içinde bu aralıkla çalışır; 0 = kapalı (cron ile `python -m cli.maintenance`)
+    MAINTENANCE_INTERVAL_SECONDS: int = 60
     LOGIN_MAX_ATTEMPTS: int = 5
     LOGIN_LOCK_MINUTES: int = 15
 

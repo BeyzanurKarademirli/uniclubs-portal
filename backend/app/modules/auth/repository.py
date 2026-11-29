@@ -15,6 +15,45 @@ def get_student_by_user(db: Session, user_id: int) -> Student | None:
     return db.scalar(select(Student).where(Student.user_id == user_id))
 
 
+def email_taken(db: Session, email: str, exclude_user_id: int) -> bool:
+    return bool(
+        db.scalar(select(User.id).where(User.email == email.lower(), User.id != exclude_user_id))
+        or db.scalar(
+            select(Student.id).where(
+                Student.email == email.lower(), Student.user_id != exclude_user_id
+            )
+        )
+    )
+
+
+def student_number_taken(db: Session, number: str, exclude_student_id: int) -> bool:
+    return bool(
+        db.scalar(
+            select(Student.id).where(Student.student_id == number, Student.id != exclude_student_id)
+        )
+    )
+
+
+def has_managed_club(db: Session, user_id: int) -> bool:
+    from app.modules.clubs.models import Club
+
+    return bool(db.scalar(select(Club.id).where(Club.manager_id == user_id)))
+
+
+def anonymize_messages(db: Session, user_id: int) -> None:
+    from app.modules.messages.models import Message
+
+    db.query(Message).filter(Message.sender_id == user_id).update(
+        {"sender_name": "Silinmiş Kullanıcı", "sender_id": None}
+    )
+
+
+def delete_notifications(db: Session, user_id: int) -> None:
+    from app.modules.notifications.models import Notification
+
+    db.query(Notification).filter(Notification.user_id == user_id).delete()
+
+
 def record_attempt(db: Session, email: str, success: bool) -> None:
     db.add(LoginAttempt(email=email.lower(), success=success))
 

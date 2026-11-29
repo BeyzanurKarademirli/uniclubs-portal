@@ -4,20 +4,22 @@ from pathlib import Path
 
 import qrcode
 from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.utils import ImageReader
+from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.images import URL_PREFIX, images_root
+from app.core.pagination import PageParams, paginate_rows
 from app.modules.auth.models import Student, User
+from app.modules.certificates import repository as repo
 from app.modules.certificates.models import Certificate
 from app.modules.clubs.models import Club
-from app.modules.events.models import Event, EventRegistration
+from app.modules.events.models import Event
 
 FONTS = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 BORDO = (0.45, 0.07, 0.15)
@@ -29,18 +31,8 @@ def _fonts() -> None:
         pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(FONTS / "DejaVuSans-Bold.ttf")))
 
 
-def _exists(db: Session, student_id: int, event_id: int) -> bool:
-    return bool(
-        db.scalar(
-            select(Certificate.id).where(
-                Certificate.student_id == student_id, Certificate.event_id == event_id
-            )
-        )
-    )
-
-
 def issue_one(db: Session, e: Event, student_id: int) -> bool:
-    if _exists(db, student_id, e.id):
+    if repo.exists(db, student_id, e.id):
         return False
     try:
         with db.begin_nested():
@@ -51,22 +43,11 @@ def issue_one(db: Session, e: Event, student_id: int) -> bool:
 
 
 def issue_for_event(db: Session, e: Event) -> int:
-    ids = db.scalars(
-        select(EventRegistration.student_id).where(
-            EventRegistration.event_id == e.id,
-            EventRegistration.status == "registered",
-            EventRegistration.attended.is_(True),
-        )
-    ).all()
-    return sum(issue_one(db, e, sid) for sid in ids)
+    return sum(issue_one(db, e, sid) for sid in repo.attended_student_ids(db, e.id))
 
 
 def revoke_one(db: Session, e: Event, student_id: int) -> None:
-    c = db.scalar(
-        select(Certificate).where(
-            Certificate.student_id == student_id, Certificate.event_id == e.id
-        )
-    )
+    c = repo.get_for(db, student_id, e.id)
     if c:
         _pdf_path(c.code).unlink(missing_ok=True)
         db.delete(c)
@@ -74,6 +55,57 @@ def revoke_one(db: Session, e: Event, student_id: int) -> None:
 
 def _pdf_path(code: str) -> Path:
     return Path(get_settings().MEDIA_DIR) / "certificates" / f"{code}.pdf"
+
+
+def _logo_reader(url: str | None) -> ImageReader | None:
+    """Kulüp logosu (yalnızca kendi media/images klasörümüzden); okunamazsa logosuz basılır."""
+    if not url or not url.startswith(URL_PREFIX + "/"):
+        return None
+    root = images_root().resolve()
+    path = (root / url[len(URL_PREFIX) + 1 :]).resolve()
+    if root not in path.parents or not path.is_file():
+        return None
+    try:
+        return ImageReader(str(path))
+    except Exception:  # noqa: BLE001 — bozuk dosya sertifikayı engellemesin
+        return None
+
+
+MAX_TEXT_W = 640  # yatay A4'te kenarlıklar ve QR alanı dışında kalan yazı genişliği
+
+
+def _centered(
+    pdf: canvas.Canvas,
+    text: str,
+    font: str,
+    size: float,
+    x: float,
+    y: float,
+    max_w: float,
+    min_size: float,
+    max_lines: int = 2,
+) -> float:
+    """Metni ortalar; sığmazsa küçültür, sonra en fazla `max_lines` satıra böler.
+
+    Hiçbir boyutta sığmazsa son satır üç noktayla kısaltılır. Son satırın taban çizgisini döner.
+    """
+    s = size
+    lines = simpleSplit(text, font, s, max_w)
+    while len(lines) > max_lines and s > min_size:
+        s = max(min_size, s - 1)
+        lines = simpleSplit(text, font, s, max_w)
+    cut = len(lines) > max_lines
+    lines = lines[:max_lines]
+    for i, line in enumerate(lines):  # boşluksuz çok uzun kelime de sığdırılır
+        last = cut and i == len(lines) - 1
+        if last or pdf.stringWidth(line, font, s) > max_w:
+            while line and pdf.stringWidth(line + "…", font, s) > max_w:
+                line = line[:-1]
+            lines[i] = line.rstrip() + "…"
+    pdf.setFont(font, s)
+    for i, line in enumerate(lines):
+        pdf.drawCentredString(x, y - i * s * 1.2, line)
+    return y - (len(lines) - 1) * s * 1.2
 
 
 def _render(c: Certificate, student: Student, e: Event, club: Club) -> bytes:
@@ -85,6 +117,9 @@ def _render(c: Certificate, student: Student, e: Event, club: Club) -> bytes:
     pdf.setLineWidth(6)
     pdf.rect(25, 25, w - 50, h - 50)
     pdf.setFillColorRGB(*BORDO)
+    logo = _logo_reader(club.logo)
+    if logo:  # Ek A Q4: logo var, imza yok
+        pdf.drawImage(logo, 60, h - 150, 90, 90, preserveAspectRatio=True, mask="auto")
     pdf.setFont("DejaVu-Bold", 34)
     pdf.drawCentredString(w / 2, h - 120, "KATILIM SERTİFİKASI")
     pdf.setFillColorRGB(0.1, 0.1, 0.1)
@@ -92,12 +127,11 @@ def _render(c: Certificate, student: Student, e: Event, club: Club) -> bytes:
     pdf.drawCentredString(
         w / 2, h - 185, "Bu belge, aşağıdaki kişinin etkinliğe katıldığını belgeler"
     )
-    pdf.setFont("DejaVu-Bold", 30)
-    pdf.drawCentredString(w / 2, h - 245, student.full_name)
-    pdf.setFont("DejaVu", 18)
-    pdf.drawCentredString(w / 2, h - 295, e.title)
-    pdf.setFont("DejaVu", 14)
-    pdf.drawCentredString(w / 2, h - 325, f"{club.name} · {e.event_date.strftime('%d.%m.%Y')}")
+    # uzun ad/başlık sayfadan taşmaz: önce yazı küçülür, gerekirse ikinci satıra geçer
+    y = _centered(pdf, student.full_name, "DejaVu-Bold", 30, w / 2, h - 245, MAX_TEXT_W, 16)
+    y = _centered(pdf, e.title, "DejaVu", 18, w / 2, y - 40, MAX_TEXT_W, 11)
+    date = e.event_date.strftime("%d.%m.%Y")
+    _centered(pdf, f"{club.name} · {date}", "DejaVu", 14, w / 2, y - 30, MAX_TEXT_W, 9, 1)
     url = f"{get_settings().FRONTEND_URL.rstrip('/')}/certificates/verify/{c.code}"
     qr = BytesIO()
     qrcode.make(url).save(qr, format="PNG")
@@ -112,16 +146,15 @@ def _render(c: Certificate, student: Student, e: Event, club: Club) -> bytes:
 
 
 def get_pdf(db: Session, user: User, code: str) -> bytes:
-    c = db.scalar(select(Certificate).where(Certificate.code == code))
+    c = repo.by_code(db, code)
     if not c:
         raise AppError(404, "not_found", "Sertifika bulunamadı")
-    st = db.get_one(Student, c.student_id)
+    st = repo.owner_of(db, c)
     if user.role != "admin" and st.user_id != user.id:
         raise AppError(403, "forbidden", "Bu sertifika size ait değil")
     path = _pdf_path(code)
     if not path.exists():  # ilk indirmede üretilir, sonra statik dosya
-        e = db.get_one(Event, c.event_id)
-        data = _render(c, st, e, db.get_one(Club, e.club_id))
+        data = _render(c, *repo.render_context(db, c))
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(data)
@@ -129,17 +162,12 @@ def get_pdf(db: Session, user: User, code: str) -> bytes:
     return path.read_bytes()
 
 
-def my_certificates(db: Session, user: User):
-    st = db.scalar(select(Student).where(Student.user_id == user.id))
+def my_certificates(db: Session, user: User, p: PageParams) -> tuple[list[dict], int]:
+    st = repo.student_of_user(db, user.id)
     if not st:
-        return []
-    rows = db.execute(
-        select(Certificate, Event)
-        .join(Event, Event.id == Certificate.event_id)
-        .where(Certificate.student_id == st.id)
-        .order_by(Certificate.issued_at.desc())
-    ).all()
-    return [
+        return [], 0
+    rows, total = paginate_rows(db, repo.mine_stmt(st.id), p)
+    items = [
         {
             "code": c.code,
             "event_title": e.title,
@@ -148,16 +176,11 @@ def my_certificates(db: Session, user: User):
         }
         for c, e in rows
     ]
+    return items, total
 
 
 def verify(db: Session, code: str) -> dict:
-    row = db.execute(
-        select(Student.full_name, Event.title, Event.event_date)
-        .select_from(Certificate)
-        .join(Student, Student.id == Certificate.student_id)
-        .join(Event, Event.id == Certificate.event_id)
-        .where(Certificate.code == code)
-    ).first()
+    row = repo.verify_row(db, code)
     if not row:
         raise AppError(404, "not_found", "Sertifika bulunamadı")
     return {"valid": True, "full_name": row[0], "event_title": row[1], "event_date": row[2]}

@@ -1,9 +1,9 @@
 from fastapi import Request
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
+from app.core.pagination import PageParams, paginate_rows, paginate_scalars
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.clubs.models import (
@@ -12,11 +12,12 @@ from app.modules.clubs.models import (
     CoreTeamApplication,
     MembershipRequest,
 )
+from app.modules.memberships import repository as repo
 from app.modules.notifications.service import notify
 
 
 def _public_club(db: Session, club_id: int) -> Club:
-    club = db.get(Club, club_id)
+    club = repo.get_club(db, club_id)
     if not club or not (club.is_active and club.is_approved):
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     return club
@@ -24,7 +25,7 @@ def _public_club(db: Session, club_id: int) -> Club:
 
 def authorize_club(db: Session, user: User, club_id: int) -> Club:
     """Admin tüm kulüplere, kulüp yöneticisi yalnızca kendi kulübüne erişir."""
-    club = db.get(Club, club_id)
+    club = repo.get_club(db, club_id)
     if not club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     if user.role != "admin" and club.manager_id != user.id:
@@ -45,38 +46,26 @@ def join(db: Session, student: Student, club_id: int) -> MembershipRequest:
 
 
 def leave(db: Session, student: Student, club_id: int) -> None:
-    m = db.scalar(
-        select(MembershipRequest).where(
-            MembershipRequest.club_id == club_id, MembershipRequest.student_id == student.id
-        )
-    )
+    m = repo.get_membership(db, club_id, student.id)
     if not m:
         raise AppError(404, "not_found", "Üyelik bulunamadı")
     db.delete(m)
     db.commit()
 
 
-def list_members(db: Session, user: User, club_id: int):
+def list_members(db: Session, user: User, club_id: int, p: PageParams):
     authorize_club(db, user, club_id)
-    rows = db.execute(
-        select(Student, MembershipRequest.status)
-        .join(MembershipRequest, MembershipRequest.student_id == Student.id)
-        .where(MembershipRequest.club_id == club_id, MembershipRequest.status == "approved")
-        .order_by(Student.full_name)
-    ).all()
-    return [
+    rows, total = paginate_rows(db, repo.members_stmt(club_id), p)
+    items = [
         {"student_id": s.id, "full_name": s.full_name, "department": s.department, "status": st}
         for s, st in rows
     ]
+    return items, total
 
 
 def remove_member(db: Session, user: User, club_id: int, student_id: int, request: Request) -> None:
     authorize_club(db, user, club_id)
-    m = db.scalar(
-        select(MembershipRequest).where(
-            MembershipRequest.club_id == club_id, MembershipRequest.student_id == student_id
-        )
-    )
+    m = repo.get_membership(db, club_id, student_id)
     if not m:
         raise AppError(404, "not_found", "Üye bulunamadı")
     audit.log(db, user, "member.remove", "student", student_id, f"club={club_id}", request)
@@ -102,28 +91,38 @@ def core_apply(db: Session, student: Student, club_id: int, department: str) -> 
     return app
 
 
-def list_applications(db: Session, user: User, club_id: int):
+def list_applications(db: Session, user: User, club_id: int, p: PageParams):
     authorize_club(db, user, club_id)
-    return list(
-        db.scalars(
-            select(CoreTeamApplication)
-            .where(CoreTeamApplication.club_id == club_id)
-            .order_by(CoreTeamApplication.applied_at.desc())
-        )
-    )
+    return paginate_scalars(db, repo.applications_stmt(club_id), p)
+
+
+def my_applications(db: Session, student: Student, p: PageParams):
+    """FR-11: başvuran öğrenci başvurularının durumunu kendi panelinde görür."""
+    rows, total = paginate_rows(db, repo.my_applications_stmt(student.id), p)
+    items = [
+        {
+            "id": a.id,
+            "club_id": a.club_id,
+            "club_name": name,
+            "department": a.department,
+            "status": a.status,
+            "applied_at": a.applied_at,
+        }
+        for a, name in rows
+    ]
+    return items, total
 
 
 def decide(db: Session, user: User, app_id: int, approve: bool, request: Request):
-    app = db.get(CoreTeamApplication, app_id)
+    app = repo.get_application(db, app_id)
     if not app:
         raise AppError(404, "not_found", "Başvuru bulunamadı")
-    authorize_club(db, user, app.club_id)
+    club = authorize_club(db, user, app.club_id)
     if app.status != "pending":
         raise conflict("Başvuru zaten karara bağlandı", "already_decided")
     app.status = "approved" if approve else "rejected"
     audit.log(db, user, f"core_team.{app.status}", "core_team_application", app.id, "", request)
-    st = db.get_one(Student, app.student_id)
-    club = db.get_one(Club, app.club_id)
+    st = repo.get_student(db, app.student_id)
     verdict = "onaylandı" if approve else "reddedildi"
     notify(
         db,

@@ -1,10 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.core.errors import AppError
+from app.core.pagination import PageParams, paginate_scalars
+from app.modules.announcements import repository as repo
 from app.modules.announcements.models import Announcement
 from app.modules.announcements.schemas import AnnouncementCreate, AnnouncementUpdate
 from app.modules.auth.models import User
@@ -20,35 +21,23 @@ def _manages(db: Session, user: User | None, club_id: int | None) -> bool:
         return False
     if user.role == "admin":
         return True
-    return bool(
-        club_id and db.scalar(select(Club.id).where(Club.id == club_id, Club.manager_id == user.id))
+    return bool(club_id and repo.manages(db, user.id, club_id))
+
+
+def list_(
+    db: Session, user: User | None, p: PageParams, *, type=None, club_id=None
+) -> tuple[list[Announcement], int]:
+    stmt = repo.list_stmt(
+        role=user.role if user else None,
+        user_id=user.id if user else None,
+        type=type,
+        club_id=club_id,
     )
-
-
-def list_(db: Session, user: User | None, *, type=None, club_id=None, page=1, size=20):
-    stmt = select(Announcement)
-    if user and user.role == "admin":
-        pass
-    elif user and user.role == "club_manager":
-        own = select(Club.id).where(Club.manager_id == user.id)
-        stmt = stmt.where(or_(Announcement.is_published.is_(True), Announcement.club_id.in_(own)))
-    else:
-        stmt = stmt.where(Announcement.is_published.is_(True))
-    if type:
-        stmt = stmt.where(Announcement.announcement_type == type)
-    if club_id:
-        stmt = stmt.where(Announcement.club_id == club_id)
-    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
-    rows = db.scalars(
-        stmt.order_by(Announcement.published_at.desc(), Announcement.id.desc())
-        .offset((page - 1) * size)
-        .limit(size)
-    ).all()
-    return list(rows), total
+    return paginate_scalars(db, stmt, p)
 
 
 def get(db: Session, ann_id: int, user: User | None) -> Announcement:
-    a = db.get(Announcement, ann_id)
+    a = repo.get(db, ann_id)
     if not a or (not a.is_published and not _manages(db, user, a.club_id)):
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     return a
@@ -61,11 +50,11 @@ def create(db: Session, user: User, data: AnnouncementCreate) -> Announcement:
             raise AppError(
                 403, "forbidden", "Okul/genel duyuruyu yalnızca sistem yöneticisi yayınlar"
             )
-        club_id = db.scalar(select(Club.id).where(Club.manager_id == user.id))
+        club_id = repo.managed_club_id(db, user.id)
         if not club_id:
             raise AppError(404, "not_found", "Kulüp bulunamadı")
     elif t in ("club", "core_team"):
-        if not club_id or not db.get(Club, club_id):
+        if not club_id or not repo.club_exists(db, club_id):
             raise AppError(422, "club_required", "Bu tür duyuru için geçerli club_id gerekli")
     else:
         club_id = None
@@ -84,7 +73,7 @@ def create(db: Session, user: User, data: AnnouncementCreate) -> Announcement:
 
 
 def _editable(db: Session, user: User, ann_id: int) -> Announcement:
-    a = db.get(Announcement, ann_id)
+    a = repo.get(db, ann_id)
     if not a:
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     if not _manages(db, user, a.club_id) or (user.role != "admin" and a.club_id is None):

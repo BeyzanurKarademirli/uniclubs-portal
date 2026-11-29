@@ -247,10 +247,11 @@ def test_verify_public_minimal_fields(client, cert):
 
 def test_my_certificates_listing(client, cert):
     login(client, "ali@x.edu")
-    items = client.get("/api/v1/certificates/me").json()
-    assert len(items) == 1 and items[0]["code"] == cert[0]
+    page = client.get("/api/v1/certificates/me").json()
+    items = page["items"]
+    assert len(items) == 1 and items[0]["code"] == cert[0] and page["total"] == 1
     login(client, "veli@x.edu")
-    assert client.get("/api/v1/certificates/me").json() == []
+    assert client.get("/api/v1/certificates/me").json()["items"] == []
 
 
 # ---------- M11 ----------

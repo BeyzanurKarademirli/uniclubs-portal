@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import require_role
+from app.core.pagination import PageParams, Paging
 from app.modules.admin import service
 from app.modules.admin.schemas import (
     AuditPage,
@@ -59,13 +60,12 @@ def audit_log(
 ):
     items, total = service.list_audit(
         db,
+        PageParams(page=page, size=size),
         actor_id=actor_id,
         action=action,
         target_type=target_type,
         date_from=date_from,
         date_to=date_to,
-        page=page,
-        size=size,
     )
     return AuditPage(items=items, total=total, page=page, size=size)
 
@@ -73,13 +73,13 @@ def audit_log(
 @router.get("/students", response_model=StudentPage)
 def list_students(
     q: str | None = None,
-    page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    *,
+    p: Paging,
     _: User = Depends(ADMIN),
     db: Session = Depends(get_db),
 ):
-    items, total = service.list_students(db, q, page, size)
-    return StudentPage(items=items, total=total, page=page, size=size)
+    items, total = service.list_students(db, q, p)
+    return StudentPage(items=items, total=total, page=p.page, size=p.size)
 
 
 @router.get("/students/{student_id}", response_model=StudentOut)

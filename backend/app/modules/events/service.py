@@ -1,17 +1,17 @@
 from datetime import datetime, timedelta
 
 from fastapi import Request
-from sqlalchemy import func, select
-from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session
 
 from app.core.clock import TR, now_tr  # noqa: F401  (geriye dönük içe aktarma yolu)
 from app.core.errors import AppError
+from app.core.pagination import PageParams, paginate_scalars
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
-from app.modules.clubs.models import Club
-from app.modules.events.models import Event, EventWaitlist
+from app.modules.events import repository as repo
+from app.modules.events.models import Event
 from app.modules.events.schemas import EventCreate, EventUpdate
+from app.modules.registrations import repository as reg_repo
 
 
 def start_of(e: Event) -> datetime:
@@ -26,21 +26,9 @@ def compute_status(e: Event, now: datetime | None = None) -> str:
     return "ongoing" if now < start + timedelta(minutes=e.duration_minutes) else "past"
 
 
-def sync_statuses(db: Session) -> None:
-    changed = False
-    now = now_tr()
-    for e in db.scalars(select(Event).where(Event.status != "past")):
-        s = compute_status(e, now)
-        if s != e.status:
-            e.status, changed = s, True
-            if s != "upcoming":  # etkinlik başladı: bekleme listesi kapanır (11.3/4)
-                db.execute(
-                    sa_update(EventWaitlist)
-                    .where(EventWaitlist.event_id == e.id, EventWaitlist.status == "waiting")
-                    .values(status="left")
-                )
-    if changed:
-        db.commit()
+def status_of(e: Event, now: datetime | None = None) -> str:
+    """Yanıtlarda kullanılan durum: her okumada saatten hesaplanır, veritabanına yazılmaz."""
+    return compute_status(e, now)
 
 
 def _norm(loc: str) -> str:
@@ -56,14 +44,8 @@ def find_conflicts(
         return []
     end = start + timedelta(minutes=minutes)
     d = start.date()
-    cands = db.scalars(
-        select(Event).where(
-            Event.is_approved.is_(True),
-            Event.event_date.between(d - timedelta(days=1), d + timedelta(days=1)),
-        )
-    )
     out = []
-    for o in cands:
+    for o in repo.approved_near(db, d):
         if o.id == exclude_id or _norm(o.location) != loc:
             continue
         o_start = start_of(o)
@@ -85,7 +67,7 @@ def _check_conflict(db, confirm, location, start, minutes, exclude_id=None) -> N
 
 
 def _get(db: Session, event_id: int) -> Event:
-    e = db.get(Event, event_id)
+    e = repo.get(db, event_id)
     if not e:
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
@@ -94,7 +76,7 @@ def _get(db: Session, event_id: int) -> Event:
 def _can_manage(db: Session, user: User, e: Event) -> bool:
     if user.role == "admin":
         return True
-    club = db.get(Club, e.club_id)
+    club = repo.get_club(db, e.club_id)
     return bool(club and club.manager_id == user.id)
 
 
@@ -108,41 +90,31 @@ def get_visible(db: Session, event_id: int, user: User | None) -> Event:
 def list_events(
     db: Session,
     user: User | None,
+    p: PageParams,
     *,
-    club_id=None,
-    status=None,
-    q=None,
-    archive=False,
-    page=1,
-    size=20,
-):
-    sync_statuses(db)
-    stmt = select(Event)
-    if user and user.role == "admin":
-        pass
-    else:
-        stmt = stmt.where(Event.is_approved.is_(True))
-    if archive:
-        stmt = stmt.where(Event.status == "past", Event.is_approved.is_(True))
-    elif status:
-        stmt = stmt.where(Event.status == status)
-    if club_id:
-        stmt = stmt.where(Event.club_id == club_id)
-    if q:
-        stmt = stmt.where(func.lower(Event.title).contains(q.lower()))
-    total = db.scalar(select(func.count()).select_from(stmt.subquery()))
-    order = Event.event_date.desc() if archive else Event.event_date.asc()
-    rows = db.scalars(stmt.order_by(order, Event.event_time).offset((page - 1) * size).limit(size))
-    return list(rows), total
+    club_id: int | None = None,
+    status: str | None = None,
+    q: str | None = None,
+    archive: bool = False,
+) -> tuple[list[Event], int]:
+    stmt = repo.list_stmt(
+        approved_only=not (user and user.role == "admin"),
+        now=now_tr(),
+        club_id=club_id,
+        status=status,
+        q=q,
+        archive=archive,
+    )
+    return paginate_scalars(db, stmt, p)
 
 
 def create(db: Session, user: User, data: EventCreate) -> Event:
     if user.role == "admin":
         if not data.club_id:
             raise AppError(422, "club_required", "club_id gerekli")
-        club = db.get(Club, data.club_id)
+        club = repo.get_club(db, data.club_id)
     else:
-        club = db.scalar(select(Club).where(Club.manager_id == user.id))
+        club = repo.club_managed_by(db, user.id)
     if not club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     _check_conflict(
@@ -170,13 +142,26 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
         raise AppError(403, "forbidden", "Başka kulübün etkinliğini düzenleyemezsiniz")
     changes = data.model_dump(exclude_unset=True)
     confirm = changes.pop("confirm_conflict", False)
+    if changes.get("max_participants") is not None:
+        # kontenjan değişirken eşzamanlı kayıtlara karşı satır kilidi (FR-17)
+        e = repo.lock(db, event_id) or e
+        registered = reg_repo.registered_count(db, event_id)
+        if changes["max_participants"] < registered:
+            db.rollback()
+            raise AppError(
+                409,
+                "capacity_below_registered",
+                f"Kontenjan kayıtlı kişi sayısının ({registered}) altına indirilemez",
+                [{"registered": registered}],
+            )
     old_cap = e.max_participants
     for k, v in changes.items():
         setattr(e, k, str(v) if k == "gallery_url" and v else v)
     if {"location", "event_date", "event_time", "duration_minutes"} & changes.keys():
         _check_conflict(db, confirm, e.location, start_of(e), e.duration_minutes, e.id)
     e.status = compute_status(e)
-    if e.max_participants > old_cap:  # kontenjan artınca bekleyenler yükselir
+    if e.max_participants > old_cap and compute_status(e) == "upcoming":
+        # kontenjan artınca bekleyenler sırayla kayda geçer (başlamış etkinlikte liste kapalı)
         from app.modules.registrations.service import promote_waiting
 
         db.flush()
@@ -198,7 +183,7 @@ def approve(db: Session, admin: User, event_id: int, request: Request) -> Event:
     e = _get(db, event_id)
     e.is_approved = True
     audit.log(db, admin, "event.approve", "event", e.id, e.title, request)
-    club = db.get(Club, e.club_id)
+    club = repo.get_club(db, e.club_id)
     if club and club.manager_id:
         from app.modules.notifications.service import notify
 

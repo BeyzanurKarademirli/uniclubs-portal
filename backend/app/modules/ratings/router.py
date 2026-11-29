@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import current_student
+from app.core.pagination import Paging
 from app.modules.auth.models import Student
 from app.modules.ratings import service
 
@@ -28,6 +29,9 @@ class RatingList(BaseModel):
     average: float | None
     count: int
     items: list[RatingOut]
+    total: int
+    page: int
+    size: int
 
 
 @router.post("", response_model=RatingOut)
@@ -41,5 +45,5 @@ def post(
 
 
 @router.get("", response_model=RatingList)
-def get(event_id: int, db: Session = Depends(get_db)):
-    return service.list_ratings(db, event_id)
+def get(event_id: int, p: Paging, db: Session = Depends(get_db)):
+    return service.list_ratings(db, event_id, p)

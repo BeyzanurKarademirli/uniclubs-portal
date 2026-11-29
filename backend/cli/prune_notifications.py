@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import delete
 
 from app.core.database import SessionLocal
-from app.modules.audit.models import AuditLog
+from app.modules.audit.models import RETENTION_FLAG, AuditLog
 from app.modules.messages.models import Message
 from app.modules.notifications.models import Notification
 
@@ -26,8 +26,14 @@ def run(db, include_all: bool = False, now: datetime | None = None) -> dict:
     if include_all:
         year = now - timedelta(days=365)
         out["messages"] = db.execute(delete(Message).where(Message.sent_at < year)).rowcount
-        # audit log ORM'de salt eklemelidir; saklama süresi dolanlar yalnızca bu komutla silinir
-        out["audit_logs"] = db.execute(delete(AuditLog).where(AuditLog.created_at < year)).rowcount
+        # audit log salt eklemelidir; saklama süresi dolanlar yalnızca bu komutla silinir
+        db.info[RETENTION_FLAG] = True
+        try:
+            out["audit_logs"] = db.execute(
+                delete(AuditLog).where(AuditLog.created_at < year)
+            ).rowcount
+        finally:
+            db.info.pop(RETENTION_FLAG, None)
     db.commit()
     return out
 

@@ -33,6 +33,45 @@ jobs:
           alembic check
       - name: Test
         run: pytest --cov=app --cov-report=term-missing --cov-fail-under=70
+      - name: OpenAPI şeması güncel mi (ön yüz TS istemcisi buradan üretilir)
+        run: python -m cli.export_openapi --check
+
+  backend-postgres:
+    # CI adım 3 (doküman §16): kontenjan/ekip kilitleri gerçek PostgreSQL'de, çok bağlantıyla
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: uc
+          POSTGRES_PASSWORD: uc
+          POSTGRES_DB: uc_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U uc" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://uc:uc@localhost:5432/uc_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Migration PostgreSQL'de
+        env:
+          DATABASE_URL: postgresql+psycopg://uc:uc@localhost:5432/uc_test
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade base
+      - name: Eşzamanlılık testleri (PostgreSQL)
+        run: pytest -m concurrency -v
 
   frontend:
     runs-on: ubuntu-latest
