@@ -1,28 +1,69 @@
-"""UniClubs Portal FastAPI uygulaması."""
-
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
+from app.core.errors import register_handlers
+from app.core.images import images_root
+from app.modules.admin.router import router as admin_router
+from app.modules.announcements.router import router as announcements_router
+from app.modules.attendance.router import router as attendance_router
+from app.modules.auth.router import router as auth_router
+from app.modules.certificates.router import router as certificates_router
+from app.modules.clubs.router import router as clubs_router
+from app.modules.events.router import router as events_router
+from app.modules.meetings.router import router as meetings_router
+from app.modules.memberships.router import router as memberships_router
+from app.modules.notifications.router import router as notifications_router
+from app.modules.ratings.router import router as ratings_router
+from app.modules.registrations.router import router as registrations_router
+from app.modules.stats.router import router as stats_router
+from app.modules.teams.router import router as teams_router
 
-settings = get_settings()
 
-app = FastAPI(title="UniClubs Portal API", version="0.1.0")
+def create_app() -> FastAPI:
+    s = get_settings()
+    app = FastAPI(
+        title="UniClubs Portal API",
+        version="0.1.0",
+        docs_url=None if s.is_production else "/docs",
+        redoc_url=None,
+        openapi_url=None if s.is_production else "/openapi.json",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=s.origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "X-CSRF-Token"],
+    )
+    register_handlers(app)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+    api = APIRouter(prefix="/api/v1")
+    api.include_router(auth_router)
+    api.include_router(clubs_router)
+    api.include_router(memberships_router)
+    api.include_router(events_router)
+    api.include_router(registrations_router)
+    api.include_router(attendance_router)
+    api.include_router(certificates_router)
+    api.include_router(ratings_router)
+    api.include_router(notifications_router)
+    api.include_router(announcements_router)
+    api.include_router(stats_router)
+    api.include_router(admin_router)
+    api.include_router(meetings_router)
+    api.include_router(teams_router)
+    app.include_router(api)
+    # yalnızca görseller sunulur; media/certificates dışarı açılmaz
+    app.mount("/media/images", StaticFiles(directory=images_root()), name="images")
+
+    @app.get("/api/health", tags=["system"])
+    @app.get("/healthz", tags=["system"], include_in_schema=False)
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
 
 
-@app.get("/api/health", tags=["system"])
-def health() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-# Modül router'ları burada eklenecek, ör.:
-# from app.modules.clubs.router import router as clubs_router
-# app.include_router(clubs_router, prefix="/api")
+app = create_app()

@@ -34,6 +34,17 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
+Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
+
+```bash
+alembic upgrade head
+python -m cli.seed               # parola Demo1234!: admin@demo.edu, yonetici@demo.edu, ogrenci1..5@demo.edu
+python -m cli.create_admin e-posta@firat.edu.tr "Parola123!"   # gerçek admin hesabı
+```
+
+Windows'ta kısa yol: `backend\calistir_windows.bat` dosyasına çift tıklayın (kurulum + migration + seed + sunucu).
+Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları ve bilinen sınırlar: `backend/NOTES.md`.
+
 **Ön yüz** (http://localhost:5173):
 
 ```bash

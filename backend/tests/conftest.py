@@ -1,0 +1,92 @@
+import os
+import tempfile
+
+os.environ.setdefault("MEDIA_DIR", tempfile.mkdtemp(prefix="uc-media-"))
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+
+import app.models  # noqa: F401
+from app.core.database import Base, get_db, make_engine
+from app.core.security import hash_password
+from app.main import app
+from app.modules.auth.models import User
+
+
+@pytest.fixture(autouse=True)
+def _test_settings():
+    from app.core import mailer
+    from app.core.config import get_settings
+
+    cfg = get_settings()
+    old = (cfg.EMAIL_BACKEND, cfg.STATS_CACHE_SECONDS)
+    cfg.EMAIL_BACKEND, cfg.STATS_CACHE_SECONDS = "memory", 0
+    mailer.outbox.clear()
+    yield
+    cfg.EMAIL_BACKEND, cfg.STATS_CACHE_SECONDS = old
+
+
+@pytest.fixture()
+def db_session():
+    engine = make_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    s = Session()
+    yield s
+    s.close()
+    engine.dispose()
+
+
+@pytest.fixture()
+def client(db_session):
+    def _get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _get_db
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def _mk_user(db, email, role, pw="Passw0rd!x"):
+    u = User(email=email, hashed_password=hash_password(pw), role=role)
+    db.add(u)
+    db.commit()
+    return u
+
+
+@pytest.fixture()
+def make_user(db_session):
+    return lambda email, role="student": _mk_user(db_session, email, role)
+
+
+def login(client: TestClient, email: str, pw: str = "Passw0rd!x") -> dict:
+    """Giriş yapar, CSRF başlığını döndürür."""
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": pw})
+    assert r.status_code == 200, r.text
+    return {"X-CSRF-Token": client.cookies.get("csrf_token")}
+
+
+@pytest.fixture()
+def as_admin(client, make_user):
+    make_user("admin@x.edu", "admin")
+    return login(client, "admin@x.edu")
+
+
+def mk_club(db, name="Robotik", manager=None, **kw):
+    from app.modules.clubs.models import Club
+
+    c = Club(name=name, is_approved=True, manager_id=manager.id if manager else None, **kw)
+    db.add(c)
+    db.commit()
+    return c
+
+
+def mk_student(db, email, role="student", name="Öğrenci"):
+    from app.modules.auth.models import Student
+
+    u = _mk_user(db, email, role)
+    db.add(Student(user_id=u.id, full_name=name, email=email))
+    db.commit()
+    return u

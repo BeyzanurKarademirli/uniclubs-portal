@@ -1,3 +1,8 @@
+[project]
+name = "uniclubs-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+
 [tool.black]
 line-length = 100
 target-version = ["py311"]
@@ -5,9 +10,11 @@ target-version = ["py311"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI Depends() varsayılanları
 
 [tool.mypy]
 python_version = "3.11"
@@ -16,3 +23,4 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:fastapi"]

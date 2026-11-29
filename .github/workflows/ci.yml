@@ -24,10 +24,15 @@ jobs:
           ruff check .
           black --check .
           mypy app
-      # TODO (WP1): ilk Alembic migration eklenince aç
-      # - run: alembic upgrade head
+      - name: Migration (tek head, modellerle uyumlu)
+        env:
+          DATABASE_URL: sqlite:///./ci.db
+        run: |
+          test "$(alembic heads | wc -l)" -eq 1
+          alembic upgrade head
+          alembic check
       - name: Test
-        run: pytest --cov=app --cov-report=term-missing
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=70
 
   frontend:
     runs-on: ubuntu-latest
