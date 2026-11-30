@@ -80,6 +80,11 @@ def _can_manage(db: Session, user: User, e: Event) -> bool:
     return bool(club and club.manager_id == user.id)
 
 
+def _manages_club(db: Session, user: User, club_id: int) -> bool:
+    club = repo.get_club(db, club_id)
+    return bool(club and club.manager_id == user.id)
+
+
 def get_visible(db: Session, event_id: int, user: User | None) -> Event:
     e = _get(db, event_id)
     if e.is_approved or (user and _can_manage(db, user, e)):
@@ -97,8 +102,13 @@ def list_events(
     q: str | None = None,
     archive: bool = False,
 ) -> tuple[list[Event], int]:
+    # Admin hepsini, kulüp yöneticisi club_id ile kendi kulübünü (onay bekleyenler dahil) görür.
+    sees_pending = bool(
+        user
+        and (user.role == "admin" or (club_id and not archive and _manages_club(db, user, club_id)))
+    )
     stmt = repo.list_stmt(
-        approved_only=not (user and user.role == "admin"),
+        approved_only=not sees_pending,
         now=now_tr(),
         club_id=club_id,
         status=status,

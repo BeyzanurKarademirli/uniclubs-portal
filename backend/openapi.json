@@ -5030,6 +5030,28 @@
      "status": {
       "type": "string",
       "title": "Status"
+     },
+     "applied_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Applied At"
+     },
+     "student_name": {
+      "type": "string",
+      "title": "Student Name",
+      "default": ""
+     },
+     "student_department": {
+      "type": "string",
+      "title": "Student Department",
+      "default": ""
      }
     },
     "type": "object",

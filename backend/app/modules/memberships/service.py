@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
-from app.core.pagination import PageParams, paginate_rows, paginate_scalars
+from app.core.pagination import PageParams, paginate_rows
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.clubs.models import (
@@ -93,7 +93,21 @@ def core_apply(db: Session, student: Student, club_id: int, department: str) -> 
 
 def list_applications(db: Session, user: User, club_id: int, p: PageParams):
     authorize_club(db, user, club_id)
-    return paginate_scalars(db, repo.applications_stmt(club_id), p)
+    rows, total = paginate_rows(db, repo.applications_stmt(club_id), p)
+    items = [
+        {
+            "id": a.id,
+            "club_id": a.club_id,
+            "student_id": a.student_id,
+            "department": a.department,
+            "status": a.status,
+            "applied_at": a.applied_at,
+            "student_name": name,
+            "student_department": dept,
+        }
+        for a, name, dept in rows
+    ]
+    return items, total
 
 
 def my_applications(db: Session, student: Student, p: PageParams):

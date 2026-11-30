@@ -114,3 +114,14 @@ def test_other_manager_cannot_decide_core_application(client, db_session):
     ).json()["id"]
     bh = login(client, "mb@x.edu")
     assert client.post(f"/api/v1/core-team/{aid}/approve", headers=bh).status_code == 403
+
+
+def test_core_applications_list_includes_student_name(client, db_session):
+    a, _ = setup(db_session)
+    sh = login(client, "s@x.edu")
+    client.post(f"/api/v1/clubs/{a.id}/core-team/apply", json={"department": "Design"}, headers=sh)
+    mh = login(client, "ma@x.edu")
+    item = client.get(f"/api/v1/clubs/{a.id}/core-team/applications", headers=mh).json()["items"][0]
+    assert item["student_name"] == "Ali"
+    assert item["department"] == "Design" and item["status"] == "pending"
+    assert item["applied_at"]
