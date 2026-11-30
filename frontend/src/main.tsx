@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 import "./i18n";
 import "./styles/theme.css";
 import App from "./App";
+import { registerServiceWorker } from "./pwa";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -12,3 +13,5 @@ createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+window.addEventListener("load", () => void registerServiceWorker());

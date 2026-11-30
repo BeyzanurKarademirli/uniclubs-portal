@@ -22,6 +22,13 @@ export function mockApi(h: Handler) {
   return calls;
 }
 
+/** JSON gövde nesneye çevrilir; görsel yüklemede (multipart) "multipart" döner. */
+function parseBody(text: string, contentType: string | null): unknown {
+  if (!text) return undefined;
+  if (contentType?.startsWith("multipart/")) return "multipart";
+  return JSON.parse(text);
+}
+
 /** setupTests'te bir kez kurulur; openapi-fetch istemcisi fetch'i oluşturulurken yakalar. */
 export function installFetchMock() {
   globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -32,7 +39,7 @@ export function installFetchMock() {
       method: req.method,
       path: url.pathname,
       query: url.searchParams,
-      body: text ? JSON.parse(text) : undefined,
+      body: parseBody(text, req.headers.get("content-type")),
       headers: req.headers,
     });
     const status = reply.status ?? 200;

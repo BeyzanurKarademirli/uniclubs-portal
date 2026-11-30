@@ -21,8 +21,12 @@ class CoreApplicationOut(BaseModel):
     id: int
     club_id: int
     student_id: int
-    department: str
+    department: str  # başvurulan birim (Event, Design ...)
     status: str
+    applied_at: datetime | None = None
+    # Kulüp yöneticisinin başvuru listesinde doldurulur (onay/red ekranı için)
+    student_name: str = ""
+    student_department: str = ""
 
 
 class MyCoreApplicationOut(BaseModel):

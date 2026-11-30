@@ -8,6 +8,7 @@ import PendingEvents from "./PendingEvents";
 import SystemAdminNav from "./SystemAdminNav";
 import { usePending } from "./pending";
 import { useAllClubs } from "./useClubNames";
+import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
 /** GET /admin/stats (backend şemasız döndürür; app/modules/admin/service.py). */

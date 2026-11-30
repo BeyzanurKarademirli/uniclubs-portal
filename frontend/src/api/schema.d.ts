@@ -1331,6 +1331,18 @@ export interface components {
             department: string;
             /** Status */
             status: string;
+            /** Applied At */
+            applied_at?: string | null;
+            /**
+             * Student Name
+             * @default
+             */
+            student_name: string;
+            /**
+             * Student Department
+             * @default
+             */
+            student_department: string;
         };
         /** CoreApplyIn */
         CoreApplyIn: {

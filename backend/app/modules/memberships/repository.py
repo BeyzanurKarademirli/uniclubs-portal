@@ -1,7 +1,5 @@
 """Kulüp üyeliği ve çekirdek ekip veri erişimi (ADR-005)."""
 
-from typing import Any
-
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
@@ -34,9 +32,10 @@ def get_application(db: Session, app_id: int) -> CoreTeamApplication | None:
     return db.get(CoreTeamApplication, app_id)
 
 
-def applications_stmt(club_id: int) -> Select[Any]:
+def applications_stmt(club_id: int) -> Select[CoreTeamApplication, str, str]:
     return (
-        select(CoreTeamApplication)
+        select(CoreTeamApplication, Student.full_name, Student.department)
+        .join(Student, Student.id == CoreTeamApplication.student_id)
         .where(CoreTeamApplication.club_id == club_id)
         .order_by(CoreTeamApplication.applied_at.desc(), CoreTeamApplication.id.desc())
     )
