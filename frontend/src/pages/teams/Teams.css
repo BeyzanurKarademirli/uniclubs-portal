@@ -1,0 +1,86 @@
+/* Proje ekipleri. Ortak stiller theme.css'te. */
+.team-card__link {
+  display: block;
+  height: 100%;
+  padding: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+.team-card__title {
+  font-size: 1.0625rem;
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.team-card__meta {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.role-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-1) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+.role__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+.role-input {
+  display: flex;
+  gap: var(--space-2);
+}
+.role-input input {
+  flex: 1;
+  min-width: 0;
+}
+.request-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.request {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.request__name {
+  margin: 0;
+  font-weight: 600;
+}
+.request__message {
+  margin: var(--space-1) 0 var(--space-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+.request__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.team-detail .danger-zone {
+  margin-top: var(--space-4);
+}

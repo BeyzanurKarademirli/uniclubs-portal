@@ -8,6 +8,9 @@ import CertificateVerifyPage from "../pages/CertificateVerifyPage";
 import ClubDetailPage from "../pages/ClubDetailPage";
 import DashboardPage from "../pages/DashboardPage";
 import ProfilePage from "../pages/ProfilePage";
+import TeamDetailPage from "../pages/teams/TeamDetailPage";
+import TeamListPage from "../pages/teams/TeamListPage";
+import TeamNewPage from "../pages/teams/TeamNewPage";
 import EventArchivePage from "../pages/EventArchivePage";
 import EventDetailPage from "../pages/EventDetailPage";
 import EventListPage from "../pages/EventListPage";
@@ -41,8 +44,8 @@ export default function AppRoutes() {
         <Route path="events/archive" element={<EventArchivePage />} />
         <Route path="events/:id" element={<EventDetailPage />} />
         <Route path="announcements" element={<AnnouncementsPage />} />
-        <Route path="teams" element={p("pages.teams", "M16")} />
-        <Route path="teams/:id" element={p("pages.teamDetail", "M16")} />
+        <Route path="teams" element={<TeamListPage />} />
+        <Route path="teams/:id" element={<TeamDetailPage />} />
         <Route path="certificates/verify" element={<CertificateVerifyPage />} />
         <Route path="certificates/verify/:code" element={<CertificateVerifyPage />} />
 
@@ -61,7 +64,7 @@ export default function AppRoutes() {
           <Route path="events/:id/check-in" element={<CheckInPage />} />
           {/* Etkinlik kayıt QR'ı buraya yönlendirir (backend: attendance.registration_qr_png) */}
           <Route path="events/:id/register" element={<EventRegisterPage />} />
-          <Route path="teams/new" element={p("pages.teamNew", "M16")} />
+          <Route path="teams/new" element={<TeamNewPage />} />
         </Route>
 
         {/* Kulüp paneli */}
