@@ -80,7 +80,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - analitik (`/club-admin/analytics`, M21) ve dışa aktarma (M23)
 - takvime ekle (.ics, M18)
 
-**En son:** PWA (manifest ikonları + service worker, C önceliği).
+**PWA:** manifest + ikonlar (`public/icons`, maskable dahil), `public/sw.js` (yalnızca üretimde, `src/pwa.ts`), `offline.html`. `/api` ve `/media` önbelleğe alınmaz; statik dosya stratejisi değişirse `sw.js` içindeki `CACHE` adını artır. Denemek için: `npm run build && npx vite preview` (backend'e proxy var).
 
 **Backend'e önerilen küçük eklemeler:**
 - `EventOut.registered_count` ("Dolu" rozeti ve "12/20" için)
