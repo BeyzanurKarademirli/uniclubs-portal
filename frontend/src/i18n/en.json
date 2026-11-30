@@ -128,7 +128,9 @@
     "not_recruiting": "This club isn't accepting core team applications right now.",
     "duplicate_application": "You've already applied to this unit.",
     "invalid_department": "Please choose a valid unit.",
-    "event_not_full": "There are still spots left, so you can register directly."
+    "event_not_full": "There are still spots left, so you can register directly.",
+    "event_not_finished": "You can rate this event after it ends.",
+    "not_attended": "Only participants whose attendance was recorded can rate this event."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -187,8 +189,7 @@
       "upcoming": "Upcoming",
       "ongoing": "Happening now",
       "past": "Ended"
-    },
-    "ratingLabel": "Rated {{avg}} out of 5 by {{count}} people"
+    }
   },
   "eventDetail": {
     "notFound": "This event could not be found.",
@@ -209,5 +210,24 @@
     "leftWaitlist": "You left the waitlist.",
     "checkInHint": "Scan the QR code at the event to check in.",
     "gallery": "Photo gallery"
+  },
+  "ratings": {
+    "title": "Ratings",
+    "none": "No ratings yet.",
+    "label": "Rated {{avg}} out of 5 by {{count}} people",
+    "outOfFive": "{{avg}} out of 5",
+    "starsN_one": "{{count}} star",
+    "starsN_other": "{{count}} stars",
+    "legend": "How was this event?",
+    "updateLegend": "Update your rating",
+    "comment": "Comment",
+    "submit": "Submit rating",
+    "update": "Update rating",
+    "chooseScore": "Please choose 1 to 5 stars.",
+    "thanks": "Thanks for your rating!",
+    "updated": "Your rating was updated.",
+    "onceHint": "You can rate once; submitting again updates your rating.",
+    "more": "Show more comments",
+    "notAttended": "Only participants whose attendance was recorded can rate this event."
   }
 }
