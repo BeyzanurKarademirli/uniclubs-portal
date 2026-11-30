@@ -48,6 +48,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 ## Ön yüz kalıpları
 - İstemci: `api/client.ts` (`openapi-fetch` + `unwrap()` → `ApiError`).
 - Oturum: `auth/AuthContext.tsx` (`user`, `login`, `register`, `logout`, `refresh`, `clear`). Rotalar: `routes/AppRoutes.tsx` + `ProtectedRoute` (rol kontrolü, girişe dönüşte `?t=` gibi sorgu parametreleri korunur).
+- Paneller: alt menü `components/SubNav`, ortak liste/form stilleri `styles/admin.css`; kulüp paneli sayfaları `pages/clubAdmin/ClubAdminShell` (kulübü yükler, `useAction` ile mesaj/meşgul durumu). Görsel yükleme `api/client.ts > uploadImage`; `ApiError.details` (ör. `event_conflict` çakışan etkinlikler).
 - Ortak bileşenler: `EmptyState`, `StatusBadge`, `EventStatusBadge`, `ClubCard`, `EventCard`, `CertificateCard`, `AnnouncementCard`, `Stars` / `StarInput`, `Pager`, `NotificationBell`.
 - Metinler İngilizce, `react-i18next` ile çeviriye hazır (`i18n/en.json`); `<html lang="en">`.
 - Dış bağlantılar yalnızca `utils/format.ts > safeUrl` ile (http/https). Bildirim bağlantıları yalnızca uygulama içi göreli adresler.
@@ -55,7 +56,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
 - Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
 
-## Durum (son güncelleme: sistem paneli öğrenciler + denetim kaydı)
+## Durum (son güncelleme: sistem paneli + kulüp paneli PR'ı)
 **Bitti (main'de):**
 - giriş, kayıt, profil ve hesap silme
 - ana sayfa ve duyurular
@@ -68,14 +69,9 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - proje ekipleri
 - sistem paneli: genel bakış, etkinlik onayları, kulüp yönetimi (#18), `managed_club_id` (#17)
 - sistem paneli: öğrenciler (arama, ekleme, düzenleme, silme) ve denetim kaydı (işlem, hedef, kişi, Türkiye günü tarih filtresi; `utils/format.ts > istanbulDayToUtc`)
+- kulüp paneli: özet (sayılar, üye/çekirdek ekip alımı, kulüp bilgisi), üyeler ve çekirdek ekip başvuruları, etkinlikler (çakışma uyarısı + "yine de kaydet", görsel, yoklama bağlantısı), duyurular (taslak/yayın, görsel), toplantı özetleri
 
-**Sıradaki ön yüz işleri (backend hazır):**
-1. Kulüp paneli (`user.managed_club_id` kullanır):
-   - `/club-admin` (özet ve hızlı bağlantılar)
-   - `/club-admin/members` (üyeler, çıkarma; çekirdek ekip başvuruları onay/red)
-   - `/club-admin/events` (etkinlik oluşturma/düzenleme/silme; yoklama ekranına bağlantı)
-   - `/club-admin/announcements` (duyuru oluşturma/düzenleme/görsel)
-   - `/club-admin/meetings` (toplantı özetleri)
+**Sıradaki ön yüz işleri:** backend'i hazır iş kalmadı; aşağıdakiler backend'i bekliyor.
 
 **Backend'i bekleyenler (Dilara / Meryem):**
 - mesajlar (`/messages`, `/club-admin/messages`, M13)
@@ -94,6 +90,6 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - `StudentOut.role` (admin ve kulüp yöneticilerinin öğrenci profilleri de `/students`'ta listeleniyor; "Sil" düğmesi onlarda 409 `not_student` alıyor, rol gelirse düğme gizlenebilir)
 
 ## Bilinen kararlar
-- Onay zorunluluğu kapalı; doküman §16, §17 ve §19'daki "en az 1 onaylı inceleme" ifadeleri güncellenmeli (Meryem'in dokümanı).
+- Onay zorunluluğu kapalı. Doküman §16, §17, §19'daki inceleme ifadeleri ekip kararıyla olduğu gibi kalıyor; düzeltme önerme.
 - Dolu etkinliğe kayıt otomatik bekleme listesine alır (202 + `position`).
 - Admin'in de öğrenci profili var ve etkinliğe kayıt olabilir (yetki matrisi §4).

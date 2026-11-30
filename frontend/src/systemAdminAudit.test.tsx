@@ -49,7 +49,7 @@ test("denetim kaydı: işlem adları, hedef, Türkiye saati, silinmiş hesap", a
   expect(times[0].parentElement).toHaveTextContent("Nov 30, 2026, 8:48 AM · 10.0.0.1");
   // Bilinmeyen işlem ham adıyla gösterilir
   expect(screen.getByText("future.thing")).toBeInTheDocument();
-  expect(screen.getByText("Deleted account")).toBeInTheDocument();
+  expect(screen.getByText("System or deleted account")).toBeInTheDocument();
   expect(screen.getByText("3 entries")).toBeInTheDocument();
 });
 

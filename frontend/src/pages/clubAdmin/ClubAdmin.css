@@ -1,0 +1,115 @@
+/* Kulüp paneli. Alt menü components/SubNav.css, liste kalıpları systemAdmin/SystemAdmin.css ile aynı adlarla burada. */
+.club-admin__club {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+.club-admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.club-admin__toolbar .field {
+  min-width: 0;
+}
+.club-admin__form {
+  width: 100%;
+}
+.club-admin__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.club-admin__row .field input {
+  width: 100%;
+  min-width: 0;
+}
+.club-admin__toggles {
+  display: flex;
+  flex-direction: column;
+}
+.club-admin__history {
+  margin-top: var(--space-3);
+}
+.club-admin__history summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.club-admin__count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+.panel__heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.club-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+.club-row__meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.club-row__text {
+  margin: var(--space-1) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.alert--warning {
+  border: 1px solid #b7791f;
+  background: #fffaf0;
+  color: #744210;
+}
+.alert--warning ul {
+  margin: var(--space-1) 0 var(--space-2);
+}
+/* Özet sayıları (bağlantı kartları) */
+.kpi-grid--club {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (min-width: 700px) {
+  .kpi-grid--club {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.kpi-grid--club .kpi {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+}
+.kpi-grid--club .kpi__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.kpi-grid--club .kpi__label {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}

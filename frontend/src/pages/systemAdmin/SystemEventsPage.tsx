@@ -4,6 +4,7 @@ import PendingEvents from "./PendingEvents";
 import SystemAdminNav from "./SystemAdminNav";
 import { usePending } from "./pending";
 import { useAllClubs } from "./useClubNames";
+import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
 /** Etkinlik onayları (M24): kulüplerin oluşturduğu etkinlikler yayından önce onaylanır. */

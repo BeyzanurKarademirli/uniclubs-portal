@@ -7,6 +7,7 @@ import Pager from "../../components/Pager";
 import { useApiError } from "../../hooks/useApiError";
 import { useDebounced } from "../../hooks/useDebounced";
 import SystemAdminNav from "./SystemAdminNav";
+import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
 const PAGE_SIZE = 20;

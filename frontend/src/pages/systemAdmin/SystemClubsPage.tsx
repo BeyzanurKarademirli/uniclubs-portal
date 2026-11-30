@@ -5,6 +5,7 @@ import { api, unwrap } from "../../api/client";
 import { useApiError } from "../../hooks/useApiError";
 import SystemAdminNav from "./SystemAdminNav";
 import { useAllClubs } from "./useClubNames";
+import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
 const EMPTY = {

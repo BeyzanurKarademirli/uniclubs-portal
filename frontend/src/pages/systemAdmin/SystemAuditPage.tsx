@@ -7,6 +7,7 @@ import Pager from "../../components/Pager";
 import { useApiError } from "../../hooks/useApiError";
 import { formatDateTime, istanbulDayToUtc } from "../../utils/format";
 import SystemAdminNav from "./SystemAdminNav";
+import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
 const PAGE_SIZE = 50;
@@ -21,13 +22,17 @@ const ACTIONS = [
   "event.reject",
   "event.delete",
   "attendance.close",
+  "attendance.manual",
+  "attendance.auto_close",
+  "core_team.approved",
+  "core_team.rejected",
   "member.remove",
   "student.create",
   "student.update",
   "student.delete",
   "team.remove",
 ];
-const TARGET_TYPES = ["club", "event", "student", "user", "project_team"];
+const TARGET_TYPES = ["club", "event", "student", "user", "project_team", "core_team_application"];
 
 const isDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 

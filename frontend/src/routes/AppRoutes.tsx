@@ -1,6 +1,11 @@
 import { Route, Routes } from "react-router";
 import Layout from "../components/Layout";
 import AttendancePage from "../pages/clubAdmin/AttendancePage";
+import ClubAnnouncementsPage from "../pages/clubAdmin/ClubAnnouncementsPage";
+import ClubEventsPage from "../pages/clubAdmin/ClubEventsPage";
+import ClubMeetingsPage from "../pages/clubAdmin/ClubMeetingsPage";
+import ClubMembersPage from "../pages/clubAdmin/ClubMembersPage";
+import ClubOverviewPage from "../pages/clubAdmin/ClubOverviewPage";
 import HomePage from "../pages/HomePage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
@@ -74,12 +79,12 @@ export default function AppRoutes() {
 
         {/* Kulüp paneli */}
         <Route path="club-admin" element={<ProtectedRoute roles={["club_manager"]} />}>
-          <Route index element={p("pages.clubAdmin", "M04, M05, M21")} />
-          <Route path="events" element={p("pages.clubAdminEvents", "M06")} />
+          <Route index element={<ClubOverviewPage />} />
+          <Route path="events" element={<ClubEventsPage />} />
           <Route path="events/:id/attendance" element={<AttendancePage />} />
-          <Route path="members" element={p("pages.clubAdminMembers", "M04, M05")} />
-          <Route path="announcements" element={p("pages.clubAdminAnnouncements", "M12")} />
-          <Route path="meetings" element={p("pages.clubAdminMeetings", "M17")} />
+          <Route path="members" element={<ClubMembersPage />} />
+          <Route path="announcements" element={<ClubAnnouncementsPage />} />
+          <Route path="meetings" element={<ClubMeetingsPage />} />
           <Route path="messages" element={p("pages.clubAdminMessages", "M13")} />
           <Route path="analytics" element={p("pages.clubAdminAnalytics", "M21, M23")} />
         </Route>

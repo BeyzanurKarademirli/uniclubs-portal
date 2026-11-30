@@ -35,6 +35,8 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    /** Ek bilgi (ör. event_conflict: çakışan etkinlikler [{id, title}]). */
+    public details: unknown = null,
   ) {
     super(message);
   }
@@ -49,12 +51,32 @@ interface ApiResult<T> {
 /** openapi-fetch sonucunu veriye çevirir; hata varsa ApiError fırlatır. */
 export function unwrap<T>(result: ApiResult<T>): T {
   if (result.error !== undefined || !result.response.ok) {
-    const body = (result.error ?? {}) as { code?: string; message?: string };
+    const body = (result.error ?? {}) as { code?: string; message?: string; details?: unknown };
     throw new ApiError(
       result.response.status,
       body.code ?? `http_${result.response.status}`,
       body.message ?? result.response.statusText,
+      body.details ?? null,
     );
   }
   return result.data as T;
+}
+
+/** Görsel yükleme (multipart, alan adı "file"); etkinlik ve duyuru görselleri. */
+export async function uploadImage(kind: "events" | "announcements", id: number, file: File) {
+  const body = new FormData();
+  body.append("file", file);
+  if (kind === "events")
+    return unwrap(
+      await api.POST("/api/v1/events/{event_id}/image", {
+        params: { path: { event_id: id } },
+        body: body as unknown as { file: string },
+      }),
+    );
+  return unwrap(
+    await api.POST("/api/v1/announcements/{ann_id}/image", {
+      params: { path: { ann_id: id } },
+      body: body as unknown as { file: string },
+    }),
+  );
 }
