@@ -49,3 +49,18 @@ export function formatDateTime(timestamp: string, locale: string): string {
 export function formatDate(timestamp: string, locale: string): string {
   return parseUtc(timestamp).toLocaleDateString(locale, { timeZone: APP_TIME_ZONE });
 }
+
+/** Türkiye 2016'dan beri yaz saati uygulamıyor: sabit UTC+3. */
+const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Tarih filtresi (date_from / date_to) için: Türkiye'deki bir günün başlangıcını veya sonunu,
+ * backend'in beklediği saat dilimsiz UTC biçimine çevirir.
+ * "2026-11-30" (başlangıç) -> "2026-11-29T21:00:00", (son) -> "2026-11-30T20:59:59"
+ */
+export function istanbulDayToUtc(date: string, edge: "start" | "end"): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const startUtc = Date.UTC(y, m - 1, d) - ISTANBUL_OFFSET_MS;
+  const ms = edge === "start" ? startUtc : startUtc + 24 * 60 * 60 * 1000 - 1000;
+  return new Date(ms).toISOString().slice(0, 19);
+}

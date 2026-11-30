@@ -92,3 +92,59 @@
   font-weight: 600;
   padding: 0 var(--space-1);
 }
+
+/* Öğrenciler ve denetim kaydı */
+.student-row,
+.audit-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.student-row__email,
+.audit-row__target {
+  overflow-wrap: anywhere;
+}
+.student-row__email {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.admin-item__form {
+  width: 100%;
+}
+.audit-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (min-width: 700px) {
+  .audit-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.audit-filters .field input,
+.audit-filters .field select {
+  width: 100%;
+  min-width: 0;
+}
+.audit-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.audit-row__actor {
+  min-width: 0;
+  max-width: 100%;
+}
+.audit-row__actor-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.audit-row__meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

@@ -21,9 +21,11 @@ import AnnouncementsPage from "../pages/AnnouncementsPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
 import CheckInPage from "../pages/CheckInPage";
 import NotificationsPage from "../pages/NotificationsPage";
+import SystemAuditPage from "../pages/systemAdmin/SystemAuditPage";
 import SystemClubsPage from "../pages/systemAdmin/SystemClubsPage";
 import SystemEventsPage from "../pages/systemAdmin/SystemEventsPage";
 import SystemOverviewPage from "../pages/systemAdmin/SystemOverviewPage";
+import SystemStudentsPage from "../pages/systemAdmin/SystemStudentsPage";
 import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
 import type { Role } from "../auth/AuthContext";
 
@@ -87,8 +89,8 @@ export default function AppRoutes() {
           <Route index element={<SystemOverviewPage />} />
           <Route path="clubs" element={<SystemClubsPage />} />
           <Route path="events" element={<SystemEventsPage />} />
-          <Route path="students" element={p("pages.systemAdminStudents", "M24")} />
-          <Route path="audit" element={p("pages.systemAdminAudit", "M25")} />
+          <Route path="students" element={<SystemStudentsPage />} />
+          <Route path="audit" element={<SystemAuditPage />} />
         </Route>
 
         <Route path="403" element={<ForbiddenPage />} />

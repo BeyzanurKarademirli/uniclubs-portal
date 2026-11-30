@@ -55,7 +55,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
 - Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
 
-## Durum (son güncelleme: PR #18)
+## Durum (son güncelleme: sistem paneli öğrenciler + denetim kaydı)
 **Bitti (main'de):**
 - giriş, kayıt, profil ve hesap silme
 - ana sayfa ve duyurular
@@ -66,14 +66,11 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - öğrenci paneli, sertifikalar ve doğrulama
 - bildirimler
 - proje ekipleri
-
-**Açık PR:**
-- #17: `/users/me` → `managed_club_id` (backend; Meryem bakabilir)
-- #18: sistem paneli (genel bakış, etkinlik onayları, kulüp yönetimi)
+- sistem paneli: genel bakış, etkinlik onayları, kulüp yönetimi (#18), `managed_club_id` (#17)
+- sistem paneli: öğrenciler (arama, ekleme, düzenleme, silme) ve denetim kaydı (işlem, hedef, kişi, Türkiye günü tarih filtresi; `utils/format.ts > istanbulDayToUtc`)
 
 **Sıradaki ön yüz işleri (backend hazır):**
-1. Sistem paneli: `/system-admin/students` (`GET /students?q=`), `/system-admin/audit` (`GET /admin/audit-log`, filtreler: actor_id, action, target_type, date_from, date_to).
-2. Kulüp paneli (#17'ye bağlı, `user.managed_club_id` kullanır):
+1. Kulüp paneli (`user.managed_club_id` kullanır):
    - `/club-admin` (özet ve hızlı bağlantılar)
    - `/club-admin/members` (üyeler, çıkarma; çekirdek ekip başvuruları onay/red)
    - `/club-admin/events` (etkinlik oluşturma/düzenleme/silme; yoklama ekranına bağlantı)
@@ -94,6 +91,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - `GET /events/{id}/ratings/me` (puan formu mevcut puanla açılsın)
 - `GET /clubs/categories`
 - `/stats/home` ve `/admin/*` için `response_model`
+- `StudentOut.role` (admin ve kulüp yöneticilerinin öğrenci profilleri de `/students`'ta listeleniyor; "Sil" düğmesi onlarda 409 `not_student` alıyor, rol gelirse düğme gizlenebilir)
 
 ## Bilinen kararlar
 - Onay zorunluluğu kapalı; doküman §16, §17 ve §19'daki "en az 1 onaylı inceleme" ifadeleri güncellenmeli (Meryem'in dokümanı).
