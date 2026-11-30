@@ -3,7 +3,10 @@ import Layout from "../components/Layout";
 import HomePage from "../pages/HomePage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
+import CertificateVerifyPage from "../pages/CertificateVerifyPage";
 import ClubDetailPage from "../pages/ClubDetailPage";
+import DashboardPage from "../pages/DashboardPage";
+import ProfilePage from "../pages/ProfilePage";
 import EventArchivePage from "../pages/EventArchivePage";
 import EventDetailPage from "../pages/EventDetailPage";
 import EventListPage from "../pages/EventListPage";
@@ -37,10 +40,8 @@ export default function AppRoutes() {
         <Route path="announcements" element={p("pages.announcements", "M12")} />
         <Route path="teams" element={p("pages.teams", "M16")} />
         <Route path="teams/:id" element={p("pages.teamDetail", "M16")} />
-        <Route
-          path="certificates/verify/:code"
-          element={p("pages.certificateVerify", "M10")}
-        />
+        <Route path="certificates/verify" element={<CertificateVerifyPage />} />
+        <Route path="certificates/verify/:code" element={<CertificateVerifyPage />} />
 
         {/* Kimlik: yalnızca ziyaretçi */}
         <Route element={<GuestOnlyRoute />}>
@@ -50,8 +51,8 @@ export default function AppRoutes() {
 
         {/* Öğrenci: giriş yapmış her kullanıcı */}
         <Route element={<ProtectedRoute roles={LOGGED_IN} />}>
-          <Route path="dashboard" element={p("pages.dashboard", "M01, M10, M22")} />
-          <Route path="profile" element={p("pages.profile", "M01")} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="messages" element={p("pages.messages", "M13")} />
           <Route path="notifications" element={p("pages.notifications", "M20")} />
           <Route path="events/:id/check-in" element={<CheckInPage />} />

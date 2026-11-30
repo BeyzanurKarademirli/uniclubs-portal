@@ -24,6 +24,10 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  /** Profil değişince /users/me'yi yeniden okur. */
+  refresh: () => Promise<void>;
+  /** Hesap silindikten sonra oturumu yerelde kapatır (backend çerezleri zaten siler). */
+  clear: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -83,8 +87,14 @@ export function AuthProvider({
     }
   }, []);
 
+  const refresh = useCallback(async () => {
+    setUser(await fetchMe());
+  }, []);
+
+  const clear = useCallback(() => setUser(null), []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refresh, clear }}>
       {children}
     </AuthContext.Provider>
   );
