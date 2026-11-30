@@ -116,10 +116,11 @@ def test_student_crud(client, db_session):
     assert client.get(f"/api/v1/students/{sid}", headers=h).status_code == 404
     actions = [a.action for a in db_session.query(AuditLog).order_by(AuditLog.id)]
     assert actions == ["student.create", "student.update", "student.delete"]
-    assert db_session.query(User).filter_by(email="new@x.edu").count() == 0
+    assert db_session.query(User).filter_by(email="new@x.edu").count() == 0  # anonimleşti
 
 
-def test_delete_student_cascades_registrations(client, db_session):
+def test_delete_student_releases_upcoming_registrations(client, db_session):
+    """Admin silmesi öz-silmeyle aynı yol (N1): gelecek kayıt iptal edilir, satır anonim kalır."""
     club = world(db_session)
     ev = mk_event(db_session, club)
     st = db_session.scalar(select(Student).where(Student.email == "s@x.edu"))
@@ -127,7 +128,8 @@ def test_delete_student_cascades_registrations(client, db_session):
     db_session.commit()
     h = login(client, "adm@x.edu")
     assert client.delete(f"/api/v1/students/{st.id}", headers=h).status_code == 204
-    assert db_session.query(EventRegistration).count() == 0
+    db_session.expire_all()
+    assert [r.status for r in db_session.query(EventRegistration)] == ["cancelled"]
 
 
 def test_cannot_delete_manager_via_student_endpoint(client, db_session):

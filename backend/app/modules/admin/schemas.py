@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class StudentOut(BaseModel):
@@ -14,6 +14,18 @@ class StudentOut(BaseModel):
     grade: int | None
     email: str
     year: int | None
+    role: str = "student"  # student | club_manager (B10)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _role(cls, obj):
+        user = getattr(obj, "user", None)
+        if user is not None and not isinstance(obj, dict):
+            return {
+                **{k: getattr(obj, k) for k in cls.model_fields if k != "role"},
+                "role": user.role,
+            }
+        return obj
 
 
 class StudentCreate(BaseModel):

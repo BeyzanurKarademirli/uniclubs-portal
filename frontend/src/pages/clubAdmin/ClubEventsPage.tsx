@@ -234,7 +234,7 @@ function Events({ club }: { club: Club }) {
   const load = useCallback(async () => {
     try {
       const r = await api.GET("/api/v1/events", {
-        params: { query: { club_id: club.id, status: status || undefined, page, size: PAGE_SIZE } },
+        params: { query: { club_id: club.id, status: status || undefined, include_pending: true, page, size: PAGE_SIZE } },
       });
       setData(unwrap(r));
       setError(null);

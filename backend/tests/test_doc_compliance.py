@@ -405,7 +405,8 @@ def test_user_delete_keeps_audit_rows(client, db_session, as_admin):
     s = mk_student(db_session, "s@x.edu")
     sid = student_id_of(db_session, s)
     assert client.delete(f"/api/v1/students/{sid}", headers=as_admin).status_code == 204
-    assert db_session.get(User, s.id) is None
+    db_session.expire_all()
+    assert db_session.get(User, s.id).is_active is False  # N1: anonimleşir, kalıcı silinmez
     assert db_session.scalar(select(AuditLog.action).where(AuditLog.target_id == sid))
 
 

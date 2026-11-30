@@ -295,6 +295,18 @@
       }
      },
      {
+      "name": "include_inactive",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Yalnızca sistem yöneticisi: pasif/onaysız kulüpleri de getirir",
+       "default": false,
+       "title": "Include Inactive"
+      },
+      "description": "Yalnızca sistem yöneticisi: pasif/onaysız kulüpleri de getirir"
+     },
+     {
       "name": "page",
       "in": "query",
       "required": false,
@@ -630,6 +642,64 @@
     }
    }
   },
+  "/api/v1/clubs/{club_id}/manager": {
+   "patch": {
+    "tags": [
+     "clubs"
+    ],
+    "summary": "Assign Manager",
+    "description": "Kulübe var olan bir hesabı yönetici atar (devretme); eski yönetici öğrenci olur.",
+    "operationId": "assign_manager_api_v1_clubs__club_id__manager_patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Club Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManagerAssignIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/clubs/{club_id}/join": {
    "post": {
     "tags": [
@@ -914,6 +984,23 @@
       }
      },
      {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^(pending|approved|rejected)$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
       "name": "page",
       "in": "query",
       "required": false,
@@ -1179,6 +1266,18 @@
       }
      },
      {
+      "name": "include_pending",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Panel: onay bekleyenleri de getirir (admin ya da kendi kulübünün yöneticisi)",
+       "default": false,
+       "title": "Include Pending"
+      },
+      "description": "Panel: onay bekleyenleri de getirir (admin ya da kendi kulübünün yöneticisi)"
+     },
+     {
       "name": "page",
       "in": "query",
       "required": false,
@@ -1278,6 +1377,38 @@
     "summary": "Archive",
     "operationId": "archive_api_v1_events_archive_get",
     "parameters": [
+     {
+      "name": "club_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Club Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
      {
       "name": "page",
       "in": "query",
@@ -1631,6 +1762,7 @@
      "registrations"
     ],
     "summary": "Attendees",
+    "description": "Kayıtlılar; `q` ad, öğrenci numarası veya bölümde arar.",
     "operationId": "attendees_api_v1_events__event_id__registrations_get",
     "security": [
      {
@@ -1645,6 +1777,22 @@
       "schema": {
        "type": "integer",
        "title": "Event Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
       }
      },
      {
@@ -1677,7 +1825,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page_AttendeeOut_"
+         "$ref": "#/components/schemas/AttendeePage"
         }
        }
       }
@@ -2737,6 +2885,18 @@
        ],
        "title": "Club Id"
       }
+     },
+     {
+      "name": "include_drafts",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Panel: taslakları da getirir (admin ya da kendi kulübünün yöneticisi)",
+       "default": false,
+       "title": "Include Drafts"
+      },
+      "description": "Panel: taslakları da getirir (admin ya da kendi kulübünün yöneticisi)"
      },
      {
       "name": "page",
@@ -4542,6 +4702,48 @@
     ],
     "title": "AttendeeOut"
    },
+   "AttendeePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AttendeeOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count"
+     },
+     "attended_count": {
+      "type": "integer",
+      "title": "Attended Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size",
+     "registered_count",
+     "attended_count"
+    ],
+    "title": "AttendeePage",
+    "description": "Yoklama ekranı (B8): sayfadan bağımsız toplam kayıtlı ve gelen sayısı."
+   },
    "AuditOut": {
     "properties": {
      "id": {
@@ -4904,6 +5106,33 @@
        }
       ],
       "title": "Website Url"
+     },
+     "member_count": {
+      "type": "integer",
+      "title": "Member Count",
+      "default": 0
+     },
+     "is_member": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Member"
+     },
+     "manager_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Manager Email"
      }
     },
     "type": "object",
@@ -5244,6 +5473,44 @@
       "type": "integer",
       "title": "Rating Count",
       "default": 0
+     },
+     "club_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Club Name"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count",
+      "default": 0
+     },
+     "my_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "My Status"
+     },
+     "my_position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "My Position"
      }
     },
     "type": "object",
@@ -5495,6 +5762,20 @@
     ],
     "title": "LoginIn"
    },
+   "ManagerAssignIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "ManagerAssignIn"
+   },
    "MarkIn": {
     "properties": {
      "attended": {
@@ -5735,6 +6016,17 @@
      "attended": {
       "type": "boolean",
       "title": "Attended"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
      }
     },
     "type": "object",
@@ -5859,37 +6151,6 @@
      "size"
     ],
     "title": "Page"
-   },
-   "Page_AttendeeOut_": {
-    "properties": {
-     "items": {
-      "items": {
-       "$ref": "#/components/schemas/AttendeeOut"
-      },
-      "type": "array",
-      "title": "Items"
-     },
-     "total": {
-      "type": "integer",
-      "title": "Total"
-     },
-     "page": {
-      "type": "integer",
-      "title": "Page"
-     },
-     "size": {
-      "type": "integer",
-      "title": "Size"
-     }
-    },
-    "type": "object",
-    "required": [
-     "items",
-     "total",
-     "page",
-     "size"
-    ],
-    "title": "Page[AttendeeOut]"
    },
    "Page_CertOut_": {
     "properties": {
@@ -6629,6 +6890,11 @@
        }
       ],
       "title": "Year"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role",
+      "default": "student"
      }
     },
     "type": "object",
@@ -6858,6 +7124,22 @@
        }
       ],
       "title": "Members"
+     },
+     "is_owner": {
+      "type": "boolean",
+      "title": "Is Owner",
+      "default": false
+     },
+     "my_request_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "My Request Status"
      }
     },
     "type": "object",

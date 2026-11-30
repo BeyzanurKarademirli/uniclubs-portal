@@ -5,7 +5,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.errors import AppError
-from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, CSRF_HEADER, decode_access_token
+from app.core.security import (
+    ACCESS_COOKIE,
+    CSRF_COOKIE,
+    CSRF_HEADER,
+    create_access_token,
+    decode_access_token,
+    needs_renewal,
+)
 from app.modules.auth.models import User
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -30,6 +37,8 @@ def current_user(
         header = request.headers.get(CSRF_HEADER)
         if not cookie or not header or cookie != header:
             raise AppError(403, "csrf_failed", "CSRF doğrulaması başarısız")
+    if not bearer and needs_renewal(payload):  # kayan oturum: yanıtta çerez yenilenir (main.py)
+        request.state.renew_token = create_access_token(user.id, user.role)
     return user
 
 

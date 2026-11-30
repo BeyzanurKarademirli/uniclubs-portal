@@ -25,13 +25,20 @@ def _manages(db: Session, user: User | None, club_id: int | None) -> bool:
 
 
 def list_(
-    db: Session, user: User | None, p: PageParams, *, type=None, club_id=None
+    db: Session,
+    user: User | None,
+    p: PageParams,
+    *,
+    type=None,
+    club_id=None,
+    include_drafts: bool = False,
 ) -> tuple[list[Announcement], int]:
     stmt = repo.list_stmt(
         role=user.role if user else None,
         user_id=user.id if user else None,
         type=type,
         club_id=club_id,
+        include_drafts=include_drafts,
     )
     return paginate_scalars(db, stmt, p)
 

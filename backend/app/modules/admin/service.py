@@ -70,7 +70,7 @@ def list_students(db: Session, q: str | None, p: PageParams):
 
 def get_student(db: Session, student_id: int) -> Student:
     s = repo.get_student(db, student_id)
-    if not s:
+    if not s or not s.user.is_active:  # silinmiş (anonim) hesap yönetimde görünmez
         raise AppError(404, "not_found", "Öğrenci bulunamadı")
     return s
 
@@ -116,11 +116,13 @@ def delete_student(db: Session, admin: User, student_id: int, request: Request) 
     user = repo.get_user(db, s.user_id)
     if user.role != "student":
         raise AppError(409, "not_student", "Yalnızca öğrenci hesapları silinebilir")
+    # öz-silmeyle aynı yol (N1): gelecek kayıtlar bırakılır, kişisel veri anonimleşir,
+    # sertifika doğrulama kaydı adsız kalır (§13). Kalıcı silme yapılmaz.
     audit.log(db, admin, "student.delete", "student", s.id, s.email, request)
-    db.flush()
-    repo.hard_delete_user(db, user.id)
+    from app.modules.auth.service import close_account
+
+    close_account(db, user)
     db.commit()
-    db.expire_all()
 
 
 # ---------- audit log (FR-46) ----------

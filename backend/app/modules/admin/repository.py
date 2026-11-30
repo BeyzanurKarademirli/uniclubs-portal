@@ -4,8 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Select, func, select
-from sqlalchemy import delete as sa_delete
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager
 
 from app.core.database import count
 from app.modules.audit.models import AuditLog
@@ -22,8 +21,8 @@ def count_of(db: Session, model: type, *where: Any) -> int:
 def system_counts(db: Session) -> dict:
     return {
         "users": {
-            "total": count_of(db, User),
-            "students": count_of(db, User, User.role == "student"),
+            "total": count_of(db, User, User.is_active.is_(True)),
+            "students": count_of(db, User, User.role == "student", User.is_active.is_(True)),
             "club_managers": count_of(db, User, User.role == "club_manager"),
             "admins": count_of(db, User, User.role == "admin"),
         },
@@ -71,7 +70,13 @@ def get_club(db: Session, club_id: int) -> Club | None:
 
 
 def students_stmt(q: str | None) -> Select[Any]:
-    stmt = select(Student)
+    """B10: silinmiş (anonim, pasif) hesaplar listede yok; rol yanıtta `role` alanıyla gelir."""
+    stmt = (
+        select(Student)
+        .join(User, User.id == Student.user_id)
+        .where(User.is_active.is_(True))
+        .options(contains_eager(Student.user))
+    )
     if q:
         like = q.lower()
         stmt = stmt.where(
@@ -88,11 +93,6 @@ def get_student(db: Session, student_id: int) -> Student | None:
 
 def get_user(db: Session, user_id: int) -> User:
     return db.get_one(User, user_id)
-
-
-def hard_delete_user(db: Session, user_id: int) -> None:
-    # DB düzeyinde ON DELETE CASCADE: kayıt, üyelik, sertifika, bildirim vb. birlikte silinir
-    db.execute(sa_delete(User).where(User.id == user_id))
 
 
 def audit_stmt(

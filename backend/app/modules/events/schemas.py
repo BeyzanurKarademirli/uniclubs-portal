@@ -29,6 +29,10 @@ class EventOut(BaseModel):
     gallery_url: str | None
     average_rating: float | None = None  # bir ondalık (FR-24)
     rating_count: int = 0
+    club_name: str | None = None
+    registered_count: int = 0  # dolu koltuk; kalan = max_participants - registered_count
+    my_status: str | None = None  # giriş yapmış öğrenci: registered | waiting | null
+    my_position: int | None = None  # my_status=waiting iken sıradaki yeri
 
 
 class EventCreate(BaseModel):

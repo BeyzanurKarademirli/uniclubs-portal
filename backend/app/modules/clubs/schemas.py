@@ -19,6 +19,9 @@ class ClubOut(BaseModel):
     is_recruiting: bool
     is_core_team_recruiting: bool
     website_url: str | None
+    member_count: int = 0
+    is_member: bool | None = None  # giriş yapmış öğrenci için; ziyaretçide null
+    manager_email: str | None = None  # yalnızca sistem yöneticisine dolu
 
 
 class ClubCreate(BaseModel):
@@ -42,6 +45,10 @@ class ClubUpdate(BaseModel):
     is_active: bool | None = None
 
     _chk = field_validator("website_url")(_http_only)
+
+
+class ManagerAssignIn(BaseModel):
+    email: EmailStr
 
 
 class Page(BaseModel):

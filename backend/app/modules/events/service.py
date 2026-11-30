@@ -87,7 +87,7 @@ def _manages_club(db: Session, user: User, club_id: int) -> bool:
 
 def get_visible(db: Session, event_id: int, user: User | None) -> Event:
     e = _get(db, event_id)
-    if e.is_approved or (user and _can_manage(db, user, e)):
+    if (e.is_approved and repo.club_is_public(e)) or (user and _can_manage(db, user, e)):
         return e
     raise AppError(404, "not_found", "Etkinlik bulunamadı")  # onaysız etkinlik görünmez
 
@@ -101,11 +101,15 @@ def list_events(
     status: str | None = None,
     q: str | None = None,
     archive: bool = False,
+    include_pending: bool = False,
 ) -> tuple[list[Event], int]:
-    # Admin hepsini, kulüp yöneticisi club_id ile kendi kulübünü (onay bekleyenler dahil) görür.
+    # B4: herkese açık liste yalnızca onaylı etkinlikleri (aktif kulüplerin) gösterir. Panel
+    # `include_pending=true` ister: admin hepsini, yönetici club_id ile kendi kulübünü görür.
     sees_pending = bool(
-        user
-        and (user.role == "admin" or (club_id and not archive and _manages_club(db, user, club_id)))
+        include_pending
+        and not archive
+        and user
+        and (user.role == "admin" or (club_id and _manages_club(db, user, club_id)))
     )
     stmt = repo.list_stmt(
         approved_only=not sees_pending,
@@ -184,6 +188,13 @@ def delete(db: Session, user: User, event_id: int, request: Request) -> None:
     e = _get(db, event_id)
     if not _can_manage(db, user, e):
         raise AppError(403, "forbidden", "Başka kulübün etkinliğini silemezsiniz")
+    if repo.has_participation_records(db, event_id=e.id):
+        # sertifika doğrulama kaydı korunur (§13, FR-22): katılımı olan etkinlik silinmez
+        raise AppError(
+            409,
+            "has_certificates",
+            "Yoklaması veya sertifikası olan etkinlik silinemez; arşivde kalır",
+        )
     audit.log(db, user, "event.delete", "event", e.id, e.title, request)
     db.delete(e)
     db.commit()

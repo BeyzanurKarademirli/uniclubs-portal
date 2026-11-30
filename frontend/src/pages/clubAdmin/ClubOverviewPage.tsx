@@ -33,7 +33,7 @@ function Overview({ club, reloadClub }: { club: Club; reloadClub: () => Promise<
     Promise.all([
       api.GET("/api/v1/clubs/{club_id}/members", { params: { ...path.params, query: { size: 1 } } }),
       api.GET("/api/v1/clubs/{club_id}/core-team/applications", { params: { ...path.params, query: { size: 100 } } }),
-      api.GET("/api/v1/events", { params: { query: { club_id: club.id, status: "upcoming", size: 100 } } }),
+      api.GET("/api/v1/events", { params: { query: { club_id: club.id, status: "upcoming", size: 100, include_pending: true } } }),
     ])
       .then(([m, a, e]) => {
         const events = unwrap(e).items;

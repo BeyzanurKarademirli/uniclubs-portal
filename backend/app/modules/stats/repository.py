@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import count
 from app.modules.announcements.models import Announcement
-from app.modules.auth.models import Student
+from app.modules.auth.models import Student, User
 from app.modules.clubs.models import Club, MembershipRequest
 from app.modules.events import repository as event_repo
 from app.modules.events.models import Event, EventRating, EventRegistration
@@ -22,7 +22,14 @@ def count_upcoming_events(db: Session, now: datetime) -> int:
 
 
 def count_students(db: Session) -> int:
-    return count(db, select(func.count()).select_from(Student))
+    """B10: yalnızca etkin öğrenci hesapları (silinmiş/anonim ve yönetici profilleri hariç)."""
+    return count(
+        db,
+        select(func.count())
+        .select_from(Student)
+        .join(User, User.id == Student.user_id)
+        .where(User.role == "student", User.is_active.is_(True)),
+    )
 
 
 def my_clubs_stmt(student_id: int):

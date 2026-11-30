@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -56,8 +56,15 @@ def core_apply(
 
 
 @router.get("/clubs/{club_id}/core-team/applications", response_model=Page[CoreApplicationOut])
-def core_list(club_id: int, p: Paging, user: User = Depends(MGR), db: Session = Depends(get_db)):
-    items, total = service.list_applications(db, user, club_id, p)
+def core_list(
+    club_id: int,
+    status: str | None = Query(None, pattern="^(pending|approved|rejected)$"),
+    *,
+    p: Paging,
+    user: User = Depends(MGR),
+    db: Session = Depends(get_db),
+):
+    items, total = service.list_applications(db, user, club_id, p, status)
     return Page[CoreApplicationOut](
         items=[CoreApplicationOut.model_validate(a) for a in items],
         total=total,

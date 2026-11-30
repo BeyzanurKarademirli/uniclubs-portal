@@ -49,6 +49,27 @@ Liste uç noktaları ortak `app/core/pagination.py` (`page`, `size` ≤ 100; yan
   (§12 "ilgili POST/PATCH'te multipart" yerine; JSON uç noktaları sade kalır). Yalnızca `/media/images` sunulur;
   sertifika PDF'leri dışarı açılmaz. Doküman §12 güncellenmeli.
 
+## Denetim düzeltmeleri (fix/denetim)
+- **Kayan oturum:** çerez jetonunun ömrünün yarısından azı kaldıysa başarılı her istekte yenilenir
+  (`current_user` işaretler, `main.py` ara katmanı yazar). Çıkış/hesap silmede yenilenmez.
+- **Hesap kapatma tek yol:** `DELETE /users/me` ve admin `DELETE /students/{id}` aynı
+  `close_account`'u kullanır: başlamamış kayıtlar iptal edilir ve koltuk sıradakine geçer, bekleme
+  sıraları `left`, üyelik/başvuru/ekip istekleri silinir, açık ekip ilanları kapanır; geçmiş katılım
+  ve sertifika adsız kalır. Kalıcı silme yok.
+- **Silme koruması:** yoklaması/sertifikası olan etkinlik veya kulüp silinemez (409 `has_certificates`);
+  kulüp pasifleştirilir. Kulüp silinince yöneticisi öğrenci rolüne döner.
+- **Yönetici atama:** `PATCH /clubs/{id}/manager {email}` var olan hesabı atar; eski yönetici öğrenci olur
+  (`manager.assign` / `manager.unassign` denetim kaydı).
+- **Görünürlük:** listeler varsayılan olarak yalnızca onaylı etkinlik, yayımlanmış duyuru, aktif kulüp
+  döndürür. Paneller `include_pending` / `include_drafts` / `include_inactive` ister. Pasif/onaysız
+  kulübün etkinliği herkese görünmez ve kayıt alınmaz (iptal serbest).
+- **Yeni alanlar:** `EventOut.registered_count, club_name, my_status, my_position`;
+  `ClubOut.member_count, is_member, manager_email(admin)`; `TeamOut.is_owner, my_request_status`;
+  `StudentOut.role`; yoklama listesinde `registered_count, attended_count` ve `q` araması;
+  `/students/me/registrations` bekleme sıralarını da (`status: waiting`, `position`) döndürür.
+- **Filtreler:** arşivde `club_id`, `q`; çekirdek ekip başvurularında `status`.
+- **Sayımlar:** öğrenci sayıları yalnızca etkin `student` hesaplarını sayar; silinmiş hesap listede yok.
+
 ## Devir noktaları
 - **Beyza (ön yüz)**:
   - Tüm uçlar `/docs` ve `backend/openapi.json` içinde (`python -m cli.export_openapi` ile üretilir; CI güncel
@@ -94,4 +115,5 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
 - SQLite tek yazıcı; yoğun yazmada PostgreSQL'e geçiş: `pip install "psycopg[binary]"` ve
   `DATABASE_URL=postgresql+psycopg://...` (sürücü geliştirme bağımlılıklarında zaten var).
 - Yük testi (Locust) ve ölçülmüş performans değerleri yapılmadı (doküman bölüm 25'te "ölçülecek"; Dilara'nın 6. hafta işi).
-- Hesap silme: kişisel veri anonimleşir; yönetici/admin hesapları bu uç noktadan silinemez.
+- Hesap silme: kişisel veri anonimleşir; yönetici/admin hesapları bu uç noktadan silinemez
+  (yönetici önce `PATCH /clubs/{id}/manager` ile devredilir).

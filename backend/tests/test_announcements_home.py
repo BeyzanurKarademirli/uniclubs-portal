@@ -96,7 +96,8 @@ def test_unpublished_hidden_from_public(client, db_session):
     world(db_session)
     h = login(client, "ma@x.edu")
     aid = client.post("/api/v1/announcements", json=ann(is_published=False), headers=h).json()["id"]
-    assert client.get("/api/v1/announcements").json()["total"] == 1  # yazar görür
+    assert client.get("/api/v1/announcements").json()["total"] == 0  # B4: varsayılan liste
+    assert client.get("/api/v1/announcements?include_drafts=true").json()["total"] == 1
     client.cookies.clear()
     assert client.get("/api/v1/announcements").json()["total"] == 0
     assert client.get(f"/api/v1/announcements/{aid}").status_code == 404

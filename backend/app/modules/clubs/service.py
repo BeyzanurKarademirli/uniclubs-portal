@@ -91,7 +91,20 @@ def delete(db: Session, admin: User, club_id: int, request: Request) -> None:
     club = repo.get(db, club_id)
     if not club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
+    from app.modules.events import repository as event_repo
+
+    if event_repo.has_participation_records(db, club_id=club.id):
+        raise AppError(
+            409,
+            "has_certificates",
+            "Sertifikası olan etkinlikleri bulunan kulüp silinemez; pasifleştirin (is_active)",
+        )
     audit.log(db, admin, "club.delete", "club", club.id, club.name, request)
+    if club.manager_id:  # B6: yönetici hesabı yetim kalmaz, öğrenci rolüne döner
+        manager = db.get(User, club.manager_id)
+        if manager and manager.role == "club_manager":
+            manager.role = "student"
+            audit.log(db, admin, "manager.unassign", "user", manager.id, manager.email, request)
     db.delete(club)
     db.commit()
 
@@ -102,4 +115,33 @@ def get_manageable(db: Session, user: User, club_id: int) -> Club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     if user.role != "admin" and club.manager_id != user.id:
         raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
+    return club
+
+
+def assign_manager(db: Session, admin: User, club_id: int, email: str, request: Request) -> Club:
+    """B6/FR-46: kulübe var olan bir hesabı yönetici atar; eski yönetici öğrenci rolüne döner."""
+    club = repo.get(db, club_id)
+    if not club:
+        raise AppError(404, "not_found", "Kulüp bulunamadı")
+    user = repo.user_by_email(db, email)
+    if not user or not user.is_active:
+        raise AppError(404, "user_not_found", "Bu e-postayla kayıtlı etkin bir hesap yok")
+    if user.role == "admin":
+        raise conflict("Sistem yöneticisi kulüp yöneticisi yapılamaz", "admin_as_manager")
+    other = repo.club_of_manager(db, user.id)
+    if other and other.id != club.id:
+        raise conflict("Bu kullanıcı zaten başka bir kulübün yöneticisi", "already_manager")
+    if club.manager_id and club.manager_id != user.id:
+        old = db.get(User, club.manager_id)
+        if old and old.role == "club_manager":
+            old.role = "student"
+            audit.log(db, admin, "manager.unassign", "user", old.id, old.email, request)
+    if not user.student:  # yetki matrisi: yönetici öğrenci yeteneklerine sahip
+        user.student = Student(full_name=user.email.split("@")[0], email=user.email)
+    user.role = "club_manager"
+    club.manager_id = user.id
+    audit.log(
+        db, admin, "manager.assign", "user", user.id, user.email, request, {"club_id": club.id}
+    )
+    db.commit()
     return club
