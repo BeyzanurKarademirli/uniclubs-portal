@@ -4,6 +4,21 @@
     "skipToContent": "Skip to content",
     "footer": "Fırat University · UniClubs Portal"
   },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "filter": "Notification filter",
+    "all": "All",
+    "unread": "Unread ({{count}})",
+    "unreadLabel": "Unread",
+    "markAll": "Mark all as read",
+    "empty": "You have no notifications yet.",
+    "noUnread": "You're all caught up.",
+    "settings": "Notification settings",
+    "emailEnabled": "Also send notifications by email",
+    "emailHint": "In-app notifications are always on. Email is optional."
+  },
   "nav": {
     "home": "Home",
     "clubs": "Clubs",

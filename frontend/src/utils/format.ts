@@ -24,3 +24,28 @@ export function safeUrl(url: string | null | undefined): string | null {
     return null;
   }
 }
+
+/** Etkinlikler ve gösterim Türkiye saatine göredir (doküman Bölüm 3: Europe/Istanbul). */
+export const APP_TIME_ZONE = "Europe/Istanbul";
+
+/**
+ * Backend kayıt zaman damgalarını (created_at, rated_at ...) UTC olarak ve saat dilimi
+ * bilgisi OLMADAN gönderir (backend/app/core/clock.py). Bunları UTC kabul edip
+ * Türkiye saatiyle gösteririz; aksi halde tarayıcı yerel saat sanar ve 3 saat kayar.
+ */
+export function parseUtc(timestamp: string): Date {
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(timestamp);
+  return new Date(hasZone ? timestamp : `${timestamp}Z`);
+}
+
+export function formatDateTime(timestamp: string, locale: string): string {
+  return parseUtc(timestamp).toLocaleString(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: APP_TIME_ZONE,
+  });
+}
+
+export function formatDate(timestamp: string, locale: string): string {
+  return parseUtc(timestamp).toLocaleDateString(locale, { timeZone: APP_TIME_ZONE });
+}

@@ -16,6 +16,7 @@ import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
 import CheckInPage from "../pages/CheckInPage";
+import NotificationsPage from "../pages/NotificationsPage";
 import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
 import type { Role } from "../auth/AuthContext";
 
@@ -55,7 +56,7 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="messages" element={p("pages.messages", "M13")} />
-          <Route path="notifications" element={p("pages.notifications", "M20")} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="events/:id/check-in" element={<CheckInPage />} />
           {/* Etkinlik kayıt QR'ı buraya yönlendirir (backend: attendance.registration_qr_png) */}
           <Route path="events/:id/register" element={<EventRegisterPage />} />
