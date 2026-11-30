@@ -1,0 +1,166 @@
+import { startTransition, useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { api, unwrap } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import { useApiError } from "../hooks/useApiError";
+
+type Form = {
+  full_name: string;
+  email: string;
+  student_id: string;
+  department: string;
+  faculty: string;
+  grade: string;
+};
+
+/** Profil (M01, FR-02): bilgileri düzenleme ve hesabı silme (KVKK). */
+export default function ProfilePage() {
+  const { t } = useTranslation();
+  const errorText = useApiError();
+  const { refresh, clear } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState<Form | null>(null);
+  const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
+    null,
+  );
+  const [busy, setBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .GET("/api/v1/users/me")
+      .then(unwrap)
+      .then((me) =>
+        setForm({
+          full_name: me.full_name ?? "",
+          email: me.email,
+          student_id: me.student_id ?? "",
+          department: me.department ?? "",
+          faculty: me.faculty ?? "",
+          grade: me.grade ? String(me.grade) : "",
+        }),
+      )
+      .catch((e) => setMessage({ kind: "error", text: errorText(e) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!form) {
+    return message ? (
+      <p className="alert alert--error">{message.text}</p>
+    ) : (
+      <p role="status">{t("common.loading")}</p>
+    );
+  }
+
+  const set = (key: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setForm((f) => (f ? { ...f, [key]: e.target.value } : f));
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!form) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      unwrap(
+        await api.PATCH("/api/v1/users/me", {
+          body: {
+            full_name: form.full_name.trim(),
+            email: form.email.trim(),
+            student_id: form.student_id.trim() || null,
+            department: form.department.trim(),
+            faculty: form.faculty.trim(),
+            grade: form.grade ? Number(form.grade) : null,
+          },
+        }),
+      );
+      await refresh();
+      setMessage({ kind: "success", text: t("profile.saved") });
+    } catch (err) {
+      setMessage({ kind: "error", text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteAccount() {
+    if (!window.confirm(t("profile.deleteConfirm"))) return;
+    setDeleteError(null);
+    try {
+      unwrap(await api.DELETE("/api/v1/users/me"));
+      // Yönlendirme ve oturum kapatma aynı geçişte işlenmeli; yoksa korumalı profil sayfası
+      // oturum kapanınca ziyaretçiyi önce /login'e atar (React Router gezinmeyi geçiş olarak yapar).
+      startTransition(() => {
+        navigate("/", { replace: true });
+        clear();
+      });
+    } catch (err) {
+      setDeleteError(errorText(err));
+    }
+  }
+
+  return (
+    <section className="auth-card">
+      <h1>{t("pages.profile")}</h1>
+      <form className="form" onSubmit={save}>
+        {message && (
+          <p
+            className={`alert alert--${message.kind}`}
+            role={message.kind === "error" ? "alert" : "status"}
+          >
+            {message.text}
+          </p>
+        )}
+        <label className="field">
+          <span>{t("auth.fullName")}</span>
+          <input required minLength={2} maxLength={150} value={form.full_name} onChange={set("full_name")} />
+        </label>
+        <label className="field">
+          <span>{t("auth.email")}</span>
+          <input type="email" required value={form.email} onChange={set("email")} />
+        </label>
+        <label className="field">
+          <span>
+            {t("auth.studentId")} <small>({t("common.optional")})</small>
+          </span>
+          <input inputMode="numeric" maxLength={30} value={form.student_id} onChange={set("student_id")} />
+        </label>
+        <label className="field">
+          <span>{t("profile.department")}</span>
+          <input value={form.department} onChange={set("department")} />
+        </label>
+        <label className="field">
+          <span>{t("profile.faculty")}</span>
+          <input value={form.faculty} onChange={set("faculty")} />
+        </label>
+        <label className="field">
+          <span>{t("profile.grade")}</span>
+          <select value={form.grade} onChange={set("grade")}>
+            <option value="">{t("profile.gradeNone")}</option>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
+          {busy ? t("common.loading") : t("profile.save")}
+        </button>
+      </form>
+
+      <section className="panel danger-zone">
+        <h2>{t("profile.deleteTitle")}</h2>
+        <p className="field-hint">{t("profile.deleteText")}</p>
+        {deleteError && (
+          <p className="alert alert--error" role="alert">
+            {deleteError}
+          </p>
+        )}
+        <button type="button" className="btn btn--danger" onClick={deleteAccount}>
+          {t("profile.deleteButton")}
+        </button>
+      </section>
+    </section>
+  );
+}

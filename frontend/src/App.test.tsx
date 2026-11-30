@@ -30,9 +30,9 @@ test("giriş yapmamış kullanıcı korumalı sayfadan /login'e yönlendirilir",
   expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument();
 });
 
-test("öğrenci kendi paneline girebilir", () => {
+test("öğrenci kendi paneline girebilir", async () => {
   renderAt("/dashboard", student);
-  expect(screen.getByRole("heading", { name: "My Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /^Hi, / })).toBeInTheDocument();
 });
 
 test("öğrenci kulüp paneline giremez (403)", () => {
@@ -53,9 +53,9 @@ test("sistem yöneticisi sistem paneline girebilir", () => {
   expect(screen.getByRole("heading", { name: "Audit Log" })).toBeInTheDocument();
 });
 
-test("giriş yapmış kullanıcı /login'den panele yönlendirilir", () => {
+test("giriş yapmış kullanıcı /login'den panele yönlendirilir", async () => {
   renderAt("/login", student);
-  expect(screen.getByRole("heading", { name: "My Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /^Hi, / })).toBeInTheDocument();
 });
 
 

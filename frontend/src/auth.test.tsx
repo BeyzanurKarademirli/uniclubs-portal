@@ -38,7 +38,7 @@ afterEach(() => {
 test("açılışta oturum varsa /users/me ile kullanıcı yüklenir", async () => {
   mockApi(({ path }) => (path === "/api/v1/users/me" ? { body: ME } : { status: 404 }));
   renderAt("/dashboard");
-  expect(await screen.findByRole("heading", { name: "My Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /^Hi, / })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
 });
 
@@ -104,7 +104,7 @@ test("kayıt olunca otomatik giriş yapılır ve panele gidilir", async () => {
   await userEvent.type(screen.getByLabelText("Password"), "Demo1234!");
   await userEvent.click(screen.getByRole("button", { name: "Sign up" }));
 
-  expect(await screen.findByRole("heading", { name: "My Dashboard" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /^Hi, / })).toBeInTheDocument();
   expect(calls.find((c) => c.path === "/api/v1/auth/register")?.body).toMatchObject({
     full_name: "Öğrenci Bir",
     email: ME.email,

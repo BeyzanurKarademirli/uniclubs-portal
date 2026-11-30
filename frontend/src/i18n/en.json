@@ -130,7 +130,11 @@
     "invalid_department": "Please choose a valid unit.",
     "event_not_full": "There are still spots left, so you can register directly.",
     "event_not_finished": "You can rate this event after it ends.",
-    "not_attended": "Only participants whose attendance was recorded can rate this event."
+    "not_attended": "Only participants whose attendance was recorded can rate this event.",
+    "duplicate_email": "This email is already registered.",
+    "duplicate_student_id": "This student ID is already registered.",
+    "admin_delete": "A system admin account can't be deleted here.",
+    "manager_delete": "Transfer your club manager role before deleting your account."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -229,5 +233,48 @@
     "onceHint": "You can rate once; submitting again updates your rating.",
     "more": "Show more comments",
     "notAttended": "Only participants whose attendance was recorded can rate this event."
+  },
+  "dashboard": {
+    "hello": "Hi, {{name}}",
+    "editProfile": "Edit profile",
+    "noProfile": "This account has no student profile, so some sections are empty.",
+    "upcoming": "My upcoming events",
+    "noUpcoming": "You're not registered for any upcoming events.",
+    "browseEvents": "Browse events",
+    "past": "Past events",
+    "certificates": "My certificates",
+    "noCertificates": "Certificates appear here after you attend an event.",
+    "clubs": "My clubs",
+    "noClubs": "You haven't joined a club yet.",
+    "browseClubs": "Explore clubs",
+    "applications": "Core team applications",
+    "registered": "Registered",
+    "attended": "Attended · you can rate it",
+    "notAttended": "Attendance not recorded"
+  },
+  "certificates": {
+    "eyebrow": "Certificate of participation",
+    "code": "Certificate code",
+    "download": "Download PDF",
+    "verifyLink": "Verification page",
+    "verifyIntro": "Enter a certificate code to check that it was issued by UniClubs.",
+    "verify": "Verify",
+    "valid": "Valid certificate",
+    "invalid": "Certificate not found",
+    "invalidText": "Check the code and try again. Codes are case-sensitive.",
+    "holder": "Issued to",
+    "event": "Event"
+  },
+  "profile": {
+    "department": "Department",
+    "faculty": "Faculty",
+    "grade": "Year",
+    "gradeNone": "Not specified",
+    "save": "Save changes",
+    "saved": "Your profile was updated.",
+    "deleteTitle": "Delete account",
+    "deleteText": "This permanently deletes your account, registrations and certificates. This cannot be undone.",
+    "deleteButton": "Delete my account",
+    "deleteConfirm": "Delete your account permanently? This cannot be undone."
   }
 }
