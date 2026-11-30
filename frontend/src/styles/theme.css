@@ -685,10 +685,28 @@ h1 {
   color: var(--color-text-muted);
   font-size: 0.9375rem;
 }
-.rating {
+/* Yıldızlar */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: 0.875rem;
-  color: var(--color-warning);
+}
+.star {
+  color: var(--color-border);
+}
+.star--full {
+  color: #b7791f;
+}
+.star--half {
+  background: linear-gradient(90deg, #b7791f 50%, var(--color-border) 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stars__value {
   font-weight: 600;
+  color: var(--color-text);
 }
 
 /* Etkinlik detayı */
@@ -726,4 +744,73 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Puanlama */
+.ratings__summary {
+  margin: 0 0 var(--space-3);
+  font-size: 1.125rem;
+}
+.rating-form {
+  margin-bottom: var(--space-4);
+}
+.star-input {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.star-input legend {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+.star-input__options {
+  display: flex;
+  gap: var(--space-1);
+}
+.star-input__star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.75rem;
+  color: var(--color-border);
+  cursor: pointer;
+}
+.star-input__star.star--full {
+  color: #b7791f;
+}
+.star-input__star:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+.field textarea {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.comment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.comment {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.comment__text {
+  margin: var(--space-1) 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.comment__date {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
 }

@@ -3,12 +3,13 @@ import { Link } from "react-router";
 import type { Schemas } from "../api/client";
 import { dateParts, shortTime } from "../utils/format";
 import EventStatusBadge from "./EventStatusBadge";
+import Stars from "./Stars";
 
 type Event = Schemas["EventOut"];
 
 /** Etkinlik kartı (doküman Bölüm 14: ortak bileşen). */
 export default function EventCard({ event }: { event: Event }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const { day, month } = dateParts(event.event_date, i18n.language);
   return (
     <article className="card event-card">
@@ -26,9 +27,7 @@ export default function EventCard({ event }: { event: Event }) {
           <p className="club-card__meta">
             <EventStatusBadge status={event.status} />
             {event.rating_count > 0 && event.average_rating != null && (
-              <span className="rating" aria-label={t("events.ratingLabel", { avg: event.average_rating, count: event.rating_count })}>
-                ★ {event.average_rating.toFixed(1)} ({event.rating_count})
-              </span>
+              <Stars average={event.average_rating} count={event.rating_count} />
             )}
           </p>
         </div>

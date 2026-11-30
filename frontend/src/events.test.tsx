@@ -68,7 +68,7 @@ test("arşiv geçmiş etkinlikleri puanlarıyla listeler", async () => {
   renderAt("/events/archive");
   const card = (await screen.findByRole("heading", { name: "FastAPI Atölyesi" })).closest("article")!;
   expect(within(card).getByText("Ended")).toBeInTheDocument();
-  expect(within(card).getByText("★ 4.7 (3)")).toBeInTheDocument();
+  expect(within(card).getByRole("img", { name: "Rated 4.7 out of 5 by 3 people" })).toBeInTheDocument();
 });
 
 /** Detay sayfası için kayıt durumu tutan sahte backend. */

@@ -4,14 +4,19 @@ import { Link, useLocation, useParams } from "react-router";
 import { api, ApiError, unwrap, type Schemas } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import EmptyState from "../components/EmptyState";
+import EventRatings from "../components/EventRatings";
 import EventStatusBadge from "../components/EventStatusBadge";
+import Stars from "../components/Stars";
 import StatusBadge from "../components/StatusBadge";
 import { useApiError } from "../hooks/useApiError";
 import { useEvent } from "../hooks/useEvent";
 import { safeUrl, shortTime } from "../utils/format";
 
 /** Öğrencinin bu etkinlikteki durumu. null = öğrenci profili yok / giriş yapılmamış. */
-type MyStatus = { kind: "none" } | { kind: "registered" } | { kind: "waiting"; position: number };
+type MyStatus =
+  | { kind: "none" }
+  | { kind: "registered"; attended: boolean }
+  | { kind: "waiting"; position: number };
 
 /**
  * Etkinlik detayı (M06-M08, M19): kayıt, iptal, bekleme listesi.
@@ -23,7 +28,7 @@ export default function EventDetailPage() {
   const { user } = useAuth();
   const location = useLocation();
   const eventId = Number(useParams().id);
-  const { event, error: loadError } = useEvent(eventId);
+  const { event, error: loadError, reload } = useEvent(eventId);
   const [club, setClub] = useState<Schemas["ClubOut"] | null>(null);
   const [mine, setMine] = useState<MyStatus | null>(null);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
@@ -33,13 +38,14 @@ export default function EventDetailPage() {
 
   const path = { params: { path: { event_id: eventId } } };
 
+  const clubId = event?.club_id;
   useEffect(() => {
-    if (!event) return;
+    if (clubId === undefined) return;
     api
-      .GET("/api/v1/clubs/{club_id}", { params: { path: { club_id: event.club_id } } })
+      .GET("/api/v1/clubs/{club_id}", { params: { path: { club_id: clubId } } })
       .then((r) => setClub(unwrap(r)))
       .catch(() => setClub(null));
-  }, [event]);
+  }, [clubId]);
 
   const loadMine = useCallback(async () => {
     if (!user) return setMine(null);
@@ -48,7 +54,8 @@ export default function EventDetailPage() {
         api.GET("/api/v1/students/me/registrations", { params: { query: { size: 100 } } }).then(unwrap),
         api.GET("/api/v1/events/{event_id}/waitlist/me", path).then(unwrap),
       ]);
-      if (regs.items.some((r) => r.event_id === eventId)) setMine({ kind: "registered" });
+      const reg = regs.items.find((r) => r.event_id === eventId);
+      if (reg) setMine({ kind: "registered", attended: reg.attended });
       else if (wait.position != null) setMine({ kind: "waiting", position: wait.position });
       else setMine({ kind: "none" });
     } catch {
@@ -127,9 +134,7 @@ export default function EventDetailPage() {
       <p className="club-card__meta">
         <EventStatusBadge status={event.status} />
         {event.rating_count > 0 && event.average_rating != null && (
-          <span className="rating">
-            ★ {event.average_rating.toFixed(1)} ({event.rating_count})
-          </span>
+          <Stars average={event.average_rating} count={event.rating_count} />
         )}
       </p>
       <h1>{event.title}</h1>
@@ -188,6 +193,9 @@ export default function EventDetailPage() {
             {event.status === "ongoing" && (
               <p className="field-hint">{t("eventDetail.checkInHint")}</p>
             )}
+            {event.status === "past" && !mine.attended && (
+              <p className="field-hint">{t("ratings.notAttended")}</p>
+            )}
           </>
         ) : mine?.kind === "waiting" ? (
           <>
@@ -218,6 +226,14 @@ export default function EventDetailPage() {
           </a>
         )}
       </div>
+
+      {event.status === "past" && (
+        <EventRatings
+          eventId={eventId}
+          canRate={mine?.kind === "registered" && mine.attended}
+          onRated={reload}
+        />
+      )}
 
       {event.description && (
         <section className="panel">

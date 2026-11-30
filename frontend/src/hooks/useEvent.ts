@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, unwrap, type Schemas } from "../api/client";
 
-/** Tek bir etkinliği yükler (başlık vb. göstermek için). */
+/** Tek bir etkinliği yükler. reload(): puan vb. değişince yeniden çekmek için. */
 export function useEvent(eventId: number) {
   const [event, setEvent] = useState<Schemas["EventOut"] | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -15,7 +16,8 @@ export function useEvent(eventId: number) {
     return () => {
       active = false;
     };
-  }, [eventId]);
+  }, [eventId, version]);
 
-  return { event, error };
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
+  return { event, error, reload };
 }
