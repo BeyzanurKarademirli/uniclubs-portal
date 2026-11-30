@@ -43,6 +43,38 @@
     "ended": "Ended",
     "pending": "Pending approval"
   },
+  "home": {
+    "welcomeBack": "Welcome back, {{name}}",
+    "browseEvents": "Browse events",
+    "browseClubs": "Explore clubs",
+    "statsLabel": "Campus at a glance",
+    "kpi": {
+      "clubs": "Active clubs",
+      "events": "Upcoming events",
+      "students": "Students"
+    },
+    "news": "Latest news",
+    "allAnnouncements": "All announcements",
+    "myClubs": "My clubs",
+    "upcoming": "Upcoming events",
+    "allEvents": "All events",
+    "topRated": "Top rated events",
+    "popularClubs": "Popular clubs",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
+  },
+  "announcements": {
+    "all": "All",
+    "filter": "Announcement type",
+    "empty": "No announcements yet.",
+    "viewClub": "View club",
+    "types": {
+      "school": "School",
+      "general": "General",
+      "club": "Club",
+      "core_team": "Core team"
+    }
+  },
   "pages": {
     "home": {
       "title": "Welcome to UniClubs",
