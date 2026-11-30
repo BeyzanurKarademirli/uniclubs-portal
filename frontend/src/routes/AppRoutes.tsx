@@ -21,6 +21,9 @@ import AnnouncementsPage from "../pages/AnnouncementsPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
 import CheckInPage from "../pages/CheckInPage";
 import NotificationsPage from "../pages/NotificationsPage";
+import SystemClubsPage from "../pages/systemAdmin/SystemClubsPage";
+import SystemEventsPage from "../pages/systemAdmin/SystemEventsPage";
+import SystemOverviewPage from "../pages/systemAdmin/SystemOverviewPage";
 import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
 import type { Role } from "../auth/AuthContext";
 
@@ -81,9 +84,9 @@ export default function AppRoutes() {
 
         {/* Sistem paneli */}
         <Route path="system-admin" element={<ProtectedRoute roles={["admin"]} />}>
-          <Route index element={p("pages.systemAdmin", "M24")} />
-          <Route path="clubs" element={p("pages.systemAdminClubs", "M24")} />
-          <Route path="events" element={p("pages.systemAdminEvents", "M24")} />
+          <Route index element={<SystemOverviewPage />} />
+          <Route path="clubs" element={<SystemClubsPage />} />
+          <Route path="events" element={<SystemEventsPage />} />
           <Route path="students" element={p("pages.systemAdminStudents", "M24")} />
           <Route path="audit" element={p("pages.systemAdminAudit", "M25")} />
         </Route>

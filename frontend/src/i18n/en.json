@@ -130,7 +130,8 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{page}} of {{total}}",
-    "opensInNewTab": "opens in a new tab"
+    "opensInNewTab": "opens in a new tab",
+    "cancel": "Cancel"
   },
   "auth": {
     "email": "Email",
@@ -152,6 +153,51 @@
     "confirm": "Confirm my attendance",
     "done": "Your attendance is recorded. Thanks for coming!",
     "missingToken": "This check-in link is incomplete. Please scan the QR code again."
+  },
+  "systemAdmin": {
+    "nav": {
+      "label": "System panel sections",
+      "overview": "Overview",
+      "clubs": "Clubs",
+      "events": "Event approvals",
+      "students": "Students",
+      "audit": "Audit log"
+    },
+    "statsLabel": "System statistics",
+    "kpi": {
+      "students": "Students",
+      "clubs": "Clubs",
+      "events": "Events",
+      "registrations": "Registrations",
+      "attendances": "Check-ins",
+      "certificates": "Certificates"
+    },
+    "pendingEvents": "Events waiting for approval",
+    "noPendingEvents": "No events waiting for approval.",
+    "pendingClubs": "Clubs waiting for approval",
+    "pendingClubsLink_one": "{{count}} club needs review",
+    "pendingClubsLink_other": "{{count}} clubs need review",
+    "recent": "Recent registrations",
+    "eventsIntro": "Events created by clubs are published after you approve them.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmReject": "Reject event",
+    "rejectReason": "Reason (sent to the club manager)",
+    "eventApproved": "\"{{title}}\" was approved and published.",
+    "eventRejected": "\"{{title}}\" was rejected.",
+    "addClub": "Add club",
+    "clubName": "Club name",
+    "website": "Website",
+    "managerAccount": "Club manager account",
+    "managerHint": "A manager account is created with this email. Share the initial password with the manager securely.",
+    "initialPassword": "Initial password",
+    "createClub": "Create club",
+    "clubCreated": "\"{{name}}\" was created. Manager account: {{email}}.",
+    "clubApproved": "\"{{name}}\" was approved.",
+    "clubDeleted": "\"{{name}}\" was deleted.",
+    "clubDeleteConfirm": "Delete \"{{name}}\"? Its events, members and announcements will be removed.",
+    "delete": "Delete",
+    "inactive": "Inactive"
   },
   "apiErrors": {
     "network": "Can't reach the server. Check your connection and try again.",
@@ -187,7 +233,9 @@
     "team_closed": "This team is no longer accepting requests.",
     "duplicate_request": "You've already sent a request to this team.",
     "team_full": "The team is already full.",
-    "already_decided": "This request has already been answered."
+    "already_decided": "This request has already been answered.",
+    "duplicate_club": "A club with this name or manager email already exists.",
+    "already_approved": "Approved events can't be rejected."
   },
   "clubs": {
     "search": "Search clubs by name",
