@@ -1,0 +1,101 @@
+# UniClubs Portal: Claude için çalışma notları
+
+Bu dosya, depoda çalışan her Claude oturumunun (Beyza, Meryem ve Dilara'nınkiler) aynı kuralları ve güncel durumu bilmesi için var. Kaynak doküman: **UniClubs Portal Proje Dokümantasyonu v1.2** (PDF, depoda değil). Bölüm (§) ve modül (M01-M28) numaraları o dokümana aittir.
+
+## Ekip ve sorumluluklar (doküman §17)
+| Kişi | GitHub | Alan |
+|---|---|---|
+| Beyza | BeyzanurKarademirli (depo sahibi, admin) | Ön yüzün tamamı (`frontend/`) |
+| Meryem | Meryemtekeli | Backend çekirdeği. İşinin çoğu bitti; rozetleri (M22) alabilir |
+| Dilara | dildasoftware | Kalan backend: mesajlaşma M13, sohbet M15, takvim/.ics M18, galeri M19, analitik M21, hız sınırı M25, dışa aktarma M23; entegrasyon, doküman, sunum |
+
+Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse küçük ve testli bir PR aç, ilgili kişiyi PR açıklamasında belirt (örnek: #17).
+
+## Git ve PR kuralları
+- `main` korumalı: doğrudan push yok, PR zorunlu, CI (backend, backend-postgres, frontend, security) yeşil olmalı. **Onay zorunlu değil**; PR'ı açan kişi CI yeşil olunca kendisi merge eder.
+- Her iş ayrı dal: `feature/<kısa-ad>`, `fix/<kısa-ad>`, `docs/<kısa-ad>`. Her PR doğrudan `main`'e açılır.
+- PR açıklaması `.github/pull_request_template.md` başlıklarını izler ve ilgili M/FR/NFR numaralarını içerir.
+- **Paralel PR açarken:** açmadan önce yerelde iki sırada da (`A → B`, `B → A`) birleştirip dene. Çakışma varsa birini diğerinin dalına merge edip çözümü orada yap ve kullanıcıya merge sırasını söyle.
+  - Çakışma noktaları genelde `frontend/src/routes/AppRoutes.tsx` (komşu satırlar) ve `frontend/src/i18n/en.json`.
+  - Bunları azaltmak için her sayfanın stili kendi `.css` dosyasında olur (`theme.css`'e ekleme yapma). Yeni çeviri blokları `en.json`'da farklı yerlere eklenir.
+- Commit/PR metinleri Türkçe.
+
+## Çalıştırma
+```bash
+# Backend (backend/)
+python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt
+alembic upgrade head && python -m cli.seed      # demo: parola Demo1234!
+uvicorn app.main:app --reload                   # :8000, Swagger /docs
+# Demo hesaplar: admin@demo.edu, yonetici@demo.edu (Yazılım Kulübü), yonetici2@demo.edu, ogrenci1..5@demo.edu
+
+# Ön yüz (frontend/)
+npm ci && npm run dev                           # :5173, /api ve /media backend'e proxy
+npm run lint && npm run typecheck && npm test && npm run build
+```
+Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
+
+## Backend ↔ ön yüz sözleşmesi
+- Backend'de bir uç değişince:
+  1. `cd backend && python -m cli.export_openapi` (CI `--check` ile denetler)
+  2. `cd frontend && npm run gen:api` (`src/api/schema.d.ts`)
+  3. Ön yüzü etkiliyorsa PR'da belirt. #7'de dolu etkinliğe kaydın 409 yerine 202 + sıra döndürmesi ön yüzü bozmuştu; #8'de düzeltildi.
+- Hata gövdesi `{code, message, details}`. Ön yüz `code`'u `i18n/en.json > apiErrors` altında çeviriye çevirir (`hooks/useApiError.ts`).
+- Liste uçları `{items, total, page, size}` döndürür.
+- **Zaman damgaları** (`created_at`, `rated_at`, `published_at`...) backend'den **saat dilimi olmadan UTC** gelir (`backend/app/core/clock.py`). Ön yüzde her zaman `utils/format.ts > parseUtc / formatDateTime / formatDate` kullan; gösterim `Europe/Istanbul`. `event_date` / `event_time` zaten Türkiye yerel saatidir.
+- Çerez oturumu + CSRF: `api/client.ts` yazma isteklerine `X-CSRF-Token` ekler.
+- Şemasız uçlar (`/stats/home`, `/admin/stats`, `/admin/pending`): tipleri ön yüzde elle tanımlı.
+
+## Ön yüz kalıpları
+- İstemci: `api/client.ts` (`openapi-fetch` + `unwrap()` → `ApiError`).
+- Oturum: `auth/AuthContext.tsx` (`user`, `login`, `register`, `logout`, `refresh`, `clear`). Rotalar: `routes/AppRoutes.tsx` + `ProtectedRoute` (rol kontrolü, girişe dönüşte `?t=` gibi sorgu parametreleri korunur).
+- Ortak bileşenler: `EmptyState`, `StatusBadge`, `EventStatusBadge`, `ClubCard`, `EventCard`, `CertificateCard`, `AnnouncementCard`, `Stars` / `StarInput`, `Pager`, `NotificationBell`.
+- Metinler İngilizce, `react-i18next` ile çeviriye hazır (`i18n/en.json`); `<html lang="en">`.
+- Dış bağlantılar yalnızca `utils/format.ts > safeUrl` ile (http/https). Bildirim bağlantıları yalnızca uygulama içi göreli adresler.
+- Erişilebilirlik ve mobil: 320-375 px önce, 44 px dokunma alanı, yatay kaydırma yok, form etiketleri ve `role="alert"` / `status`.
+- Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
+- Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
+
+## Durum (son güncelleme: PR #18)
+**Bitti (main'de):**
+- giriş, kayıt, profil ve hesap silme
+- ana sayfa ve duyurular
+- kulüp listesi ve detayı (katıl/ayrıl, çekirdek ekip başvurusu)
+- etkinlik listesi, arşiv ve detayı (kayıt, iptal, bekleme listesi)
+- puanlama
+- QR kayıt ve QR yoklama (öğrenci); kulüp yöneticisi yoklama ekranı (dönen QR, canlı sayaç)
+- öğrenci paneli, sertifikalar ve doğrulama
+- bildirimler
+- proje ekipleri
+
+**Açık PR:**
+- #17: `/users/me` → `managed_club_id` (backend; Meryem bakabilir)
+- #18: sistem paneli (genel bakış, etkinlik onayları, kulüp yönetimi)
+
+**Sıradaki ön yüz işleri (backend hazır):**
+1. Sistem paneli: `/system-admin/students` (`GET /students?q=`), `/system-admin/audit` (`GET /admin/audit-log`, filtreler: actor_id, action, target_type, date_from, date_to).
+2. Kulüp paneli (#17'ye bağlı, `user.managed_club_id` kullanır):
+   - `/club-admin` (özet ve hızlı bağlantılar)
+   - `/club-admin/members` (üyeler, çıkarma; çekirdek ekip başvuruları onay/red)
+   - `/club-admin/events` (etkinlik oluşturma/düzenleme/silme; yoklama ekranına bağlantı)
+   - `/club-admin/announcements` (duyuru oluşturma/düzenleme/görsel)
+   - `/club-admin/meetings` (toplantı özetleri)
+
+**Backend'i bekleyenler (Dilara / Meryem):**
+- mesajlar (`/messages`, `/club-admin/messages`, M13)
+- sohbet asistanı (M15)
+- rozetler (M22)
+- analitik (`/club-admin/analytics`, M21) ve dışa aktarma (M23)
+- takvime ekle (.ics, M18)
+
+**En son:** PWA (manifest ikonları + service worker, C önceliği).
+
+**Backend'e önerilen küçük eklemeler:**
+- `EventOut.registered_count` ("Dolu" rozeti ve "12/20" için)
+- `GET /events/{id}/ratings/me` (puan formu mevcut puanla açılsın)
+- `GET /clubs/categories`
+- `/stats/home` ve `/admin/*` için `response_model`
+
+## Bilinen kararlar
+- Onay zorunluluğu kapalı; doküman §16, §17 ve §19'daki "en az 1 onaylı inceleme" ifadeleri güncellenmeli (Meryem'in dokümanı).
+- Dolu etkinliğe kayıt otomatik bekleme listesine alır (202 + `position`).
+- Admin'in de öğrenci profili var ve etkinliğe kayıt olabilir (yetki matrisi §4).
