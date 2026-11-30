@@ -219,6 +219,11 @@ export default function EventDetailPage() {
             <p className="field-hint">{t("eventRegister.fullHint")}</p>
           </div>
         ) : null}
+        {(user?.role === "club_manager" || user?.role === "admin") && (
+          <Link to={`/club-admin/events/${eventId}/attendance`} className="btn btn--ghost">
+            {t("attendance.manage")}
+          </Link>
+        )}
         {gallery && (
           <a className="btn btn--ghost" href={gallery} target="_blank" rel="noopener noreferrer">
             {t("eventDetail.gallery")}

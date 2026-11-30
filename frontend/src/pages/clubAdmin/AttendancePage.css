@@ -1,0 +1,56 @@
+/* Yoklama ekranı (kulüp yöneticisi). Ortak stiller theme.css'te. */
+.attendance__counter {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: 1.25rem;
+}
+.attendance__count {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1;
+}
+.attendance__count-label {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+.attendance__qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.attendance__qr {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.attendance__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.attendance__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.attendance__name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.attendance__dept {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
