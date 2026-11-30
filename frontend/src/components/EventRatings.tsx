@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, unwrap, type Schemas } from "../api/client";
 import { useApiError } from "../hooks/useApiError";
+import { formatDate } from "../utils/format";
 import StarInput from "./StarInput";
 import Stars from "./Stars";
 
@@ -128,7 +129,7 @@ export default function EventRatings({
               <Stars average={r.score} />
               <p className="comment__text">{r.comment}</p>
               <time className="comment__date" dateTime={r.rated_at}>
-                {new Date(r.rated_at).toLocaleDateString(i18n.language)}
+                {formatDate(r.rated_at, i18n.language)}
               </time>
             </li>
           ))}

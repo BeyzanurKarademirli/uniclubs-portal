@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
+import NotificationBell from "./NotificationBell";
 
 export default function Layout() {
   const { t } = useTranslation();
@@ -27,7 +28,6 @@ export default function Layout() {
     links.push(
       { to: "/dashboard", label: t("nav.dashboard") },
       { to: "/messages", label: t("nav.messages") },
-      { to: "/notifications", label: t("nav.notifications") },
     );
   }
   if (user?.role === "club_manager") links.push({ to: "/club-admin", label: t("nav.clubAdmin") });
@@ -43,15 +43,18 @@ export default function Layout() {
           <Link to="/" className="brand">
             {t("app.name")}
           </Link>
-          <button
-            type="button"
-            className="menu-toggle"
+          <div className="site-header__tools">
+            {user && <NotificationBell />}
+            <button
+              type="button"
+              className="menu-toggle"
             aria-expanded={menuOpen}
             aria-controls="main-nav"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {t("nav.menu")}
-          </button>
+              {t("nav.menu")}
+            </button>
+          </div>
           <nav
             id="main-nav"
             aria-label={t("nav.mainNav")}
