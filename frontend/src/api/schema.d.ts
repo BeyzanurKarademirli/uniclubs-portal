@@ -94,6 +94,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Categories
+         * @description Filtre çubuğu için aktif ve onaylı kulüplerin kategorileri (FR-05).
+         */
+        get: operations["categories_api_v1_clubs_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs": {
         parameters: {
             query?: never;
@@ -687,6 +707,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{event_id}/ratings/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mine
+         * @description Öğrencinin bu etkinliğe verdiği puan (form mevcut puanla açılır); yoksa null.
+         */
+        get: operations["mine_api_v1_events__event_id__ratings_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1110,6 +1150,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminStats */
+        AdminStats: {
+            users: components["schemas"]["UserCounts"];
+            clubs: components["schemas"]["ApprovalCounts"];
+            events: components["schemas"]["ApprovalCounts"];
+            /** Registrations */
+            registrations: number;
+            /** Attendances */
+            attendances: number;
+            /** Certificates */
+            certificates: number;
+            /** Recent Registrations */
+            recent_registrations: components["schemas"]["RecentRegistration"][];
+        };
         /** AnnouncementCreate */
         AnnouncementCreate: {
             /** Title */
@@ -1173,6 +1227,15 @@ export interface components {
             content?: string | null;
             /** Is Published */
             is_published?: boolean | null;
+        };
+        /** ApprovalCounts */
+        ApprovalCounts: {
+            /** Total */
+            total: number;
+            /** Approved */
+            approved: number;
+            /** Pending */
+            pending: number;
         };
         /** AttendeeOut */
         AttendeeOut: {
@@ -1318,7 +1381,7 @@ export interface components {
              */
             manager_email: string;
             /** Manager Password */
-            manager_password: string;
+            manager_password?: string | null;
         };
         /** ClubOut */
         ClubOut: {
@@ -1495,6 +1558,8 @@ export interface components {
             my_status?: string | null;
             /** My Position */
             my_position?: number | null;
+            /** My Attended */
+            my_attended?: boolean | null;
         };
         /** EventPage */
         EventPage: {
@@ -1535,6 +1600,29 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HomeCounts */
+        HomeCounts: {
+            /** Clubs */
+            clubs: number;
+            /** Upcoming Events */
+            upcoming_events: number;
+            /** Students */
+            students: number;
+        };
+        /** HomeStats */
+        HomeStats: {
+            counts: components["schemas"]["HomeCounts"];
+            /** Top Rated Events */
+            top_rated_events: components["schemas"]["RatedEvent"][];
+            /** Popular Events */
+            popular_events: components["schemas"]["PopularEvent"][];
+            /** Top Rated Clubs */
+            top_rated_clubs: components["schemas"]["RatedClub"][];
+            /** Popular Clubs */
+            popular_clubs: components["schemas"]["PopularClub"][];
+            /** Slides */
+            slides: components["schemas"]["Slide"][];
         };
         /** JoinIn */
         JoinIn: {
@@ -1821,6 +1909,63 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PendingClub */
+        PendingClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+        };
+        /** PendingEvent */
+        PendingEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Club Name */
+            club_name?: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /**
+             * Event Time
+             * Format: time
+             */
+            event_time: string;
+        };
+        /** PendingOut */
+        PendingOut: {
+            /** Clubs */
+            clubs: components["schemas"]["PendingClub"][];
+            /** Events */
+            events: components["schemas"]["PendingEvent"][];
+        };
+        /** PopularClub */
+        PopularClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Members */
+            members: number;
+        };
+        /** PopularEvent */
+        PopularEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Registrations */
+            registrations: number;
+        };
         /** Prefs */
         Prefs: {
             /** Email Enabled */
@@ -1862,6 +2007,30 @@ export interface components {
             /** Grade */
             grade?: number | null;
         };
+        /** RatedClub */
+        RatedClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Average Rating */
+            average_rating: number;
+            /** Rating Count */
+            rating_count: number;
+        };
+        /** RatedEvent */
+        RatedEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Average Rating */
+            average_rating: number;
+            /** Rating Count */
+            rating_count: number;
+        };
         /** RatingIn */
         RatingIn: {
             /** Score */
@@ -1898,6 +2067,18 @@ export interface components {
              * Format: date-time
              */
             rated_at: string;
+        };
+        /** RecentRegistration */
+        RecentRegistration: {
+            /** Student */
+            student: string;
+            /** Event */
+            event: string;
+            /**
+             * Registered At
+             * Format: date-time
+             */
+            registered_at: string;
         };
         /** RegOut */
         RegOut: {
@@ -1944,6 +2125,21 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /** Slide */
+        Slide: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Image */
+            image: string | null;
+            /** Club Id */
+            club_id: number | null;
+            /** Published At */
+            published_at: string | null;
         };
         /** StudentCreate */
         StudentCreate: {
@@ -2091,6 +2287,17 @@ export interface components {
             page: number;
             /** Size */
             size: number;
+        };
+        /** UserCounts */
+        UserCounts: {
+            /** Total */
+            total: number;
+            /** Students */
+            students: number;
+            /** Club Managers */
+            club_managers: number;
+            /** Admins */
+            admins: number;
         };
         /** UserOut */
         UserOut: {
@@ -2326,6 +2533,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    categories_api_v1_clubs_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };
@@ -3730,6 +3957,37 @@ export interface operations {
             };
         };
     };
+    mine_api_v1_events__event_id__ratings_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list__api_v1_notifications_get: {
         parameters: {
             query?: {
@@ -4079,7 +4337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["HomeStats"];
                 };
             };
         };
@@ -4131,7 +4389,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AdminStats"];
                 };
             };
         };
@@ -4151,7 +4409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["PendingOut"];
                 };
             };
         };

@@ -33,6 +33,7 @@ class EventOut(BaseModel):
     registered_count: int = 0  # dolu koltuk; kalan = max_participants - registered_count
     my_status: str | None = None  # giriş yapmış öğrenci: registered | waiting | null
     my_position: int | None = None  # my_status=waiting iken sıradaki yeri
+    my_attended: bool | None = None  # my_status=registered iken yoklaması işaretli mi
 
 
 class EventCreate(BaseModel):

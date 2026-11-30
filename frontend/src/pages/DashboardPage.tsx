@@ -45,8 +45,11 @@ export default function DashboardPage() {
 
   if (!data) return <p role="status">{t("common.loading")}</p>;
 
-  const upcoming = data.regs.filter((r) => r.event_status !== "past");
-  const past = data.regs.filter((r) => r.event_status === "past");
+  const registered = data.regs.filter((r) => r.status === "registered");
+  const upcoming = registered.filter((r) => r.event_status !== "past");
+  const past = registered.filter((r) => r.event_status === "past");
+  // Bekleme sıraları (FR-17): yalnızca başlamamış etkinlikler; sıra numarasıyla
+  const waiting = data.regs.filter((r) => r.status === "waiting" && r.event_status === "upcoming");
 
   return (
     <section className="dashboard">
@@ -72,6 +75,13 @@ export default function DashboardPage() {
           <RegList regs={upcoming} />
         )}
       </section>
+
+      {waiting.length > 0 && (
+        <section className="panel">
+          <h2>{t("dashboard.waitlist")}</h2>
+          <RegList regs={waiting} />
+        </section>
+      )}
 
       <section className="panel">
         <h2>{t("dashboard.certificates")}</h2>
@@ -145,7 +155,9 @@ function RegList({ regs }: { regs: Reg[] }) {
             </span>
             <span className="event-list__title">{r.title}</span>
             <span className="event-list__place">
-              {r.event_status === "ongoing"
+              {r.status === "waiting"
+                ? t("status.waiting", { position: r.position ?? "" })
+                : r.event_status === "ongoing"
                 ? t("events.status.ongoing")
                 : r.event_status === "past"
                   ? r.attended

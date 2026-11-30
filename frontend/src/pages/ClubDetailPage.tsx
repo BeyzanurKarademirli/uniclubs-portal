@@ -10,6 +10,7 @@ import { safeUrl, shortTime } from "../utils/format";
 type Club = Schemas["ClubOut"];
 type Event = Schemas["EventOut"];
 type MyApplication = Schemas["MyCoreApplicationOut"];
+type Meeting = Schemas["MeetingOut"];
 
 // backend: app/modules/clubs/models.py CORE_TEAM_DEPARTMENTS ile aynı olmalı
 const CORE_TEAM_DEPARTMENTS = [
@@ -21,7 +22,11 @@ const CORE_TEAM_DEPARTMENTS = [
   "Coordinator",
 ] as const;
 
-/** Kulüp detayı (M02, M03, M05): katıl/ayrıl, web sitesi, çekirdek ekip başvurusu, etkinlikler. */
+/**
+ * Kulüp detayı (M02, M03, M05, M17): katıl/ayrıl, web sitesi, çekirdek ekip başvurusu,
+ * etkinlikler ve herkese açık toplantı özetleri (FR-35). Üyelik ve üye sayısı kulüp
+ * yanıtında gelir (is_member, member_count).
+ */
 export default function ClubDetailPage() {
   const { t } = useTranslation();
   const errorText = useApiError();
@@ -32,8 +37,9 @@ export default function ClubDetailPage() {
   const [club, setClub] = useState<Club | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [events, setEvents] = useState<Event[]>([]);
-  const [isMember, setIsMember] = useState<boolean | null>(null);
+  const [hasProfile, setHasProfile] = useState(false);
   const [applications, setApplications] = useState<MyApplication[]>([]);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
@@ -42,14 +48,30 @@ export default function ClubDetailPage() {
 
   const path = { params: { path: { club_id: clubId } } };
 
+  const loadClub = useCallback(async () => {
+    try {
+      setClub(unwrap(await api.GET("/api/v1/clubs/{club_id}", { params: { path: { club_id: clubId } } })));
+    } catch (e) {
+      setLoadError(e);
+    }
+    // Giriş durumu değişince is_member yeniden hesaplanır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clubId, user]);
+
+  useEffect(() => {
+    setLoadError(null);
+    void loadClub();
+  }, [loadClub]);
+
   useEffect(() => {
     let active = true;
     setClub(null);
-    setLoadError(null);
     api
-      .GET("/api/v1/clubs/{club_id}", { params: { path: { club_id: clubId } } })
-      .then((r) => active && setClub(unwrap(r)))
-      .catch((e) => active && setLoadError(e));
+      .GET("/api/v1/clubs/{club_id}/meetings", {
+        params: { path: { club_id: clubId }, query: { size: 5 } },
+      })
+      .then((r) => active && setMeetings(unwrap(r).items))
+      .catch(() => active && setMeetings([]));
     api
       .GET("/api/v1/events", {
         params: { query: { club_id: clubId, status: "upcoming", size: 5 } },
@@ -61,25 +83,24 @@ export default function ClubDetailPage() {
     };
   }, [clubId]);
 
-  // Giriş yapmış kullanıcının üyeliği ve çekirdek ekip başvuruları
+  // Giriş yapmış kullanıcının çekirdek ekip başvuruları (öğrenci profili yoksa 403)
   const loadMine = useCallback(async () => {
     if (!user) {
-      setIsMember(null);
+      setHasProfile(false);
       setApplications([]);
       return;
     }
     try {
-      const [clubs, apps] = await Promise.all([
-        api.GET("/api/v1/students/me/clubs", { params: { query: { size: 100 } } }).then(unwrap),
-        api
-          .GET("/api/v1/students/me/core-team-applications", { params: { query: { size: 100 } } })
-          .then(unwrap),
-      ]);
-      setIsMember(clubs.items.some((c) => c.id === clubId));
+      const apps = unwrap(
+        await api.GET("/api/v1/students/me/core-team-applications", {
+          params: { query: { size: 100 } },
+        }),
+      );
+      setHasProfile(true);
       setApplications(apps.items.filter((a) => a.club_id === clubId));
     } catch {
-      // Öğrenci profili olmayan hesaplar (ör. admin) için üyelik bölümü gösterilmez
-      setIsMember(null);
+      // Öğrenci profili olmayan hesaplar için üyelik bölümü gösterilmez
+      setHasProfile(false);
       setApplications([]);
     }
   }, [user, clubId]);
@@ -98,7 +119,7 @@ export default function ClubDetailPage() {
     } catch (e) {
       result = { kind: "error", text: errorText(e) };
     }
-    await loadMine();
+    await Promise.all([loadMine(), loadClub()]);
     setMessage(result);
     setBusy(false);
   }
@@ -140,6 +161,7 @@ export default function ClubDetailPage() {
   if (!club) return <p role="status">{t("common.loading")}</p>;
 
   const website = safeUrl(club.website_url);
+  const isMember = user && hasProfile ? (club.is_member ?? null) : null;
   const appliedDepartments = new Set(applications.map((a) => a.department));
   const openDepartments = CORE_TEAM_DEPARTMENTS.filter((d) => !appliedDepartments.has(d));
   // Seçili birime zaten başvurulduysa başvurulmamış ilk birim seçilir
@@ -172,6 +194,7 @@ export default function ClubDetailPage() {
             {club.is_recruiting && (
               <span className="badge badge--registered">{t("clubs.recruiting")}</span>
             )}
+            <span className="field-hint">{t("home.members", { count: club.member_count })}</span>
           </p>
         </div>
       </header>
@@ -276,6 +299,24 @@ export default function ClubDetailPage() {
           </ul>
         )}
       </section>
+
+      {meetings.length > 0 && (
+        <section className="panel">
+          <h2>{t("clubDetail.meetings")}</h2>
+          <ul className="plain-list">
+            {meetings.map((m) => (
+              <li key={m.id}>
+                <details>
+                  <summary>
+                    {m.meeting_date} · {m.title}
+                  </summary>
+                  <p className="club-detail__desc">{m.content}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }

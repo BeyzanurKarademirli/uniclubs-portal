@@ -29,7 +29,8 @@ def _with_ratings(db: Session, events, viewer: User | None = None) -> list[Event
         o.average_rating, o.rating_count = st.get(e.id, (None, 0))
         o.registered_count = counts.get(e.id, 0)
         o.club_name = names.get(e.club_id)
-        o.my_status, o.my_position = mine.get(e.id, (None, None))
+        if e.id in mine:
+            o.my_status, o.my_position, o.my_attended = mine[e.id]
         if o.my_status == "waiting" and o.status != "upcoming":
             o.my_position = None  # etkinlik başladı: bekleme listesi kapalı
         out.append(o)

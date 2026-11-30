@@ -13,7 +13,8 @@ function team(over: Record<string, unknown> = {}) {
   return {
     id: 5, title: "İHA Takımı", competition: "TEKNOFEST", description: "Otonom iniş",
     needed_roles: ["Gömülü yazılım", "Mekanik"], needed_count: 3, accepted_count: 1, status: "open",
-    owner_name: "Sahip", created_at: "2026-11-29T22:30:00", contact_email: null, members: null, ...over,
+    owner_name: "Sahip", created_at: "2026-11-29T22:30:00", contact_email: null, members: null,
+    is_owner: false, my_request_status: null, ...over,
   };
 }
 
@@ -46,7 +47,7 @@ test("liste: kartlar, filtreler backend'e iletilir, varsayılan yalnızca açık
 test("ilan oluşturma: roller eklenir/çıkarılır, gönderilince detaya gidilir", async () => {
   const calls = mockApi(({ method, path }) => {
     if (method === "POST" && path === "/api/v1/teams") return { status: 201, body: team({ id: 9, title: "Roket" }) };
-    if (path === "/api/v1/teams/9") return { body: team({ id: 9, title: "Roket" }) };
+    if (path === "/api/v1/teams/9") return { body: team({ id: 9, title: "Roket", is_owner: true }) };
     if (path === "/api/v1/teams/9/requests") return { body: page([]) };
     return { status: 404 };
   });
@@ -99,7 +100,9 @@ test("detay (ilan sahibi): istekleri onaylar/reddeder, iletişim ve üyeleri gö
   const members = ["Sahip"];
   const calls = mockApi(({ method, path }) => {
     if (path === "/api/v1/teams/5" && method === "GET")
-      return { body: team({ contact_email: "o@x.edu", members, accepted_count: members.length - 1 }) };
+      return {
+        body: team({ contact_email: "o@x.edu", members, accepted_count: members.length - 1, is_owner: true }),
+      };
     if (path === "/api/v1/teams/5/requests") return { body: page(requests) };
     const m = path.match(/^\/api\/v1\/teams\/requests\/(\d+)\/(approve|reject)$/);
     if (m) {
@@ -137,4 +140,13 @@ test("ziyaretçi ilan oluşturmak isteyince girişe yönlendirilir", async () =>
   renderAt("/teams", null);
   await userEvent.click((await screen.findAllByRole("link", { name: "Post a team" }))[0]);
   expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+});
+
+test("detay: bekleyen isteği olan öğrenci formu değil isteğin durumunu görür", async () => {
+  mockApi(({ path }) =>
+    path === "/api/v1/teams/5" ? { body: team({ my_request_status: "pending" }) } : { status: 404 },
+  );
+  renderAt("/teams/5", OTHER);
+  expect(await screen.findByText("Your request is waiting for the owner's decision.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Send request" })).not.toBeInTheDocument();
 });

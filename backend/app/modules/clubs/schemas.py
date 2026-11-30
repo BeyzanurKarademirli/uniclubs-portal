@@ -30,7 +30,9 @@ class ClubCreate(BaseModel):
     category: str = "General"
     website_url: HttpUrl | None = None
     manager_email: EmailStr
-    manager_password: str = Field(min_length=8, max_length=72)
+    # Verilirse yeni yönetici hesabı açılır; boş bırakılırsa bu e-postayla kayıtlı
+    # var olan hesap yönetici yapılır (FR-06, B6).
+    manager_password: str | None = Field(default=None, min_length=8, max_length=72)
 
     _chk = field_validator("website_url")(_http_only)
 

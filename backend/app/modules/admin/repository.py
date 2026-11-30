@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Select, func, select
-from sqlalchemy.orm import Session, contains_eager
+from sqlalchemy.orm import Session, contains_eager, selectinload
 
 from app.core.database import count
 from app.modules.audit.models import AuditLog
@@ -58,7 +58,14 @@ def pending_clubs(db: Session) -> list[Club]:
 
 
 def pending_events(db: Session) -> list[Event]:
-    return list(db.scalars(select(Event).where(Event.is_approved.is_(False)).order_by(Event.id)))
+    return list(
+        db.scalars(
+            select(Event)
+            .where(Event.is_approved.is_(False))
+            .options(selectinload(Event.club))  # kulüp adı için tek ek sorgu (N+1 yok)
+            .order_by(Event.id)
+        )
+    )
 
 
 def get_event(db: Session, event_id: int) -> Event | None:

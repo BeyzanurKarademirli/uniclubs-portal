@@ -166,19 +166,19 @@ def registered_counts(db: Session, event_ids: list[int]) -> dict[int, int]:
 
 def my_statuses(
     db: Session, student_id: int, event_ids: list[int]
-) -> dict[int, tuple[str, int | None]]:
-    """Görüntüleyen öğrencinin her etkinlikteki durumu: registered | waiting(+sıra)."""
+) -> dict[int, tuple[str, int | None, bool]]:
+    """Görüntüleyen öğrencinin her etkinlikteki durumu: (registered|waiting, sıra, yoklama)."""
     if not event_ids:
         return {}
-    out: dict[int, tuple[str, int | None]] = {}
-    for eid in db.scalars(
-        select(EventRegistration.event_id).where(
+    out: dict[int, tuple[str, int | None, bool]] = {}
+    for eid, attended in db.execute(
+        select(EventRegistration.event_id, EventRegistration.attended).where(
             EventRegistration.student_id == student_id,
             EventRegistration.event_id.in_(event_ids),
             EventRegistration.status == "registered",
         )
     ):
-        out[eid] = ("registered", None)
+        out[eid] = ("registered", None, bool(attended))
     for eid, pos in db.execute(
         select(EventWaitlist.event_id, _position_expr()).where(
             EventWaitlist.student_id == student_id,
@@ -186,7 +186,7 @@ def my_statuses(
             EventWaitlist.status == "waiting",
         )
     ):
-        out.setdefault(eid, ("waiting", int(pos)))
+        out.setdefault(eid, ("waiting", int(pos), False))
     return out
 
 

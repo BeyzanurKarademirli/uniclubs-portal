@@ -22,12 +22,31 @@ const csrf: Middleware = {
   },
 };
 
+/** Oturum süresi dolunca (401) yayınlanan olay; AuthContext dinler ve kullanıcıyı çıkarır. */
+export const SESSION_EXPIRED_EVENT = "uniclubs:session-expired";
+
+/**
+ * Global 401: oturum gerektiren bir istek 401 dönerse oturum düşmüştür. Giriş/kayıt ve
+ * /users/me kendi 401'ini zaten işler (yanlış parola, ilk açılış), onlar olay yaymaz.
+ */
+const sessionGuard: Middleware = {
+  onResponse({ request, response }) {
+    if (response.status === 401) {
+      const path = new URL(request.url).pathname;
+      if (!path.startsWith("/api/v1/auth/") && path !== "/api/v1/users/me") {
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      }
+    }
+    return response;
+  },
+};
+
 // Aynı köken: geliştirmede Vite proxy'si, demoda backend ön yüzü kendisi sunar.
 export const api = createClient<paths>({
   baseUrl: typeof window !== "undefined" ? window.location.origin : "",
   credentials: "include",
 });
-api.use(csrf);
+api.use(csrf, sessionGuard);
 
 /** Backend hata gövdesi: {code, message, details}. */
 export class ApiError extends Error {
@@ -62,10 +81,21 @@ export function unwrap<T>(result: ApiResult<T>): T {
   return result.data as T;
 }
 
-/** Görsel yükleme (multipart, alan adı "file"); etkinlik ve duyuru görselleri. */
-export async function uploadImage(kind: "events" | "announcements", id: number, file: File) {
+/** Görsel yükleme (multipart, alan adı "file"); etkinlik ve duyuru görselleri, kulüp logosu. */
+export async function uploadImage(
+  kind: "events" | "announcements" | "clubs",
+  id: number,
+  file: File,
+) {
   const body = new FormData();
   body.append("file", file);
+  if (kind === "clubs")
+    return unwrap(
+      await api.POST("/api/v1/clubs/{club_id}/logo", {
+        params: { path: { club_id: id } },
+        body: body as unknown as { file: string },
+      }),
+    );
   if (kind === "events")
     return unwrap(
       await api.POST("/api/v1/events/{event_id}/image", {

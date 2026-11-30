@@ -60,6 +60,10 @@
     "upcoming": "Upcoming events",
     "allEvents": "All events",
     "topRated": "Top rated events",
+    "popularEvents": "Most popular events",
+    "topRatedClubs": "Top rated clubs",
+    "registrations_one": "{{count}} registration",
+    "registrations_other": "{{count}} registrations",
     "popularClubs": "Popular clubs",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members"
@@ -132,7 +136,8 @@
     "next": "Next",
     "pageOf": "Page {{page}} of {{total}}",
     "opensInNewTab": "opens in a new tab",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "auth": {
     "email": "Email",
@@ -195,8 +200,23 @@
     "createClub": "Create club",
     "clubCreated": "\"{{name}}\" was created. Manager account: {{email}}.",
     "clubApproved": "\"{{name}}\" was approved.",
+    "clubUpdated": "\"{{name}}\" was updated.",
+    "clubDeactivated": "\"{{name}}\" was deactivated. It is hidden from students.",
+    "clubActivated": "\"{{name}}\" is active again.",
+    "managerAssigned": "{{email}} now manages \"{{name}}\".",
+    "managerIs": "Manager: {{email}}",
+    "noManager": "No manager",
+    "useExistingAccount": "Use an existing account",
+    "existingHint": "The registered user with this email becomes the club manager. No new account is created.",
+    "newManagerEmail": "New manager's email",
+    "transferHint": "The user must already have an account. The previous manager becomes a student.",
+    "assignManager": "Assign manager",
+    "changeManager": "Change manager",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
     "clubDeleted": "\"{{name}}\" was deleted.",
-    "clubDeleteConfirm": "Delete \"{{name}}\"? Its events, members and announcements will be removed.",
+    "clubDeleteConfirm": "Delete \"{{name}}\"? Its events, members and announcements will be removed and its manager becomes a student. Clubs with issued certificates can only be deactivated.",
     "delete": "Delete",
     "inactive": "Inactive",
     "students": {
@@ -212,8 +232,12 @@
       "year": "Year {{grade}}",
       "edit": "Edit",
       "editLabel": "Edit {{name}}",
+      "role": {
+        "club_manager": "Club manager",
+        "admin": "Admin"
+      },
       "deleteLabel": "Delete {{name}}",
-      "deleteConfirm": "Delete {{name}} ({{email}})? Their account, registrations and certificates will be removed permanently.",
+      "deleteConfirm": "Delete {{name}} ({{email}})? Their personal data is anonymized and upcoming registrations are cancelled. Past attendance and certificates stay without a name.",
       "created": "{{name}} was added. Login email: {{email}}.",
       "updated": "{{name}} was updated.",
       "deleted": "{{name}} was deleted."
@@ -292,6 +316,10 @@
     "recruitingOff": "Member recruitment is closed.",
     "coreRecruitingOn": "Core team applications are open and announced.",
     "coreRecruitingOff": "Core team applications are closed.",
+    "logo": "Club logo",
+    "logoHint": "PNG, JPEG or WebP, up to 5 MB",
+    "logoAlt": "{{name}} logo",
+    "logoSaved": "The club logo was updated.",
     "details": "Club details",
     "detailsSaved": "Club details were saved.",
     "image": "Image",
@@ -337,7 +365,7 @@
       "attendance": "Attendance",
       "editLabel": "Edit {{title}}",
       "deleteLabel": "Delete {{title}}",
-      "deleteConfirm": "Delete \"{{title}}\"? Registrations and the waitlist will be removed.",
+      "deleteConfirm": "Delete \"{{title}}\"? Registrations and the waitlist will be removed. Events with attendance or certificates can't be deleted.",
       "created": "\"{{title}}\" was created.",
       "updated": "\"{{title}}\" was updated.",
       "deleted": "\"{{title}}\" was deleted."
@@ -410,7 +438,11 @@
     "duplicate_email": "This email is already registered.",
     "duplicate_student_id": "This student ID is already registered.",
     "admin_delete": "A system admin account can't be deleted here.",
-    "manager_delete": "Transfer your club manager role before deleting your account.",
+    "has_certificates": "This has recorded attendance or certificates, so it can't be deleted. Deactivate it instead.",
+    "already_manager": "This user already manages another club.",
+    "admin_as_manager": "A system admin can't be a club manager.",
+    "user_not_found": "No active account uses this email.",
+    "manager_delete": "Club manager accounts can't be deleted here. Ask a system admin to assign a new manager to your club first.",
     "attendance_window": "Attendance can only be opened from the event start until 60 minutes after it ends.",
     "own_team": "You can't request to join your own team.",
     "team_closed": "This team is no longer accepting requests.",
@@ -453,6 +485,7 @@
       "approved": "Accepted",
       "rejected": "Not accepted"
     },
+    "meetings": "Meeting notes",
     "upcomingEvents": "Upcoming events",
     "noEvents": "No upcoming events."
   },
@@ -497,7 +530,10 @@
     "registrationQrTitle": "Registration QR code",
     "registrationQrText": "Print or share this code so students can register for the event.",
     "downloadRegistrationQr": "Download registration QR",
-    "manage": "Manage attendance"
+    "manage": "Manage attendance",
+    "search": "Search by name, student ID or department",
+    "searchButton": "Search",
+    "noMatches": "No participants match your search."
   },
   "eventDetail": {
     "notFound": "This event could not be found.",
@@ -517,7 +553,11 @@
     "leaveWaitlist": "Leave waitlist",
     "leftWaitlist": "You left the waitlist.",
     "checkInHint": "Scan the QR code at the event to check in.",
-    "gallery": "Photo gallery"
+    "gallery": "Photo gallery",
+    "seats": "{{registered}} / {{max}} registered",
+    "joinWaitlist": "Join waitlist",
+    "onWaitlist": "On the waitlist",
+    "downloadQr": "Download registration QR"
   },
   "ratings": {
     "title": "Ratings",
@@ -542,6 +582,7 @@
     "hello": "Hi, {{name}}",
     "editProfile": "Edit profile",
     "noProfile": "This account has no student profile, so some sections are empty.",
+    "waitlist": "My waitlist spots",
     "upcoming": "My upcoming events",
     "noUpcoming": "You're not registered for any upcoming events.",
     "browseEvents": "Browse events",
@@ -593,6 +634,10 @@
     "contact": "Contact",
     "noMembers": "No accepted members yet.",
     "loginToJoin": "Log in to request to join",
+    "myRequest": {
+      "pending": "Your request is waiting for the owner's decision.",
+      "rejected": "Your request was declined."
+    },
     "joinTitle": "Request to join",
     "joinMessage": "Message to the team",
     "sendRequest": "Send request",
@@ -625,8 +670,8 @@
     "save": "Save changes",
     "saved": "Your profile was updated.",
     "deleteTitle": "Delete account",
-    "deleteText": "This permanently deletes your account, registrations and certificates. This cannot be undone.",
+    "deleteText": "Your personal data (name, email, student ID) is anonymized and you are signed out. Upcoming registrations and waitlist spots are released, and your club memberships and applications are removed. Past attendance and certificates stay in the records without your name. This cannot be undone.",
     "deleteButton": "Delete my account",
-    "deleteConfirm": "Delete your account permanently? This cannot be undone."
+    "deleteConfirm": "Delete your account? Your personal data will be anonymized. This cannot be undone."
   }
 }

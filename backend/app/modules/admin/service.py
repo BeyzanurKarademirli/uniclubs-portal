@@ -34,6 +34,7 @@ def pending(db: Session) -> dict:
                 "id": e.id,
                 "title": e.title,
                 "club_id": e.club_id,
+                "club_name": e.club.name if e.club else None,
                 "event_date": e.event_date,
                 "event_time": e.event_time,
             }

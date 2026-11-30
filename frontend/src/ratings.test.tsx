@@ -24,6 +24,11 @@ const PAST = {
   gallery_url: null,
   average_rating: 4.5,
   rating_count: 2,
+  club_name: "Yazılım Kulübü",
+  registered_count: 2,
+  my_status: null as string | null,
+  my_position: null,
+  my_attended: null as boolean | null,
 };
 
 type Rating = { score: number; comment: string; rated_at: string };
@@ -37,16 +42,16 @@ function mockRatings(opts: { attended?: boolean; registered?: boolean } = {}) {
   let mine: Rating | null = null;
   const all = () => (mine ? [mine, ...ratings] : ratings);
   const calls = mockApi(({ method, path, body }) => {
-    if (path === "/api/v1/events/1") return { body: PAST };
-    if (path === "/api/v1/clubs/4") return { status: 404 };
-    if (path === "/api/v1/students/me/registrations")
+    // Öğrencinin kaydı ve yoklaması etkinlik yanıtında gelir
+    if (path === "/api/v1/events/1")
       return {
         body: {
-          items: opts.registered === false ? [] : [{ event_id: 1, title: "", event_date: "", event_time: "", event_status: "past", status: "registered", attended: opts.attended ?? true }],
-          total: 1, page: 1, size: 100,
+          ...PAST,
+          my_status: opts.registered === false ? null : "registered",
+          my_attended: opts.registered === false ? null : (opts.attended ?? true),
         },
       };
-    if (path === "/api/v1/events/1/waitlist/me") return { body: { position: null } };
+    if (path === "/api/v1/events/1/ratings/me") return { body: mine };
     if (path === "/api/v1/events/1/ratings" && method === "GET") {
       const items = all();
       const avg = items.reduce((a, r) => a + r.score, 0) / items.length;

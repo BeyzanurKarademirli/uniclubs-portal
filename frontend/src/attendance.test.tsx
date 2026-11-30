@@ -20,14 +20,26 @@ function mockAttendance(initiallyOpen: boolean) {
     { student_id: 11, full_name: "Ayşe", department: "SE", attended: false },
     { student_id: 12, full_name: "Ali", department: "CE", attended: true },
   ];
-  const calls = mockApi(({ method, path, body }) => {
+  const calls = mockApi(({ method, path, body, query }) => {
     if (path === "/api/v1/events/5") return { body: EVENT };
     if (path === "/api/v1/events/5/attendance/token")
       return open
         ? { body: { token: `tok-${++tokenNo}`, expires_in: 120, refresh_every: 60 } }
         : { status: 409, body: { code: "attendance_closed", message: "x" } };
-    if (path === "/api/v1/events/5/registrations")
-      return { body: { items: people, total: people.length, page: 1, size: 100 } };
+    if (path === "/api/v1/events/5/registrations") {
+      const q = query.get("q")?.toLowerCase();
+      const items = q ? people.filter((p) => p.full_name.toLowerCase().includes(q)) : people;
+      return {
+        body: {
+          items,
+          total: items.length,
+          page: 1,
+          size: 50,
+          registered_count: people.length,
+          attended_count: people.filter((p) => p.attended).length,
+        },
+      };
+    }
     if (method === "POST" && path === "/api/v1/events/5/attendance/open") {
       open = true;
       return { body: { open_until: "2026-11-30T12:30:00" } };
@@ -111,4 +123,15 @@ test("elle işaretleme backend hata verirse geri alınır ve hata gösterilir", 
   await userEvent.click(within(row).getByRole("checkbox", { name: "Present" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("You don't have permission to do this.");
   expect(within(row).getByRole("checkbox")).not.toBeChecked();
+});
+
+test("katılımcı listesi aranır; sayaç aramadan etkilenmez", async () => {
+  mockAttendance(true);
+  renderPage();
+  await screen.findByText("Ayşe");
+  await userEvent.type(screen.getByRole("searchbox"), "ali");
+  await userEvent.click(screen.getByRole("button", { name: "Search" }));
+  await waitFor(() => expect(screen.queryByText("Ayşe")).not.toBeInTheDocument());
+  expect(screen.getByText("Ali")).toBeInTheDocument();
+  expect(screen.getByText("/ 2")).toBeInTheDocument();
 });

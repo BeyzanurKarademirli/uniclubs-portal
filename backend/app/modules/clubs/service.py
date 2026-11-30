@@ -23,13 +23,14 @@ def get_visible(db: Session, club_id: int, user: User | None) -> Club:
 
 
 def create(db: Session, admin: User, data: ClubCreate, request: Request) -> Club:
-    manager = User(
-        email=data.manager_email.lower(),
-        hashed_password=hash_password(data.manager_password),
-        role="club_manager",
-    )
-    # Yönetici de öğrenci yeteneklerine sahip (yetki matrisi): Student profili otomatik açılır
-    manager.student = Student(full_name=f"{data.name} Yöneticisi", email=data.manager_email.lower())
+    email = data.manager_email.lower()
+    if data.manager_password is None:
+        manager = _existing_manager_candidate(db, email)
+    else:
+        manager = User(email=email, hashed_password=hash_password(data.manager_password))
+        # Yönetici de öğrenci yeteneklerine sahip (yetki matrisi): Student profili otomatik açılır
+        manager.student = Student(full_name=f"{data.name} Yöneticisi", email=email)
+    manager.role = "club_manager"
     club = Club(
         name=data.name,
         description=data.description,
@@ -50,6 +51,19 @@ def create(db: Session, admin: User, data: ClubCreate, request: Request) -> Club
     audit.log(db, admin, "manager.assign", "user", manager.id, manager.email, request)
     db.commit()
     return club
+
+
+def _existing_manager_candidate(db: Session, email: str) -> User:
+    user = repo.user_by_email(db, email)
+    if not user or not user.is_active:
+        raise AppError(404, "user_not_found", "Bu e-postayla kayıtlı etkin bir hesap yok")
+    if user.role == "admin":
+        raise conflict("Sistem yöneticisi kulüp yöneticisi yapılamaz", "admin_as_manager")
+    if repo.club_of_manager(db, user.id):
+        raise conflict("Bu kullanıcı zaten başka bir kulübün yöneticisi", "already_manager")
+    if not user.student:
+        user.student = Student(full_name=email.split("@")[0], email=email)
+    return user
 
 
 def update(db: Session, user: User, club_id: int, data: ClubUpdate) -> Club:

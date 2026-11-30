@@ -325,3 +325,62 @@ def test_team_out_owner_and_request_flags(client, db_session):
 
 def test_club_model_import_kept():
     assert Club.__tablename__ == "clubs"
+
+
+# ---------- İkinci tur: ana sayfa, kendi puanım, kategoriler, var olan yönetici ----------
+def test_home_stats_hide_inactive_club_content(client, db_session):
+    from app.modules.announcements.models import Announcement
+    from app.modules.stats.service import clear_cache
+
+    club = mk_club(db_session, "A", is_active=False)
+    mk_event(db_session, club)
+    db_session.add(Announcement(club_id=club.id, title="T", content="", announcement_type="club"))
+    db_session.commit()
+    clear_cache()
+    body = client.get("/api/v1/stats/home").json()
+    assert body["counts"]["upcoming_events"] == 0 and body["slides"] == []
+    ann = db_session.scalar(select(Announcement))
+    assert client.get(f"/api/v1/announcements/{ann.id}").status_code == 404
+
+
+def test_my_rating_endpoint(client, db_session):
+    _, ev = _account_world(db_session)
+    login(client, "s0@x.edu")
+    assert client.get(f"/api/v1/events/{ev.id}/ratings/me").json() is None
+    from app.modules.events.models import EventRating
+
+    db_session.add(EventRating(event_id=ev.id, student_id=_sid(db_session, "s0@x.edu"), score=4))
+    db_session.commit()
+    assert client.get(f"/api/v1/events/{ev.id}/ratings/me").json()["score"] == 4
+
+
+def test_club_categories_public_only(client, db_session):
+    mk_club(db_session, "A", category="Bilim")
+    mk_club(db_session, "B", category="Spor", is_active=False)
+    mk_club(db_session, "C", category="Bilim")
+    assert client.get("/api/v1/clubs/categories").json() == ["Bilim"]
+
+
+def test_create_club_with_existing_user_as_manager(client, db_session, as_admin):
+    mk_student(db_session, "s0@x.edu")
+    h = login(client, "admin@x.edu")
+    body = {"name": "Yeni", "manager_email": "s0@x.edu"}
+    r = client.post("/api/v1/clubs", json=body, headers=h)
+    assert r.status_code == 201, r.text
+    assert r.json()["manager_email"] == "s0@x.edu"
+    db_session.expire_all()
+    assert db_session.scalar(select(User.role).where(User.email == "s0@x.edu")) == "club_manager"
+    r = client.post("/api/v1/clubs", json={"name": "Yeni2", "manager_email": "s0@x.edu"}, headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "already_manager"
+    r = client.post("/api/v1/clubs", json={"name": "Y3", "manager_email": "yok@x.edu"}, headers=h)
+    assert r.status_code == 404
+
+
+def test_admin_stats_and_pending_have_schema(client, db_session, as_admin):
+    mgr = mk_student(db_session, "m@x.edu", "club_manager")
+    club = mk_club(db_session, "A", mgr)
+    mk_event(db_session, club, approved=False)
+    login(client, "admin@x.edu")
+    p = client.get("/api/v1/admin/pending").json()
+    assert p["events"][0]["club_name"] == "A"
+    assert set(client.get("/api/v1/admin/stats").json()) >= {"users", "clubs", "events"}

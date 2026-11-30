@@ -233,6 +233,32 @@
     }
    }
   },
+  "/api/v1/clubs/categories": {
+   "get": {
+    "tags": [
+     "clubs"
+    ],
+    "summary": "Categories",
+    "description": "Filtre çubuğu için aktif ve onaylı kulüplerin kategorileri (FR-05).",
+    "operationId": "categories_api_v1_clubs_categories_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array",
+         "title": "Response Categories Api V1 Clubs Categories Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/clubs": {
    "get": {
     "tags": [
@@ -2628,6 +2654,62 @@
     }
    }
   },
+  "/api/v1/events/{event_id}/ratings/me": {
+   "get": {
+    "tags": [
+     "ratings"
+    ],
+    "summary": "Mine",
+    "description": "Öğrencinin bu etkinliğe verdiği puan (form mevcut puanla açılır); yoksa null.",
+    "operationId": "mine_api_v1_events__event_id__ratings_me_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "event_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Event Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/RatingOut"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Mine Api V1 Events  Event Id  Ratings Me Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/notifications": {
    "get": {
     "tags": [
@@ -3199,7 +3281,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/HomeStats"
+        }
        }
       }
      }
@@ -3279,7 +3363,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AdminStats"
+        }
        }
       }
      }
@@ -3303,7 +3389,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/PendingOut"
+        }
        }
       }
      }
@@ -4483,6 +4571,49 @@
  },
  "components": {
   "schemas": {
+   "AdminStats": {
+    "properties": {
+     "users": {
+      "$ref": "#/components/schemas/UserCounts"
+     },
+     "clubs": {
+      "$ref": "#/components/schemas/ApprovalCounts"
+     },
+     "events": {
+      "$ref": "#/components/schemas/ApprovalCounts"
+     },
+     "registrations": {
+      "type": "integer",
+      "title": "Registrations"
+     },
+     "attendances": {
+      "type": "integer",
+      "title": "Attendances"
+     },
+     "certificates": {
+      "type": "integer",
+      "title": "Certificates"
+     },
+     "recent_registrations": {
+      "items": {
+       "$ref": "#/components/schemas/RecentRegistration"
+      },
+      "type": "array",
+      "title": "Recent Registrations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "users",
+     "clubs",
+     "events",
+     "registrations",
+     "attendances",
+     "certificates",
+     "recent_registrations"
+    ],
+    "title": "AdminStats"
+   },
    "AnnouncementCreate": {
     "properties": {
      "title": {
@@ -4673,6 +4804,29 @@
     },
     "type": "object",
     "title": "AnnouncementUpdate"
+   },
+   "ApprovalCounts": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "approved": {
+      "type": "integer",
+      "title": "Approved"
+     },
+     "pending": {
+      "type": "integer",
+      "title": "Pending"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "approved",
+     "pending"
+    ],
+    "title": "ApprovalCounts"
    },
    "AttendeeOut": {
     "properties": {
@@ -5037,17 +5191,23 @@
       "title": "Manager Email"
      },
      "manager_password": {
-      "type": "string",
-      "maxLength": 72,
-      "minLength": 8,
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 72,
+        "minLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Manager Password"
      }
     },
     "type": "object",
     "required": [
      "name",
-     "manager_email",
-     "manager_password"
+     "manager_email"
     ],
     "title": "ClubCreate"
    },
@@ -5511,6 +5671,17 @@
        }
       ],
       "title": "My Position"
+     },
+     "my_attended": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "My Attended"
      }
     },
     "type": "object",
@@ -5685,6 +5856,81 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
+   },
+   "HomeCounts": {
+    "properties": {
+     "clubs": {
+      "type": "integer",
+      "title": "Clubs"
+     },
+     "upcoming_events": {
+      "type": "integer",
+      "title": "Upcoming Events"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     }
+    },
+    "type": "object",
+    "required": [
+     "clubs",
+     "upcoming_events",
+     "students"
+    ],
+    "title": "HomeCounts"
+   },
+   "HomeStats": {
+    "properties": {
+     "counts": {
+      "$ref": "#/components/schemas/HomeCounts"
+     },
+     "top_rated_events": {
+      "items": {
+       "$ref": "#/components/schemas/RatedEvent"
+      },
+      "type": "array",
+      "title": "Top Rated Events"
+     },
+     "popular_events": {
+      "items": {
+       "$ref": "#/components/schemas/PopularEvent"
+      },
+      "type": "array",
+      "title": "Popular Events"
+     },
+     "top_rated_clubs": {
+      "items": {
+       "$ref": "#/components/schemas/RatedClub"
+      },
+      "type": "array",
+      "title": "Top Rated Clubs"
+     },
+     "popular_clubs": {
+      "items": {
+       "$ref": "#/components/schemas/PopularClub"
+      },
+      "type": "array",
+      "title": "Popular Clubs"
+     },
+     "slides": {
+      "items": {
+       "$ref": "#/components/schemas/Slide"
+      },
+      "type": "array",
+      "title": "Slides"
+     }
+    },
+    "type": "object",
+    "required": [
+     "counts",
+     "top_rated_events",
+     "popular_events",
+     "top_rated_clubs",
+     "popular_clubs",
+     "slides"
+    ],
+    "title": "HomeStats"
    },
    "JoinIn": {
     "properties": {
@@ -6400,6 +6646,150 @@
     ],
     "title": "Page[MyRegOut]"
    },
+   "PendingClub": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "category"
+    ],
+    "title": "PendingClub"
+   },
+   "PendingEvent": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "club_id": {
+      "type": "integer",
+      "title": "Club Id"
+     },
+     "club_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Club Name"
+     },
+     "event_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Event Date"
+     },
+     "event_time": {
+      "type": "string",
+      "format": "time",
+      "title": "Event Time"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "club_id",
+     "event_date",
+     "event_time"
+    ],
+    "title": "PendingEvent"
+   },
+   "PendingOut": {
+    "properties": {
+     "clubs": {
+      "items": {
+       "$ref": "#/components/schemas/PendingClub"
+      },
+      "type": "array",
+      "title": "Clubs"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/PendingEvent"
+      },
+      "type": "array",
+      "title": "Events"
+     }
+    },
+    "type": "object",
+    "required": [
+     "clubs",
+     "events"
+    ],
+    "title": "PendingOut"
+   },
+   "PopularClub": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "members": {
+      "type": "integer",
+      "title": "Members"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "members"
+    ],
+    "title": "PopularClub"
+   },
+   "PopularEvent": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "club_id": {
+      "type": "integer",
+      "title": "Club Id"
+     },
+     "registrations": {
+      "type": "integer",
+      "title": "Registrations"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "club_id",
+     "registrations"
+    ],
+    "title": "PopularEvent"
+   },
    "Prefs": {
     "properties": {
      "email_enabled": {
@@ -6580,6 +6970,67 @@
     "type": "object",
     "title": "ProfileUpdate"
    },
+   "RatedClub": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "average_rating": {
+      "type": "number",
+      "title": "Average Rating"
+     },
+     "rating_count": {
+      "type": "integer",
+      "title": "Rating Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "average_rating",
+     "rating_count"
+    ],
+    "title": "RatedClub"
+   },
+   "RatedEvent": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "club_id": {
+      "type": "integer",
+      "title": "Club Id"
+     },
+     "average_rating": {
+      "type": "number",
+      "title": "Average Rating"
+     },
+     "rating_count": {
+      "type": "integer",
+      "title": "Rating Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "club_id",
+     "average_rating",
+     "rating_count"
+    ],
+    "title": "RatedEvent"
+   },
    "RatingIn": {
     "properties": {
      "score": {
@@ -6672,6 +7123,30 @@
      "rated_at"
     ],
     "title": "RatingOut"
+   },
+   "RecentRegistration": {
+    "properties": {
+     "student": {
+      "type": "string",
+      "title": "Student"
+     },
+     "event": {
+      "type": "string",
+      "title": "Event"
+     },
+     "registered_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Registered At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "student",
+     "event",
+     "registered_at"
+    ],
+    "title": "RecentRegistration"
    },
    "RegOut": {
     "properties": {
@@ -6768,6 +7243,66 @@
     },
     "type": "object",
     "title": "RejectIn"
+   },
+   "Slide": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image"
+     },
+     "club_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Club Id"
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "type",
+     "image",
+     "club_id",
+     "published_at"
+    ],
+    "title": "Slide"
    },
    "StudentCreate": {
     "properties": {
@@ -7187,6 +7722,34 @@
      "size"
     ],
     "title": "TeamPage"
+   },
+   "UserCounts": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "students": {
+      "type": "integer",
+      "title": "Students"
+     },
+     "club_managers": {
+      "type": "integer",
+      "title": "Club Managers"
+     },
+     "admins": {
+      "type": "integer",
+      "title": "Admins"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "students",
+     "club_managers",
+     "admins"
+    ],
+    "title": "UserCounts"
    },
    "UserOut": {
     "properties": {

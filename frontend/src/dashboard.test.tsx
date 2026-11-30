@@ -23,6 +23,7 @@ test("panel: yaklaşan ve geçmiş etkinlikler, sertifikalar, kulüpler ve başv
         body: page([
           { event_id: 2, title: "Git Atölyesi", event_date: "2026-12-12", event_time: "13:30:00", event_status: "upcoming", status: "registered", attended: false },
           { event_id: 1, title: "FastAPI Atölyesi", event_date: "2026-11-22", event_time: "14:00:00", event_status: "past", status: "registered", attended: true },
+          { event_id: 3, title: "Docker Atölyesi", event_date: "2026-12-14", event_time: "10:00:00", event_status: "upcoming", status: "waiting", attended: false, position: 2 },
         ]),
       };
     if (path === "/api/v1/certificates/me")
@@ -38,6 +39,11 @@ test("panel: yaklaşan ve geçmiş etkinlikler, sertifikalar, kulüpler ve başv
 
   const upcoming = screen.getByRole("heading", { name: "My upcoming events" }).closest("section")!;
   expect(within(upcoming).getByRole("link", { name: /Git Atölyesi/ })).toHaveAttribute("href", "/events/2");
+
+  expect(within(upcoming).queryByText(/Docker/)).not.toBeInTheDocument();
+  const waiting = screen.getByRole("heading", { name: "My waitlist spots" }).closest("section")!;
+  expect(within(waiting).getByRole("link", { name: /Docker Atölyesi/ })).toHaveAttribute("href", "/events/3");
+  expect(within(waiting).getByText("Waitlist #2")).toBeInTheDocument();
 
   const past = screen.getByRole("heading", { name: "Past events" }).closest("section")!;
   expect(within(past).getByText("Attended · you can rate it")).toBeInTheDocument();

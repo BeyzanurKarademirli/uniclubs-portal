@@ -83,3 +83,14 @@ def user_by_email(db: Session, email: str):
 
 def club_of_manager(db: Session, user_id: int) -> Club | None:
     return db.scalar(select(Club).where(Club.manager_id == user_id))
+
+
+def categories(db: Session) -> list[str]:
+    return list(
+        db.scalars(
+            select(Club.category)
+            .where(Club.is_active.is_(True), Club.is_approved.is_(True))
+            .distinct()
+            .order_by(Club.category)
+        )
+    )

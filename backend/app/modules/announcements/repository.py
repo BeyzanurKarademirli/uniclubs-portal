@@ -54,3 +54,8 @@ def list_stmt(
     if club_id:
         stmt = stmt.where(Announcement.club_id == club_id)
     return stmt.order_by(Announcement.published_at.desc(), Announcement.id.desc())
+
+
+def club_is_public(db: Session, club_id: int) -> bool:
+    c = db.get(Club, club_id)
+    return bool(c and c.is_active and c.is_approved)

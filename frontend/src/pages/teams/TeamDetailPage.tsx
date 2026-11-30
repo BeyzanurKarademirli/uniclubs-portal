@@ -36,14 +36,16 @@ export default function TeamDetailPage() {
   const path = { params: { path: { team_id: teamId } } };
 
   const load = useCallback(async () => {
+    let loaded: Team;
     try {
-      setTeam(unwrap(await api.GET("/api/v1/teams/{team_id}", path)));
+      loaded = unwrap(await api.GET("/api/v1/teams/{team_id}", path));
+      setTeam(loaded);
     } catch (e) {
       setLoadError(e);
       return;
     }
-    if (!user) return setRequests(null);
-    // Sahiplik bilgisi yanıtta yok: istek listesini okuyabiliyorsa ilan sahibidir
+    // İstek listesi yalnızca ilan sahibine (is_owner yanıtta gelir)
+    if (!user || !loaded.is_owner) return setRequests(null);
     try {
       const r = unwrap(
         await api.GET("/api/v1/teams/{team_id}/requests", {
@@ -133,7 +135,8 @@ export default function TeamDetailPage() {
   }
   if (!team) return <p role="status">{t("common.loading")}</p>;
 
-  const isOwner = requests !== null;
+  const isOwner = team.is_owner;
+  const myRequest = team.my_request_status ?? null;
   const isMember = !isOwner && team.members !== null;
   const open = team.status === "open";
   const pending = requests?.filter((r) => r.status === "pending") ?? [];
@@ -268,7 +271,11 @@ export default function TeamDetailPage() {
             </button>
           </div>
         </section>
-      ) : isMember ? null : open && !sent ? (
+      ) : isMember ? null : myRequest === "pending" || myRequest === "rejected" ? (
+        <p className={`badge ${myRequest === "pending" ? "badge--pending" : "badge--ended"}`}>
+          {t(`teams.myRequest.${myRequest}`)}
+        </p>
+      ) : open && !sent ? (
         <section className="panel">
           <h2>{t("teams.joinTitle")}</h2>
           <form className="form" onSubmit={join}>

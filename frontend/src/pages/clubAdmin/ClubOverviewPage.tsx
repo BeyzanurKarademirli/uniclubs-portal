@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { api, unwrap, type Schemas } from "../../api/client";
+import { api, unwrap, uploadImage, type Schemas } from "../../api/client";
 import EventStatusBadge from "../../components/EventStatusBadge";
 import { shortTime } from "../../utils/format";
 import ClubAdminShell, { FlashMessage, useAction, type Club } from "./ClubAdminShell";
@@ -31,22 +31,25 @@ function Overview({ club, reloadClub }: { club: Club; reloadClub: () => Promise<
   useEffect(() => {
     const path = { params: { path: { club_id: club.id } } };
     Promise.all([
-      api.GET("/api/v1/clubs/{club_id}/members", { params: { ...path.params, query: { size: 1 } } }),
-      api.GET("/api/v1/clubs/{club_id}/core-team/applications", { params: { ...path.params, query: { size: 100 } } }),
-      api.GET("/api/v1/events", { params: { query: { club_id: club.id, status: "upcoming", size: 100, include_pending: true } } }),
+      api.GET("/api/v1/clubs/{club_id}/core-team/applications", {
+        params: { ...path.params, query: { status: "pending", size: 1 } },
+      }),
+      api.GET("/api/v1/events", {
+        params: { query: { club_id: club.id, status: "upcoming", size: 100, include_pending: true } },
+      }),
     ])
-      .then(([m, a, e]) => {
+      .then(([a, e]) => {
         const events = unwrap(e).items;
         setCounts({
-          members: unwrap(m).total,
-          pendingApps: unwrap(a).items.filter((x) => x.status === "pending").length,
+          members: club.member_count,
+          pendingApps: unwrap(a).total,
           upcoming: events.filter((x) => x.is_approved).length,
           awaitingApproval: events.filter((x) => !x.is_approved).length,
         });
         setUpcoming(events.slice(0, 3));
       })
       .catch(() => setCounts(null));
-  }, [club.id]);
+  }, [club.id, club.member_count]);
 
   const patch = (body: Schemas["ClubUpdate"], text: string) =>
     run(async () => {
@@ -54,6 +57,15 @@ function Overview({ club, reloadClub }: { club: Club; reloadClub: () => Promise<
       await reloadClub();
       return text;
     });
+
+  const uploadLogo = (file: File | undefined) => {
+    if (!file) return;
+    void run(async () => {
+      await uploadImage("clubs", club.id, file);
+      await reloadClub();
+      return t("clubAdmin.logoSaved");
+    });
+  };
 
   const saveDetails = (e: FormEvent) => {
     e.preventDefault();
@@ -171,6 +183,23 @@ function Overview({ club, reloadClub }: { club: Club; reloadClub: () => Promise<
 
       <section className="panel">
         <h2>{t("clubAdmin.details")}</h2>
+        <div className="club-admin__logo">
+          {club.logo && <img src={club.logo} alt={t("clubAdmin.logoAlt", { name: club.name })} width={96} height={96} />}
+          <label className="field">
+            <span>
+              {t("clubAdmin.logo")} <small>({t("clubAdmin.logoHint")})</small>
+            </span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={busy}
+              onChange={(e) => {
+                uploadLogo(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
         <form className="form" onSubmit={saveDetails}>
           <label className="field">
             <span>{t("teams.description")}</span>

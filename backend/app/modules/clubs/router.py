@@ -31,6 +31,12 @@ def to_out(db: Session, clubs: list[Club], viewer: User | None) -> list[ClubOut]
     return out
 
 
+@router.get("/categories", response_model=list[str])
+def categories(db: Session = Depends(get_db)):
+    """Filtre çubuğu için aktif ve onaylı kulüplerin kategorileri (FR-05)."""
+    return repo.categories(db)
+
+
 @router.get("", response_model=Page)
 def list_clubs(
     category: str | None = None,

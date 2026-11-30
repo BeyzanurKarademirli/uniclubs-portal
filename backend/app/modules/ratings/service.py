@@ -47,3 +47,7 @@ def list_ratings(db: Session, event_id: int, p: PageParams) -> dict:
         "page": p.page,
         "size": p.size,
     }
+
+
+def my_rating(db: Session, student: Student, event_id: int) -> EventRating | None:
+    return repo.get_rating(db, event_id, student.id)

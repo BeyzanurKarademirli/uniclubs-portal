@@ -74,7 +74,7 @@ export default function PendingEvents({
                   {e.title}
                 </Link>
                 <p className="field-hint">
-                  {clubNames[e.club_id] ?? `#${e.club_id}`} · {e.event_date} · {shortTime(e.event_time)}
+                  {e.club_name ?? clubNames[e.club_id] ?? `#${e.club_id}`} · {e.event_date} · {shortTime(e.event_time)}
                 </p>
               </div>
               {rejecting === e.id ? (

@@ -322,7 +322,12 @@ export default function SystemStudentsPage() {
               ) : (
                 <li key={s.id} className="admin-item">
                   <div className="student-row">
-                    <span className="admin-item__title">{s.full_name}</span>
+                    <span className="admin-item__title">
+                      {s.full_name}{" "}
+                      {s.role !== "student" && (
+                        <span className="badge badge--pending">{t(`systemAdmin.students.role.${s.role}`, s.role)}</span>
+                      )}
+                    </span>
                     <span className="student-row__email">{s.email}</span>
                     <span className="club-card__meta">
                       {[
@@ -348,15 +353,18 @@ export default function SystemStudentsPage() {
                     >
                       {t("systemAdmin.students.edit")}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn--danger"
-                      disabled={busy}
-                      aria-label={t("systemAdmin.students.deleteLabel", { name: s.full_name })}
-                      onClick={() => remove(s)}
-                    >
-                      {t("systemAdmin.delete")}
-                    </button>
+                    {/* Yönetici ve admin hesapları buradan silinmez (backend 409 not_student) */}
+                    {s.role === "student" && (
+                      <button
+                        type="button"
+                        className="btn btn--danger"
+                        disabled={busy}
+                        aria-label={t("systemAdmin.students.deleteLabel", { name: s.full_name })}
+                        onClick={() => remove(s)}
+                      >
+                        {t("systemAdmin.delete")}
+                      </button>
+                    )}
                   </div>
                 </li>
               ),

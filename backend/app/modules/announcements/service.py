@@ -45,7 +45,8 @@ def list_(
 
 def get(db: Session, ann_id: int, user: User | None) -> Announcement:
     a = repo.get(db, ann_id)
-    if not a or (not a.is_published and not _manages(db, user, a.club_id)):
+    visible = a and a.is_published and (a.club_id is None or repo.club_is_public(db, a.club_id))
+    if not a or (not visible and not _manages(db, user, a.club_id)):
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     return a
 

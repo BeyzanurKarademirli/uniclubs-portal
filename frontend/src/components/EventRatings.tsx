@@ -49,6 +49,26 @@ export default function EventRatings({
     void load();
   }, [load]);
 
+  // Daha önce puan verdiyse form mevcut puan ve yorumla açılır (FR-23: tek puan, güncellenir)
+  useEffect(() => {
+    if (!canRate) return;
+    let active = true;
+    api
+      .GET("/api/v1/events/{event_id}/ratings/me", { params: { path: { event_id: eventId } } })
+      .then((r) => {
+        const mine = unwrap(r);
+        if (active && mine?.score) {
+          setScore(mine.score);
+          setComment(mine.comment);
+          setRated(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [canRate, eventId]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (score < 1) {

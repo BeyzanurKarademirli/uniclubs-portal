@@ -69,6 +69,10 @@ Liste uç noktaları ortak `app/core/pagination.py` (`page`, `size` ≤ 100; yan
   `/students/me/registrations` bekleme sıralarını da (`status: waiting`, `position`) döndürür.
 - **Filtreler:** arşivde `club_id`, `q`; çekirdek ekip başvurularında `status`.
 - **Sayımlar:** öğrenci sayıları yalnızca etkin `student` hesaplarını sayar; silinmiş hesap listede yok.
+- **İkinci tur:** ana sayfa sıralamaları, yaklaşan etkinlik sayısı ve slayt pasif kulüp içeriğini
+  göstermez; pasif kulübün duyurusu doğrudan bağlantıyla da açılmaz. `GET /events/{id}/ratings/me`,
+  `GET /clubs/categories`, `POST /clubs` kayıtlı hesabı yönetici yapabilir (`manager_password` boş),
+  `EventOut.my_attended`, `/stats/home` ve `/admin/*` yanıt şemaları, onay bekleyen etkinlikte kulüp adı.
 
 ## Devir noktaları
 - **Beyza (ön yüz)**:

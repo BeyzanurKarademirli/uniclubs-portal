@@ -87,7 +87,13 @@ def count_upcoming_approved(db: Session, now: datetime) -> int:
         db.scalar(
             select(func.count())
             .select_from(Event)
-            .where(Event.is_approved.is_(True), status_clause("upcoming", now))
+            .where(
+                Event.is_approved.is_(True),
+                status_clause("upcoming", now),
+                Event.club_id.in_(
+                    select(Club.id).where(Club.is_active.is_(True), Club.is_approved.is_(True))
+                ),
+            )
         )
         or 0
     )
