@@ -134,7 +134,8 @@
     "duplicate_email": "This email is already registered.",
     "duplicate_student_id": "This student ID is already registered.",
     "admin_delete": "A system admin account can't be deleted here.",
-    "manager_delete": "Transfer your club manager role before deleting your account."
+    "manager_delete": "Transfer your club manager role before deleting your account.",
+    "attendance_window": "Attendance can only be opened from the event start until 60 minutes after it ends."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -194,6 +195,26 @@
       "ongoing": "Happening now",
       "past": "Ended"
     }
+  },
+  "attendance": {
+    "backToEvent": "Back to event",
+    "present": "present",
+    "open": "Open attendance",
+    "opened": "Attendance is open. Show the QR code to participants.",
+    "close": "Close attendance",
+    "closeConfirm": "Close attendance? Certificates will be issued to everyone marked present.",
+    "closed_one": "Attendance closed. {{count}} certificate issued.",
+    "closed_other": "Attendance closed. {{count}} certificates issued.",
+    "closedHint": "Attendance is closed. You can open it once the event has started.",
+    "qrAlt": "Attendance QR code",
+    "qrHint": "Participants scan this code to check in. It refreshes every {{seconds}} seconds.",
+    "listTitle": "Registered participants",
+    "noRegistrations": "No one has registered yet.",
+    "markPresent": "Present",
+    "registrationQrTitle": "Registration QR code",
+    "registrationQrText": "Print or share this code so students can register for the event.",
+    "downloadRegistrationQr": "Download registration QR",
+    "manage": "Manage attendance"
   },
   "eventDetail": {
     "notFound": "This event could not be found.",
