@@ -17,6 +17,7 @@ import EventListPage from "../pages/EventListPage";
 import ClubListPage from "../pages/ClubListPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
+import AnnouncementsPage from "../pages/AnnouncementsPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
 import CheckInPage from "../pages/CheckInPage";
 import NotificationsPage from "../pages/NotificationsPage";
@@ -42,7 +43,7 @@ export default function AppRoutes() {
         <Route path="events" element={<EventListPage />} />
         <Route path="events/archive" element={<EventArchivePage />} />
         <Route path="events/:id" element={<EventDetailPage />} />
-        <Route path="announcements" element={p("pages.announcements", "M12")} />
+        <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="teams" element={<TeamListPage />} />
         <Route path="teams/:id" element={<TeamDetailPage />} />
         <Route path="certificates/verify" element={<CertificateVerifyPage />} />
