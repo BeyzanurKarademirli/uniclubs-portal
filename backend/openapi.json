@@ -6198,6 +6198,17 @@
        }
       ],
       "title": "Grade"
+     },
+     "managed_club_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Managed Club Id"
      }
     },
     "type": "object",

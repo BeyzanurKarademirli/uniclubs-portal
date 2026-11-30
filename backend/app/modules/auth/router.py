@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import current_user
+from app.core.deps import current_user, manager_club_id
 from app.core.errors import AppError
 from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, new_csrf_token
 from app.modules.auth import repository as repo
@@ -32,6 +32,7 @@ def _profile(db: Session, user: User) -> ProfileOut:
         department=st.department if st else None,
         faculty=st.faculty if st else None,
         grade=st.grade if st else None,
+        managed_club_id=manager_club_id(db, user) if user.role == "club_manager" else None,
     )
 
 

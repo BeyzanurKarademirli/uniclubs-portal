@@ -1772,6 +1772,8 @@ export interface components {
             faculty?: string | null;
             /** Grade */
             grade?: number | null;
+            /** Managed Club Id */
+            managed_club_id?: number | null;
         };
         /** ProfileUpdate */
         ProfileUpdate: {
