@@ -31,6 +31,8 @@ class ProfileOut(BaseModel):
     department: str | None = None
     faculty: str | None = None
     grade: int | None = None
+    # Kulüp yöneticisinin yönettiği kulüp (ön yüz kulüp panelini buna göre açar); diğerlerinde None
+    managed_club_id: int | None = None
 
 
 class ProfileUpdate(BaseModel):

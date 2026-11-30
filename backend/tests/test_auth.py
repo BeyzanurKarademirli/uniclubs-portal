@@ -1,4 +1,4 @@
-from tests.conftest import login
+from tests.conftest import login, mk_club, mk_student
 
 REG = {"email": "a@x.edu", "password": "Passw0rd!x", "full_name": "Ayşe Yılmaz"}
 
@@ -95,3 +95,22 @@ def test_token_endpoint_disabled_in_production(client, monkeypatch):
         ).status_code
         == 404
     )
+
+
+def test_me_managed_club_id(client, db_session):
+    """Kulüp yöneticisi /users/me'de yönettiği kulübü görür; öğrenci ve kulüpsüz yöneticide None."""
+    manager = mk_student(db_session, "m@x.edu", role="club_manager", name="Yönetici")
+    club = mk_club(db_session, "Robotik", manager=manager)
+    mk_student(db_session, "s@x.edu")
+    mk_student(db_session, "m2@x.edu", role="club_manager", name="Kulüpsüz")
+
+    login(client, "m@x.edu")
+    assert client.get("/api/v1/users/me").json()["managed_club_id"] == club.id
+
+    client.cookies.clear()
+    login(client, "s@x.edu")
+    assert client.get("/api/v1/users/me").json()["managed_club_id"] is None
+
+    client.cookies.clear()
+    login(client, "m2@x.edu")
+    assert client.get("/api/v1/users/me").json()["managed_club_id"] is None

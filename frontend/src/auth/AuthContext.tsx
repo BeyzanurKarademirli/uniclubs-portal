@@ -8,6 +8,8 @@ export interface User {
   email: string;
   role: Role;
   full_name: string | null;
+  /** Kulüp yöneticisinin yönettiği kulüp; diğer roller ve kulüpsüz yöneticide null. */
+  managed_club_id?: number | null;
 }
 
 export interface RegisterInput {
@@ -35,7 +37,13 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 async function fetchMe(): Promise<User | null> {
   try {
     const me = unwrap(await api.GET("/api/v1/users/me"));
-    return { id: me.id, email: me.email, role: me.role as Role, full_name: me.full_name ?? null };
+    return {
+      id: me.id,
+      email: me.email,
+      role: me.role as Role,
+      full_name: me.full_name ?? null,
+      managed_club_id: me.managed_club_id ?? null,
+    };
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return null;
     throw e;
