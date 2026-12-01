@@ -74,6 +74,25 @@ Liste uç noktaları ortak `app/core/pagination.py` (`page`, `size` ≤ 100; yan
   `GET /clubs/categories`, `POST /clubs` kayıtlı hesabı yönetici yapabilir (`manager_password` boş),
   `EventOut.my_attended`, `/stats/home` ve `/admin/*` yanıt şemaları, onay bekleyen etkinlikte kulüp adı.
 
+## Backend taraması (fix/backend-tarama)
+Tüm testler üç ortamda koşuldu: SQLite, PostgreSQL (oturum saat dilimi Europe/Istanbul),
+göreli `MEDIA_DIR`. Bulunan ve düzeltilenler:
+- **Zaman damgaları uygulamada UTC yazılır** (`default=utcnow`). Önce veritabanının `now()`'ına
+  bırakılıyordu: PostgreSQL saat dilimi Türkiye ise kayıtlar 3 saat ileri, giriş kilidi 15 dk yerine
+  3 sa 15 dk sürüyordu.
+- **Göreli yollar backend klasörüne göre çözülür** (`MEDIA_DIR`, SQLite dosyası, `.env`). Eski logo
+  göreli `MEDIA_DIR`'de silinmiyordu (`delete_image`); komut başka klasörden çalışınca başka
+  veritabanı açılabiliyordu.
+- **PATCH'te zorunlu alana `null` 500 vermez** (`app/core/patch.py > changes_of`); yalnızca boş
+  olabilen alanlar (`website_url`, `gallery_url`, öğrenci no, sınıf) `null` ile temizlenir.
+- **Boş öğrenci numarası NULL sayılır**; ikinci boş numara benzersizlik hatası vermez.
+- **Sertifika PDF'i içerik özetiyle saklanır**: ad/etkinlik/kulüp/logo değişince yeniden üretilir;
+  hesap kapanınca adlı PDF diskten silinir (KVKK).
+- Beklenmeyen hata yığın iziyle günlüğe yazılır (NFR-13); temel güvenlik başlıkları (üretimde CSP,
+  HSTS); CSRF karşılaştırması sabit zamanlı; süresi dolmuş oturumda çıkış çerezleri temizler;
+  kapatılmış hesaba e-posta gitmez; ekip rolündeki virgül listeyi bölmez;
+  `GET /students/me/core-team-applications?club_id=` (kulüp sayfası ilk 100'e takılmaz).
+
 ## Devir noktaları
 - **Beyza (ön yüz)**:
   - Tüm uçlar `/docs` ve `backend/openapi.json` içinde (`python -m cli.export_openapi` ile üretilir; CI güncel

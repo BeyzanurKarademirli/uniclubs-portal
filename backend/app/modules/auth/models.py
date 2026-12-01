@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.clock import utcnow
 from app.core.database import Base
 
 ROLES = ("student", "club_manager", "admin")
@@ -16,7 +17,9 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default="student")
     is_active: Mapped[bool] = mapped_column(default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, server_default=func.now()
+    )
 
     student: Mapped["Student | None"] = relationship(back_populates="user", uselist=False)
 
@@ -44,5 +47,7 @@ class LoginAttempt(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), index=True)
-    attempted_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
+    attempted_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, server_default=func.now(), index=True
+    )
     success: Mapped[bool] = mapped_column(default=False)

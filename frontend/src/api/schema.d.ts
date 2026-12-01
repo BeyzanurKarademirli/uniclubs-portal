@@ -47,7 +47,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Logout */
+        /**
+         * Logout
+         * @description Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).
+         */
         post: operations["logout_api_v1_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -314,7 +317,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** My Core Applications */
+        /**
+         * My Core Applications
+         * @description Öğrencinin başvuruları; `club_id` ile yalnızca o kulübünkiler (kulüp sayfası).
+         */
         get: operations["my_core_applications_api_v1_students_me_core_team_applications_get"];
         put?: never;
         post?: never;
@@ -3109,6 +3115,7 @@ export interface operations {
     my_core_applications_api_v1_students_me_core_team_applications_get: {
         parameters: {
             query?: {
+                club_id?: number | null;
                 page?: number;
                 size?: number;
             };

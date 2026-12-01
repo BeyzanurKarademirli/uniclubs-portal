@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -41,8 +42,27 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             loop.stop()
 
 
+def _configure_logging() -> None:
+    """NFR-13: uygulama günlükleri (uniclubs.*) zaman, düzey ve kaynakla yazılır."""
+    log = logging.getLogger("uniclubs")
+    if not log.handlers:
+        h = logging.StreamHandler()
+        h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+        log.addHandler(h)
+        log.setLevel(logging.INFO)
+        log.propagate = False
+
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
 def create_app() -> FastAPI:
     s = get_settings()
+    _configure_logging()
     app = FastAPI(
         lifespan=lifespan,
         title="UniClubs Portal API",
@@ -67,6 +87,17 @@ def create_app() -> FastAPI:
         token = getattr(request.state, "renew_token", None)
         if token and response.status_code < 400:
             set_access_cookie(response, token)
+        # §13 üretim kontrol listesi: temel güvenlik başlıkları (CSP yalnızca üretimde;
+        # geliştirmedeki Swagger arayüzü dış betik yükler)
+        for k, v in SECURITY_HEADERS.items():
+            response.headers.setdefault(k, v)
+        if s.is_production:
+            response.headers.setdefault(
+                "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+            )
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
         return response
 
     api = APIRouter(prefix="/api/v1")

@@ -29,7 +29,8 @@ def email_enabled(db: Session, user_id: int) -> bool | None:
 
 
 def email_of(db: Session, user_id: int) -> str | None:
-    return db.scalar(select(User.email).where(User.id == user_id))
+    """Kapatılmış (anonim) hesaplara e-posta gönderilmez."""
+    return db.scalar(select(User.email).where(User.id == user_id, User.is_active.is_(True)))
 
 
 def unread_count(db: Session, user_id: int) -> int:

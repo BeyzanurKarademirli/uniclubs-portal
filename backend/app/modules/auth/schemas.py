@@ -1,6 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+from app.core.patch import blank_to_none
 
 
 class RegisterIn(BaseModel):
@@ -10,6 +12,8 @@ class RegisterIn(BaseModel):
     student_id: str | None = Field(default=None, max_length=30)
     department: str = "General"
     faculty: str = ""
+
+    _sid = field_validator("student_id")(blank_to_none)
 
 
 class LoginIn(BaseModel):

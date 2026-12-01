@@ -73,3 +73,7 @@ def verify_row(db: Session, code: str):
         .join(Event, Event.id == Certificate.event_id)
         .where(Certificate.code == code)
     ).first()
+
+
+def codes_of_student(db: Session, student_id: int) -> list[str]:
+    return list(db.scalars(select(Certificate.code).where(Certificate.student_id == student_id)))

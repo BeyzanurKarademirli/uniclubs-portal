@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import TR, now_tr  # noqa: F401  (geriye dönük içe aktarma yolu)
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
+from app.core.patch import changes_of
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.events import repository as repo
@@ -154,7 +155,7 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
     e = _get(db, event_id)
     if not _can_manage(db, user, e):
         raise AppError(403, "forbidden", "Başka kulübün etkinliğini düzenleyemezsiniz")
-    changes = data.model_dump(exclude_unset=True)
+    changes = changes_of(data, nullable=frozenset({"gallery_url"}))
     confirm = changes.pop("confirm_conflict", False)
     if changes.get("max_participants") is not None:
         # kontenjan değişirken eşzamanlı kayıtlara karşı satır kilidi (FR-17)

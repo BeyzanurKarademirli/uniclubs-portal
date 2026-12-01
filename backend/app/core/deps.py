@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
@@ -35,7 +37,7 @@ def current_user(
     if not bearer and request.method not in SAFE_METHODS:  # yalnızca çerez oturumunda CSRF
         cookie = request.cookies.get(CSRF_COOKIE)
         header = request.headers.get(CSRF_HEADER)
-        if not cookie or not header or cookie != header:
+        if not cookie or not header or not secrets.compare_digest(cookie, header):
             raise AppError(403, "csrf_failed", "CSRF doğrulaması başarısız")
     if not bearer and needs_renewal(payload):  # kayan oturum: yanıtta çerez yenilenir (main.py)
         request.state.renew_token = create_access_token(user.id, user.role)
