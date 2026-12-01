@@ -437,6 +437,8 @@
     "event_not_finished": "You can rate this event after it ends.",
     "not_attended": "Only participants whose attendance was recorded can rate this event.",
     "duplicate_email": "This email is already registered.",
+    "current_password_required": "Enter your current password to change your email.",
+    "invalid_current_password": "The current password is incorrect.",
     "duplicate_student_id": "This student ID is already registered.",
     "admin_delete": "A system admin account can't be deleted here.",
     "has_certificates": "This has recorded attendance or certificates, so it can't be deleted. Deactivate it instead.",
@@ -665,6 +667,7 @@
     "publish": "Publish listing"
   },
   "profile": {
+    "currentPassword": "Current password (required to change your email)",
     "department": "Department",
     "faculty": "Faculty",
     "grade": "Year",

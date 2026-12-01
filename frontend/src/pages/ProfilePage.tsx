@@ -12,6 +12,7 @@ type Form = {
   department: string;
   faculty: string;
   grade: string;
+  current_password: string;
 };
 
 /** Profil (M01, FR-02): bilgileri düzenleme ve hesabı silme (KVKK). */
@@ -21,6 +22,7 @@ export default function ProfilePage() {
   const { refresh, clear } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState<Form | null>(null);
+  const [originalEmail, setOriginalEmail] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
@@ -31,7 +33,8 @@ export default function ProfilePage() {
     api
       .GET("/api/v1/users/me")
       .then(unwrap)
-      .then((me) =>
+      .then((me) => {
+        setOriginalEmail(me.email);
         setForm({
           full_name: me.full_name ?? "",
           email: me.email,
@@ -39,8 +42,9 @@ export default function ProfilePage() {
           department: me.department ?? "",
           faculty: me.faculty ?? "",
           grade: me.grade ? String(me.grade) : "",
-        }),
-      )
+          current_password: "",
+        });
+      })
       .catch((e) => setMessage({ kind: "error", text: errorText(e) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -71,6 +75,9 @@ export default function ProfilePage() {
             department: form.department.trim(),
             faculty: form.faculty.trim(),
             grade: form.grade ? Number(form.grade) : null,
+            ...(form.email.trim() !== originalEmail
+              ? { current_password: form.current_password }
+              : {}),
           },
         }),
       );
@@ -119,6 +126,18 @@ export default function ProfilePage() {
           <span>{t("auth.email")}</span>
           <input type="email" required value={form.email} onChange={set("email")} />
         </label>
+        {form.email.trim() !== originalEmail && (
+          <label className="field">
+            <span>{t("profile.currentPassword")}</span>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={form.current_password}
+              onChange={set("current_password")}
+            />
+          </label>
+        )}
         <label className="field">
           <span>
             {t("auth.studentId")} <small>({t("common.optional")})</small>

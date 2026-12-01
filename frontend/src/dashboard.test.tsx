@@ -85,6 +85,7 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
 
   await userEvent.clear(emailInput);
   await userEvent.type(emailInput, "taken@x.edu");
+  await userEvent.type(screen.getByLabelText(/Current password/), "Passw0rd!x");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("This email is already registered.");
 
@@ -92,7 +93,12 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
   await userEvent.type(emailInput, "new@x.edu");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText("Your profile was updated.")).toBeInTheDocument();
-  expect(calls.filter((c) => c.method === "PATCH").at(-1)?.body).toMatchObject({ email: "new@x.edu", grade: 2, student_id: "123" });
+  expect(calls.filter((c) => c.method === "PATCH").at(-1)?.body).toMatchObject({
+    email: "new@x.edu",
+    grade: 2,
+    student_id: "123",
+    current_password: "Passw0rd!x",
+  });
 });
 
 test("profil: hesap silinince oturum kapanır ve ana sayfaya dönülür", async () => {
