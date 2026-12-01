@@ -11,6 +11,9 @@ from app.modules.teams.schemas import (
     JoinIn,
     JoinRequestOut,
     TeamCreate,
+    TeamJoinApprovedOut,
+    TeamJoinPendingOut,
+    TeamJoinRejectedOut,
     TeamOut,
     TeamPage,
 )
@@ -49,7 +52,7 @@ def create(
     return service.to_out(db, service.create(db, st, data), user)
 
 
-@router.post("/{team_id}/join", status_code=201)
+@router.post("/{team_id}/join", status_code=201, responses={201: {"model": TeamJoinPendingOut}})
 def join(
     team_id: int,
     data: JoinIn,
@@ -68,12 +71,12 @@ def requests_(
     return Page[JoinRequestOut](items=items, total=total, page=p.page, size=p.size)
 
 
-@router.post("/requests/{request_id}/approve")
+@router.post("/requests/{request_id}/approve", responses={200: {"model": TeamJoinApprovedOut}})
 def approve(request_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return {"status": service.decide(db, user, request_id, True).status}
 
 
-@router.post("/requests/{request_id}/reject")
+@router.post("/requests/{request_id}/reject", responses={200: {"model": TeamJoinRejectedOut}})
 def reject(request_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return {"status": service.decide(db, user, request_id, False).status}
 

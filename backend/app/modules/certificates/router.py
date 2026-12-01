@@ -38,7 +38,22 @@ def verify(code: str, db: Session = Depends(get_db)):
     return service.verify(db, code)
 
 
-@router.get("/{code}/pdf", response_class=Response)
+@router.get(
+    "/{code}/pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {"application/pdf": {}},
+            "headers": {
+                "Content-Disposition": {
+                    "description": "Sertifika kodunun ilk sekiz karakterini içeren indirme adı.",
+                    "schema": {"type": "string"},
+                    "example": 'attachment; filename="sertifika-01234567.pdf"',
+                }
+            },
+        }
+    },
+)
 def pdf(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return Response(
         service.get_pdf(db, user, code),
