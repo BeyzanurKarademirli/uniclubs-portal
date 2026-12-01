@@ -51,6 +51,15 @@ def reject_event(db: Session, admin: User, event_id: int, reason: str, request: 
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     if e.is_approved:
         raise conflict("Onaylanmış etkinlik reddedilemez", "already_approved")
+    from app.modules.events.repository import has_participation_records
+
+    if has_participation_records(db, event_id=e.id):
+        # silme ile aynı kural (§13, FR-22): yoklaması/sertifikası olan etkinlik silinemez
+        raise AppError(
+            409,
+            "has_certificates",
+            "Yoklaması veya sertifikası olan etkinlik reddedilip silinemez; arşivde kalır",
+        )
     club = repo.get_club(db, e.club_id)
     audit.log(db, admin, "event.reject", "event", e.id, e.title, request, {"reason": reason})
     if club and club.manager_id:

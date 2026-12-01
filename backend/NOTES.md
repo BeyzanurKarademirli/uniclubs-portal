@@ -162,8 +162,42 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
 - **Yetki (#26)**: pasif kulübün yöneticisi hiçbir yazma yapamaz (403 `club_inactive`), okuma serbest, admin serbest.
 - **Etkinlik düzenleme**: katılım/yoklama/sertifika kaydı varsa başlık/tarih/saat/süre değişmez (409 `event_locked`);
   onaylı etkinliği yönetici düzenlerse yeniden onaya düşer (admin'e `event_review`; onaya kadar herkese gizli),
-  admin düzenlemesi onayı korur. Katılımcılara `event_updated`, silme/ret'te `event_cancelled` bildirimi gider.
+  admin düzenlemesi onayı korur. Yeniden onay yalnızca BAŞLAMAMIŞ ve yoklama/sertifika kaydı olmayan etkinlikte
+  uygulanır (aşağıdaki "Denetim turu"). Katılımcılara `event_updated`, silme/ret'te `event_cancelled` bildirimi gider.
 - **Kilit sırası**: kullanıcı -> etkinlik (artan kimlik). Bekleme listesi yükseltmesi kapanmakta olan hesabı atlar.
 - **Bilinçli değişmeyenler**: (#36) `is_recruiting=False` iken katılma açık kalır: doküman FR-09 katılımı üye alımına
   bağlamaz. QR yoklama jetonu tek etkinliğe bağlı, 120 sn ömürlü ve öğrenciye bağlı değildir (kabul edilen risk).
   Text sütunlarına uzunluk sınırı konmadı (yalnızca String sütunlar).
+
+## Denetim turu (B1-B7): davranış değişiklikleri ve bilinçli kararlar
+- **Yeniden onay kapsamı (B1)**: yönetici düzenlemesi etkinliği yalnızca henüz başlamamış ve yoklama/sertifika (katılım)
+  kaydı olmayan durumda yeniden onaya düşürür. Başlamış/bitmiş ya da sertifikalı etkinlik onaylı kalır: aksi halde
+  gizlenir, yoklama/sertifika akışı bozulur ve ret ile silinebilirdi. `POST /events/{id}/reject` da silme ile aynı
+  kuralı uygular: yoklaması/sertifikası olan etkinlik 409 `has_certificates`.
+- **Gizli (yeniden onay bekleyen) etkinliğe erişim (B2)**: kayıtlı/bekleyen öğrenci etkinliği görür (`GET /events/{id}`,
+  bildirim bağlantısı çalışır; kulüp aktif ve onaylı olmalı). Yoklama uçları (aç/kapat/jeton/check-in/manuel) etkinlik
+  onaylı YA DA kayıtlısı/bekleyeni/yoklaması/sertifikası varsa çalışır. Kaydı olmayan onaysız etkinlik 404 kalır.
+  Yeniden onaya düşmüş etkinlik, kayıtlıları olsa da, herkese açık listelerde ve yeni kayıtlara kapalıdır.
+- **`event_updated` bildirimi (B2/B7)**: başlık, açıklama, yer, tarih, saat, süre değişince kayıtlı ve bekleyenlere gider
+  (yeniden onay alanlarıyla aynı küme); BİTMİŞ etkinlikte gönderilmez. Yinelenme anahtarı saatlik kova yerine
+  eski+yeni içerik özeti ve dakikadır: aynı saatteki farklı düzenleme kaybolmaz, aynı düzenlemenin eşzamanlı tekrarı tek
+  bildirim üretir.
+- **Bekleme listesi koltuğu (B3)**: `first_waiting`, kullanıcı satırı başka işlemde kilitliyse (çıkış, parola vb.)
+  o bekleyeni atlar (kilit çevrimi olmasın diye BEKLEMEZ). Sıra bozulmaz: atlanan bekleyenden sonraki adaylar da o turda
+  alınmaz, koltuk geçici boş kalır. Bakım işinin yeni adımı (`registrations.service.promote_open_seats`) boş kontenjanlı,
+  bekleyenli başlamamış etkinlikleri her biri KENDİ işleminde ve etkinlik kilidi altında tarar; atlanan bekleyen önce
+  yükselir. Sonuç sayacı: `waiting_promoted`. Bekleyen en geç bir bakım aralığı (varsayılan 60 sn) sonra yükselir.
+- **Sıfırlama jetonları (B5)**: parola değişimi ve e-posta değişimi bekleyen tüm sıfırlama jetonlarını iptal eder.
+- **Hız sınırlayıcı (B6)**: süresi dolan kovalar pencere başına en fazla bir kez taranır; anahtar sayısı `MAX_KEYS`
+  (10000) üstüne çıkarsa en eskiler atılır (CPU/bellek sınırı). Süreç içidir; ters vekil arkasında uvicorn
+  `--proxy-headers --forwarded-allow-ips=<vekil-ip>` ile çalıştırılmalıdır, yoksa tüm istemciler vekilin IP'sini paylaşır
+  ve IP bazlı sınır/giriş kilidi herkesi birlikte etkiler.
+- **Audit tetikleyicisi istisnası (B7, bilinçli)**: PostgreSQL tetikleyicisi yalnızca `actor_id`'nin NULL'a düşmesine izin verir
+  (kullanıcı silinince FK `ON DELETE SET NULL`; diğer tüm sütunlar aynı kalmalı). Başka her UPDATE/DELETE reddedilir.
+  Hesap kapatma satırı silmez (anonimleştirir), bu yüzden istisna yalnızca `users` satırı gerçekten silinirse (CLI/elle
+  müdahale) işler; aksi halde audit kaydı kimliksiz kalmaz.
+- **`LoginIn` bayt sınırı yok (B7, bilinçli)**: giriş şeması yalnızca 72 KARAKTER sınırı koyar; bayt sınırı kayıt/parola
+  değiştirme şemalarındadır. Eski sürümde daha uzun bayt dizisiyle oluşturulmuş parolalar girebilsin diye.
+- **Ön yüz**: `/forgot-password` ve `/reset-password` sayfaları (e-postadaki bağlantı), girişte "Forgot your password?".
+  `apiErrors` çevirileri backend hata kodlarıyla bir testle (`apiErrors.test.ts`) eşleştirilir. Profil sayfasında
+  parola DEĞİŞTİRME formu yoktur (`POST /users/me/password` hazır; ön yüz işi).

@@ -113,6 +113,7 @@ def change_password(db: Session, user: User, current: str, new: str, ip: str | N
         raise AppError(422, "same_password", "Yeni parola mevcut parolayla aynı olamaz")
     user.hashed_password = hash_password(new)
     bump_token_version(user)
+    repo.invalidate_reset_tokens(db, user.id, utcnow())  # eski sıfırlama bağlantıları ölür (B5)
     repo.clear_failures(db, user.email)
     queue_email(
         db,
@@ -212,6 +213,7 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
             if student:
                 student.email = email
             bump_token_version(user)
+            repo.invalidate_reset_tokens(db, user.id, utcnow())  # eski adrese giden bağlantı (B5)
             email_changed = True
     if "student_id" in changes:
         sid = changes.pop("student_id").strip() or None

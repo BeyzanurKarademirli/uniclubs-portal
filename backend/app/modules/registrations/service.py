@@ -229,6 +229,34 @@ def release_all(db: Session, student: Student) -> list[int]:
     return promoted
 
 
+def promote_open_seats(db: Session, now=None) -> int:
+    """Bakım işi (B3): kontenjanı boş ama bekleyeni olan başlamamış etkinliklerde bekleyenleri
+    yükseltir. `first_waiting`, kullanıcı satırı başka işlemde kilitliyse (çıkış, parola, kapanış)
+    o bekleyeni atlar; koltuk boş kalmasın diye bekleyen sonraki turda sırasını koruyarak yükselir.
+
+    Her etkinlik KENDİ işleminde ve etkinlik kilidi altında işlenir (kilit sırası: kullanıcı ->
+    etkinlik; önceki bakım adımlarının kilitleri commit ile bırakılmış olmalıdır). Terfi eden
+    sayısı döner; bir etkinlikteki hata diğerlerini düşürmez.
+    """
+    import logging
+
+    from app.core.clock import now_tr
+
+    log = logging.getLogger("uniclubs.jobs")
+    now = now or now_tr()
+    total = 0
+    for eid in repo.events_with_open_seats(db, now):
+        try:
+            e = event_repo.lock(db, eid)  # işlemin ilk yazması: etkinlik satır kilidi
+            if e is not None:
+                total += len(promote_waiting(db, e))
+            db.commit()
+        except Exception:  # noqa: BLE001 — bir etkinlik diğerlerini düşürmesin
+            db.rollback()
+            log.exception("Bakım: bekleyen yükseltilemedi (event_id=%s)", eid)
+    return total
+
+
 def release_inactive(db: Session, now=None) -> int:
     """Bakım işi: hesabı kapalı kullanıcıların başlamamış etkinlikteki kayıt/bekleme artıklarını
     temizler ve koltukları sıradakine verir. Temizlenen öğrenci sayısını döner."""

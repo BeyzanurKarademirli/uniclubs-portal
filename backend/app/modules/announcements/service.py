@@ -95,10 +95,8 @@ def _editable(db: Session, user: User, ann_id: int) -> Announcement:
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     if not _manages(db, user, a.club_id) or (user.role != "admin" and a.club_id is None):
         raise AppError(403, "forbidden", "Bu duyuruyu düzenleyemezsiniz")
-    if user.role != "admin" and not _manages(db, user, a.club_id, require_active=True):
-        raise AppError(
-            403, "club_inactive", "Kulüp pasif; bu işlemi yalnızca sistem yöneticisi yapabilir"
-        )
+    if user.role != "admin":
+        authorize_club_manager(user, db.get(Club, a.club_id))  # pasif kulüp: ortak club_inactive
     return a
 
 

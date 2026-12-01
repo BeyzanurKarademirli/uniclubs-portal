@@ -9,6 +9,9 @@ durumlar burada, idempotent olarak veritabanına işlenir.
 4. Hesabı kapalı kullanıcıların başlamamış etkinlikteki kayıt/bekleme artıkları temizlenir ve
    koltuklar sıradakine verilir (kapanış ile kayıt yarışının artığı).
 
+5. Boş kontenjanı olan başlamamış etkinliklerde bekleyenler sırayla yükseltilir (B3): anlık
+   yükseltme, kullanıcı satırı başka işlemde kilitliyse o bekleyeni atlar; koltuk burada dolar.
+
 Uygulama içinde `MAINTENANCE_INTERVAL_SECONDS` aralıkla çalışır; ayrıca cron ile
 `python -m cli.maintenance` olarak da çalıştırılabilir. Birden çok kez çalışması zararsızdır.
 """
@@ -24,7 +27,7 @@ from app.core.clock import now_tr
 from app.modules.audit import service as audit
 from app.modules.events import repository as event_repo
 from app.modules.events.service import compute_status
-from app.modules.registrations.service import release_inactive
+from app.modules.registrations.service import promote_open_seats, release_inactive
 
 log = logging.getLogger("uniclubs.jobs")
 
@@ -49,6 +52,7 @@ def run_maintenance(db: Session, now: datetime | None = None) -> dict[str, int]:
         "attendance_finalized": 0,
         "certificates": 0,
         "inactive_released": 0,
+        "waiting_promoted": 0,
         "errors": 0,
         "skipped": 0,
     }
@@ -97,7 +101,14 @@ def run_maintenance(db: Session, now: datetime | None = None) -> dict[str, int]:
     except Exception:  # noqa: BLE001
         log.exception("Bakım: kapalı hesapların kayıtları temizlenemedi")
         out["errors"] += 1
-    db.commit()
+    db.commit()  # önceki adımların kilitlerini bırak: sıradaki adım olay başına kendi işleminde
+    try:
+        out["waiting_promoted"] = promote_open_seats(db, now)
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        log.exception("Bakım: boş koltuk taraması başarısız")
+        out["errors"] += 1
+    db.commit()  # son okuma işlemi açık kalmasın (kilit/bağlantı tutmaz)
     return out
 
 

@@ -16,7 +16,7 @@ from app.modules.attendance import repository as repo
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.events.models import Event, EventRegistration
-from app.modules.events.repository import club_is_public
+from app.modules.events.repository import club_is_public, has_participants
 from app.modules.events.service import now_tr, start_of
 
 CLOSE_GRACE_MIN = 60  # Q3: en geç bitişten 60 dk sonra kapanır
@@ -65,8 +65,10 @@ def registration_qr_png(db: Session, event_id: int) -> bytes:
 
 
 def _event(db: Session, event_id: int) -> Event:
+    """Yoklama uçları için etkinlik: onaylı olmalı YA DA yeniden onaya düşmüş ama kayıtlısı/
+    yoklaması/sertifikası olan etkinlik olmalı (B2); aksi halde yoklama yarıda kesilirdi."""
     e = repo.get_event(db, event_id)
-    if not e or not e.is_approved:
+    if not e or not (e.is_approved or has_participants(db, e.id)):
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
 

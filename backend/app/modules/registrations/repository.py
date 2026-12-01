@@ -67,25 +67,67 @@ def waiting_row(db: Session, event_id: int, student_id: int) -> EventWaitlist | 
 
 
 def first_waiting(db: Session, event_id: int, limit: int) -> list[EventWaitlist]:
-    """Sıradaki bekleyenler; yalnızca ETKİN hesaplar (kapanmış hesap koltuğu kapmaz)."""
+    """Sıradaki bekleyenler (FIFO); yalnızca ETKİN hesaplar (kapanmış hesap koltuğu kapmaz).
+
+    PostgreSQL'de adayların kullanıcı satırları PAYLAŞIMLI + SKIP LOCKED ile kilitlenir: çağrı
+    etkinlik kilidi altındadır ve kilit sırası kullanıcı -> etkinliktir; hesabı o an kapanan
+    (kullanıcı satırı FOR UPDATE) bekleyeni BEKLEMEYİZ, aksi halde kilit çevrimi (deadlock) olurdu.
+
+    Sıra bozulmaz (B3): kullanıcı satırı alakasız bir yazıcıda (çıkış, parola vb.) kilitliyse o
+    bekleyen atlanır ve ondan SONRAKİ adaylar da bu turda alınmaz; koltuk geçici boş kalır ve
+    bakım işi (`jobs.promote_open_seats`) bir sonraki turda atlananı ÖNCE yükseltir.
+    """
     from app.modules.auth.models import User
 
+    rows = db.execute(
+        select(EventWaitlist, Student.user_id)
+        .join(Student, Student.id == EventWaitlist.student_id)
+        .join(User, User.id == Student.user_id)
+        .where(
+            EventWaitlist.event_id == event_id,
+            EventWaitlist.status == "waiting",
+            User.is_active.is_(True),
+        )
+        .order_by(EventWaitlist.joined_at, EventWaitlist.id)
+        .limit(limit)
+    ).all()
+    if not rows or db.get_bind().dialect.name != "postgresql":
+        return [w for w, _ in rows]  # SQLite: tek yazıcı, satır kilidi yok
+    locked = set(
+        db.scalars(
+            select(User.id)
+            .where(User.id.in_([uid for _, uid in rows]), User.is_active.is_(True))
+            .with_for_update(read=True, skip_locked=True)
+        )
+    )
+    out: list[EventWaitlist] = []
+    for w, uid in rows:
+        if uid not in locked:
+            break  # FIFO: atlanan bekleyenin önüne geçilmez
+        out.append(w)
+    return out
+
+
+def events_with_open_seats(db: Session, now) -> list[int]:
+    """Başlamamış, bekleyeni olan ve kontenjanı dolmamış etkinlikler (bakım işi koltuk arar)."""
+    registered = (
+        select(func.count())
+        .select_from(EventRegistration)
+        .where(EventRegistration.event_id == Event.id, EventRegistration.status == "registered")
+        .correlate(Event)
+        .scalar_subquery()
+    )
+    has_waiter = (
+        select(EventWaitlist.id)
+        .where(EventWaitlist.event_id == Event.id, EventWaitlist.status == "waiting")
+        .correlate(Event)
+        .exists()
+    )
     return list(
         db.scalars(
-            select(EventWaitlist)
-            .join(Student, Student.id == EventWaitlist.student_id)
-            .join(User, User.id == Student.user_id)
-            .where(
-                EventWaitlist.event_id == event_id,
-                EventWaitlist.status == "waiting",
-                User.is_active.is_(True),
-            )
-            .order_by(EventWaitlist.joined_at, EventWaitlist.id)
-            .limit(limit)
-            # Kilit sırası kullanıcı -> etkinlik; çağrı etkinlik kilidi altındadır, bu yüzden
-            # hesabı o an kapanan (kullanıcı satırı FOR UPDATE) bekleyeni BEKLEMEZ, atlar; kapanış
-            # kendi bekleme satırlarını zaten bırakır. Aksi halde kilit çevrimi (deadlock) olurdu.
-            .with_for_update(read=True, skip_locked=True, of=User)
+            select(Event.id)
+            .where(Event.starts_at > now, has_waiter, registered < Event.max_participants)
+            .order_by(Event.id)
         )
     )
 

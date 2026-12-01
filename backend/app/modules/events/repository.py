@@ -155,6 +155,63 @@ def has_participation_records(
     )
 
 
+def has_participants(db: Session, event_id: int) -> bool:
+    """Etkinliğin kayıtlısı, bekleyeni ya da yoklama/sertifika kaydı var mı.
+
+    Yeniden onaya düşmüş (gizli) etkinlikte bu kişilere erişim açık kalır (B2): kayıtlı öğrenci
+    etkinliği görür, yoklama uçları çalışır.
+    """
+    from app.modules.events.models import EventRegistration
+
+    if has_participation_records(db, event_id=event_id):
+        return True
+    reg = db.scalar(
+        select(EventRegistration.id)
+        .where(EventRegistration.event_id == event_id, EventRegistration.status == "registered")
+        .limit(1)
+    )
+    if reg:
+        return True
+    return bool(
+        db.scalar(
+            select(EventWaitlist.id)
+            .where(EventWaitlist.event_id == event_id, EventWaitlist.status == "waiting")
+            .limit(1)
+        )
+    )
+
+
+def has_student_ties(db: Session, event_id: int, user_id: int) -> bool:
+    """Bu kullanıcının öğrenci profili etkinliğe kayıtlı ya da bekliyor mu."""
+    from app.modules.auth.models import Student
+    from app.modules.events.models import EventRegistration
+
+    sid = db.scalar(select(Student.id).where(Student.user_id == user_id))
+    if sid is None:
+        return False
+    if db.scalar(
+        select(EventRegistration.id)
+        .where(
+            EventRegistration.event_id == event_id,
+            EventRegistration.student_id == sid,
+            EventRegistration.status == "registered",
+        )
+        .limit(1)
+    ):
+        return True
+    return bool(
+        db.scalar(
+            select(EventWaitlist.id)
+            .where(
+                EventWaitlist.event_id == event_id,
+                EventWaitlist.student_id == sid,
+                EventWaitlist.status == "waiting",
+            )
+            .limit(1)
+        )
+    )
+
+
 def admin_user_ids(db: Session) -> list[int]:
     from app.modules.auth.models import User
 

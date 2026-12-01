@@ -19,6 +19,9 @@ class RegisterIn(InputModel):
 
 class LoginIn(InputModel):
     email: EmailStr
+    # BİLİNÇLİ: bcrypt bayt sınırı (72) burada denetlenmez; yalnızca karakter üst sınırı var.
+    # Eski sürümde 72 bayttan uzun parolayla kayıt olmuş kullanıcılar girebilsin diye giriş
+    # şeması, kayıt/parola değişimi şemalarından (bayt sınırı var) daha gevşektir.
     password: str = Field(max_length=72)
 
 

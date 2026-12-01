@@ -34,6 +34,11 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
+Üretimde (`ENV=production`) uygulama ters vekil arkasında çalıştırılır:
+`uvicorn app.main:app --proxy-headers --forwarded-allow-ips=<vekil-ip>`. Bu bayraklar olmadan tüm istemciler
+vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
+(çok işçili kurulumda işçi başına sayılır).
+
 Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
 
 ```bash

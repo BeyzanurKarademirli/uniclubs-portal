@@ -62,6 +62,9 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="auth-card__switch">
+        <Link to="/forgot-password">{t("auth.forgotPassword")}</Link>
+      </p>
+      <p className="auth-card__switch">
         {t("auth.noAccount")}{" "}
         <Link to="/register" state={location.state}>
           {t("nav.register")}

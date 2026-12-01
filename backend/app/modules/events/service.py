@@ -1,9 +1,10 @@
+import hashlib
 from datetime import datetime, timedelta
 
 from fastapi import Request
 from sqlalchemy.orm import Session
 
-from app.core.clock import TR, now_tr  # noqa: F401  (geriye dönük içe aktarma yolu)
+from app.core.clock import TR, now_tr, utcnow  # noqa: F401  (TR: geriye dönük içe aktarma yolu)
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.core.patch import changes_of
@@ -93,6 +94,8 @@ def get_visible(db: Session, event_id: int, user: User | None) -> Event:
     e = _get(db, event_id)
     if (e.is_approved and repo.club_is_public(e)) or (user and _can_manage(db, user, e)):
         return e
+    if user and repo.club_is_public(e) and repo.has_student_ties(db, e.id, user.id):
+        return e  # B2: yeniden onaya düşse bile kayıtlı/bekleyen öğrenci etkinliği görür
     raise AppError(404, "not_found", "Etkinlik bulunamadı")  # onaysız etkinlik görünmez
 
 
@@ -161,8 +164,8 @@ TIME_FIELDS = frozenset({"event_date", "event_time", "duration_minutes"})
 REAPPROVAL_FIELDS = frozenset(
     {"title", "description", "location", "event_date", "event_time", "duration_minutes"}
 )
-# kayıtlılara haber verilen alanlar
-NOTIFY_FIELDS = frozenset({"title", "location", "event_date", "event_time", "duration_minutes"})
+# kayıtlılara haber verilen alanlar (içerik değişimi yeniden onay kuralıyla aynı küme)
+NOTIFY_FIELDS = REAPPROVAL_FIELDS
 
 
 def _notify_participants(
@@ -205,6 +208,7 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
                 [{"registered": registered}],
             )
     old_cap = e.max_participants
+    before = _content_state(e)
     for k, v in changes.items():
         setattr(e, k, str(v) if k == "gallery_url" and v else v)
     if TIME_FIELDS & changed:
@@ -219,17 +223,52 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
 
         db.flush()
         promote_waiting(db, e)
-    _after_update_notifications(db, user, e, changed)
+    _after_update_notifications(db, user, e, changed, before)
     db.commit()
     return e
 
 
-def _after_update_notifications(db: Session, user: User, e: Event, changed: set[str]) -> None:
-    from app.core.clock import utcnow
+def _content_state(e: Event) -> str:
+    return "|".join(
+        str(x)
+        for x in (
+            e.title,
+            e.description,
+            e.location,
+            e.event_date,
+            e.event_time,
+            e.duration_minutes,
+        )
+    )
+
+
+def _reapproval_applies(db: Session, user: User, e: Event, changed: set[str]) -> bool:
+    """Yeniden onay yalnızca henüz BAŞLAMAMIŞ, katılım (yoklama/sertifika) kaydı olmayan onaylı
+    etkinlikte ve yönetici düzenlemesinde uygulanır (B1/B2): başlamış/bitmiş ya da sertifikalı
+    etkinlik gizlenirse yoklama/sertifika akışı ve silme koruması bozulurdu.
+
+    Kayıtlı/bekleyen öğrencisi olan etkinlik yine yeniden onaya düşer (içerik denetimi); bu
+    kişiler etkinliği görmeye ve yoklamaya devam eder (`get_visible`, `attendance._event`).
+    """
+    return bool(
+        e.is_approved
+        and user.role != "admin"
+        and REAPPROVAL_FIELDS & changed
+        and compute_status(e) == "upcoming"
+        and not repo.has_participation_records(db, event_id=e.id)
+    )
+
+
+def _after_update_notifications(
+    db: Session, user: User, e: Event, changed: set[str], before: str
+) -> None:
     from app.modules.notifications.service import notify
 
-    bucket = utcnow().strftime("%Y%m%d%H")  # aynı saatte tekrarlı düzenleme tek bildirim üretir
-    if NOTIFY_FIELDS & changed:
+    # Yinelenen bildirim anahtarı: eski + yeni içerik özeti (aynı düzenlemenin eşzamanlı
+    # tekrarı tek bildirim üretir; farklı düzenlemeler kaybolmaz) ve dakika (A->B->A->B döngüsü).
+    digest = hashlib.sha1(f"{before}=>{_content_state(e)}".encode()).hexdigest()[:12]
+    minute = utcnow().strftime("%Y%m%d%H%M")
+    if NOTIFY_FIELDS & changed and compute_status(e) != "past":  # bitmiş etkinlik için haber yok
         when = f"{e.event_date:%d.%m.%Y} {e.event_time:%H:%M}"
         _notify_participants(
             db,
@@ -238,9 +277,9 @@ def _after_update_notifications(db: Session, user: User, e: Event, changed: set[
             f"Etkinlik güncellendi: {e.title}",
             f"{when} · {e.location}".strip(" ·"),
             f"/events/{e.id}",
-            key=f"event_updated:{e.id}:{bucket}",
+            key=f"event_updated:{e.id}:{minute}:{digest}",
         )
-    if e.is_approved and user.role != "admin" and REAPPROVAL_FIELDS & changed:
+    if _reapproval_applies(db, user, e, changed):
         # karar: onaylı etkinliğin içeriği yönetici tarafından değişirse yeniden onay gerekir
         e.is_approved = False
         for admin_id in repo.admin_user_ids(db):
@@ -251,7 +290,7 @@ def _after_update_notifications(db: Session, user: User, e: Event, changed: set[
                 f"Onay bekliyor (düzenlendi): {e.title}",
                 "Onaylı etkinlik düzenlendi; yeniden onaylanana kadar herkese açık görünmez.",
                 "/system-admin/events",
-                dedupe_key=f"event_review:{e.id}:{bucket}:{admin_id}",
+                dedupe_key=f"event_review:{e.id}:{minute}:{digest}:{admin_id}",
             )
 
 

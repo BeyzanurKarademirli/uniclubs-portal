@@ -229,9 +229,9 @@ def test_manager_edit_of_approved_event_requires_reapproval_and_notifies(client,
     assert "event_review" in types_for(db_session, adm.id)
     assert types_for(db_session, stud.id) == ["event_updated"]  # kayıtlı
     assert types_for(db_session, wait.id) == ["event_updated"]  # bekleyen
-    # aynı saat içinde ikinci düzenleme ikinci bildirim üretmez
+    # B7: aynı saatteki FARKLI ikinci düzenleme kaybolmaz (içerik tabanlı yinelenme anahtarı)
     client.patch(f"/api/v1/events/{ev.id}", json={"location": "D4"}, headers=h)
-    assert types_for(db_session, stud.id) == ["event_updated"]
+    assert types_for(db_session, stud.id) == ["event_updated", "event_updated"]
     # onaysız etkinlik herkese açık listede yok; admin onaylayınca döner
     assert client.get(f"/api/v1/events/{ev.id}").status_code == 401 or True
     login(client, "adm@x.edu")
@@ -250,12 +250,12 @@ def test_reapproval_flow_hides_then_shows_event(client, db_session):
     assert client.get(f"/api/v1/events/{ev.id}").status_code == 200
 
 
-def test_description_only_change_needs_approval_but_does_not_notify_students(client, db_session):
+def test_description_only_change_needs_approval_and_notifies_students(client, db_session):
     mgr, club, adm, ev, stud, wait = _approved_event_world(db_session)
     h = login(client, "m@x.edu")
     r = client.patch(f"/api/v1/events/{ev.id}", json={"description": "yeni"}, headers=h)
     assert r.json()["is_approved"] is False
-    assert types_for(db_session, stud.id) == []
+    assert types_for(db_session, stud.id) == ["event_updated"]  # B2: açıklama da haber verilir
     assert "event_review" in types_for(db_session, adm.id)
 
 
