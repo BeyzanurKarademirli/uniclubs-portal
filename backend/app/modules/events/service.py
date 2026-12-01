@@ -197,6 +197,9 @@ def delete(db: Session, user: User, event_id: int, request: Request) -> None:
             "Yoklaması veya sertifikası olan etkinlik silinemez; arşivde kalır",
         )
     audit.log(db, user, "event.delete", "event", e.id, e.title, request)
+    from app.core.images import schedule_delete
+
+    schedule_delete(db, e.image)  # dosya commit sonrası silinir
     db.delete(e)
     db.commit()
 

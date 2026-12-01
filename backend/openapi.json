@@ -2713,6 +2713,7 @@
       "required": true,
       "schema": {
        "type": "string",
+       "maxLength": 64,
        "title": "Code"
       }
      }
@@ -2760,6 +2761,7 @@
       "required": true,
       "schema": {
        "type": "string",
+       "maxLength": 64,
        "title": "Code"
       }
      }

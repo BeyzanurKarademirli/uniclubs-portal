@@ -61,6 +61,9 @@ def reject_event(db: Session, admin: User, event_id: int, reason: str, request: 
             reason,
             "/club-admin/events",
         )
+    from app.core.images import schedule_delete
+
+    schedule_delete(db, e.image)  # dosya commit sonrası silinir
     db.delete(e)
     db.commit()
 

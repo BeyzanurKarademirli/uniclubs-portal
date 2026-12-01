@@ -133,3 +133,47 @@ def concurrent_db(tmp_path):
     yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.drop_all(engine)
     engine.dispose()
+
+
+# ---------- ortak test yardımcıları ----------
+def student_of(db, user):
+    from sqlalchemy import select
+
+    from app.modules.auth.models import Student
+
+    return db.scalar(select(Student).where(Student.user_id == user.id))
+
+
+def mk_event(
+    db, club, *, start=None, minutes=60, cap=5, approved=True, title="Atölye", location="A1"
+):
+    """`start` Türkiye yerel saatidir (varsayılan: şimdi + 2 gün)."""
+    from datetime import timedelta
+
+    from app.core.clock import now_tr
+    from app.modules.events.models import Event
+
+    start = start or now_tr() + timedelta(days=2)
+    e = Event(
+        club_id=club.id,
+        title=title,
+        location=location,
+        event_date=start.date(),
+        event_time=start.time().replace(second=0, microsecond=0),
+        duration_minutes=minutes,
+        max_participants=cap,
+        is_approved=approved,
+    )
+    db.add(e)
+    db.commit()
+    return e
+
+
+def png_bytes(size=(50, 50), fmt="PNG", color="red") -> bytes:
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", size, color).save(buf, format=fmt)
+    return buf.getvalue()

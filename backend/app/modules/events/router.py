@@ -116,11 +116,8 @@ async def upload_image(
     user: User = Depends(MGR),
     db: Session = Depends(get_db),
 ):
-    from app.core.images import delete_image, save_image
+    from app.core.images import attach_image, save_image
 
     e = service.get_manageable(db, user, event_id)
-    url = await save_image(file, "events")
-    delete_image(e.image)
-    e.image = url
-    db.commit()
+    attach_image(db, e, "image", await save_image(file, "events"))
     return _with_ratings(db, [e])[0]

@@ -30,7 +30,7 @@ def create(db: Session, admin: User, data: ClubCreate, request: Request) -> Club
     else:
         manager = User(email=email, hashed_password=hash_password(data.manager_password))
         # Yönetici de öğrenci yeteneklerine sahip (yetki matrisi): Student profili otomatik açılır
-        manager.student = Student(full_name=f"{data.name} Yöneticisi", email=email)
+        manager.student = Student(full_name=f"{data.name} Yöneticisi"[:150], email=email)
     manager.role = "club_manager"
     club = Club(
         name=data.name,
@@ -115,6 +115,9 @@ def delete(db: Session, admin: User, club_id: int, request: Request) -> None:
             "Sertifikası olan etkinlikleri bulunan kulüp silinemez; pasifleştirin (is_active)",
         )
     audit.log(db, admin, "club.delete", "club", club.id, club.name, request)
+    from app.core.images import schedule_delete
+
+    schedule_delete(db, *repo.image_urls(db, club.id))  # dosyalar commit sonrası silinir
     if club.manager_id:  # B6: yönetici hesabı yetim kalmaz, öğrenci rolüne döner
         manager = db.get(User, club.manager_id)
         if manager and manager.role == "club_manager":

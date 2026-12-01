@@ -14,6 +14,10 @@ def _drive_only(v):
     return v
 
 
+# makul tarih aralığı: başlangıç + süre hesabı ve yıl sınırı taşmaları (OverflowError) 500 vermesin
+MIN_DATE, MAX_DATE = date(2000, 1, 1), date(2100, 12, 31)
+
+
 class EventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -43,7 +47,7 @@ class EventCreate(InputModel):
     title: str = Field(min_length=2, max_length=200)
     description: str = ""
     location: str = Field(default="", max_length=200)
-    event_date: date
+    event_date: date = Field(ge=MIN_DATE, le=MAX_DATE)
     event_time: time
     duration_minutes: int = Field(default=120, ge=15, le=1440)
     max_participants: int = Field(default=50, ge=1, le=100000)
@@ -59,7 +63,7 @@ class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     description: str | None = None
     location: str | None = Field(default=None, max_length=200)
-    event_date: date | None = None
+    event_date: date | None = Field(default=None, ge=MIN_DATE, le=MAX_DATE)
     event_time: time | None = None
     duration_minutes: int | None = Field(default=None, ge=15, le=1440)
     max_participants: int | None = Field(default=None, ge=1, le=100000)

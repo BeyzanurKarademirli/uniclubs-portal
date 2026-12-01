@@ -102,10 +102,10 @@ def update(db: Session, user: User, ann_id: int, data: AnnouncementUpdate) -> An
 
 
 def delete(db: Session, user: User, ann_id: int) -> None:
-    from app.core.images import delete_image
+    from app.core.images import schedule_delete
 
     a = _editable(db, user, ann_id)
-    delete_image(a.image)
+    schedule_delete(db, a.image)  # dosya commit sonrası silinir
     db.delete(a)
     db.commit()
 

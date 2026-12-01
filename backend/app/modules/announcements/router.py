@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import optional_user, require_role
-from app.core.images import delete_image, save_image
+from app.core.images import attach_image, save_image
 from app.core.pagination import Paging
 from app.core.validation import IdPath, IdQuery
 from app.modules.announcements import service
@@ -71,8 +71,5 @@ async def upload_image(
     db: Session = Depends(get_db),
 ):
     a = service._editable(db, user, ann_id)
-    url = await save_image(file, "announcements")
-    delete_image(a.image)
-    a.image = url
-    db.commit()
+    attach_image(db, a, "image", await save_image(file, "announcements"))
     return a

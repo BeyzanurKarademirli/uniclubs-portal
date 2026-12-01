@@ -119,13 +119,10 @@ async def upload_logo(
     user: User = Depends(require_role("admin", "club_manager")),
     db: Session = Depends(get_db),
 ):
-    from app.core.images import delete_image, save_image
+    from app.core.images import attach_image, save_image
 
     club = service.get_manageable(db, user, club_id)
-    url = await save_image(file, "clubs")
-    delete_image(club.logo)
-    club.logo = url
-    db.commit()
+    attach_image(db, club, "logo", await save_image(file, "clubs"))
     return to_out(db, [club], user)[0]
 
 

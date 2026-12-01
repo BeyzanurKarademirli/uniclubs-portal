@@ -75,6 +75,19 @@ def manager_emails(db: Session, manager_ids: list[int]) -> dict[int, str]:
     }
 
 
+def image_urls(db: Session, club_id: int) -> list[str]:
+    """Kulübün logosu ile etkinlik ve duyuru görselleri (kulüp silinirken dosyalar temizlenir)."""
+    from app.modules.announcements.models import Announcement
+    from app.modules.events.models import Event
+
+    urls = [
+        *db.scalars(select(Club.logo).where(Club.id == club_id)),
+        *db.scalars(select(Event.image).where(Event.club_id == club_id)),
+        *db.scalars(select(Announcement.image).where(Announcement.club_id == club_id)),
+    ]
+    return [u for u in urls if u]
+
+
 def user_by_email(db: Session, email: str):
     from app.modules.auth.models import User
 
