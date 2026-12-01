@@ -6,10 +6,16 @@ Bu dosya, depoda çalışan her Claude oturumunun (Beyza, Meryem ve Dilara'nınk
 | Kişi | GitHub | Alan |
 |---|---|---|
 | Beyza | BeyzanurKarademirli (depo sahibi, admin) | Ön yüzün tamamı (`frontend/`) |
-| Meryem | Meryemtekeli | Backend çekirdeği. İşinin çoğu bitti; rozetleri (M22) alabilir |
-| Dilara | dildasoftware | Kalan backend: mesajlaşma M13, sohbet M15, takvim/.ics M18, galeri M19, analitik M21, hız sınırı M25, dışa aktarma M23; entegrasyon, doküman, sunum |
+| Meryem | Meryemtekeli | Backend çekirdeği. İşinin çoğu bitti. |
+| Dilara | dildasoftware | Kalan backend: mesajlaşma M13, sohbet M15, takvim/.ics M18, galeri M19, analitik M21, rozetler M22, hız sınırı M25, dışa aktarma M23; entegrasyon, doküman, sunum |
 
 Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse küçük ve testli bir PR aç, ilgili kişiyi PR açıklamasında belirt (örnek: #17).
+
+## İlgili mimari karar kayıtları
+
+- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed**. [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
+- Herkese açık AI asistanı güvenliği **Proposed**. [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
+- Bildirim saklama politikası **Proposed**. [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
 
 ## Git ve PR kuralları
 - `main` korumalı: doğrudan push yok, PR zorunlu, CI (backend, backend-postgres, frontend, security) yeşil olmalı. **Onay zorunlu değil**; PR'ı açan kişi CI yeşil olunca kendisi merge eder.
@@ -78,7 +84,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 **Backend'i bekleyenler (Dilara / Meryem):**
 - mesajlar (`/messages`, `/club-admin/messages`, M13)
 - sohbet asistanı (M15)
-- rozetler (M22)
+- rozetler (M22, sorumlu Dilara)
 - analitik (`/club-admin/analytics`, M21) ve dışa aktarma (M23)
 - takvime ekle (.ics, M18)
 
