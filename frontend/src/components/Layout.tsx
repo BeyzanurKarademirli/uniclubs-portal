@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
 import NotificationBell from "./NotificationBell";
+import PageBackground from "./PageBackground";
 
 export default function Layout() {
   const { t } = useTranslation();
@@ -35,6 +36,7 @@ export default function Layout() {
 
   return (
     <>
+      <PageBackground />
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}
       </a>

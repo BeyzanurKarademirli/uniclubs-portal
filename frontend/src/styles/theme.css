@@ -29,8 +29,6 @@
   --color-danger: #ffb3be;
   --color-danger-bg: #c8102e;
   --color-neutral: rgba(255, 255, 255, 0.72);
-  /* Kampüs fotoğrafı gelince: --page-photo: url("/backgrounds/kampus.jpg"); */
-  --page-photo: none;
   --radius: 14px;
   --radius-pill: 999px;
   --space-1: 0.25rem;
@@ -57,16 +55,11 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--color-text);
-  /* Fotoğraf (varsa) bordo bir katmanın altında kalır; yoksa yalnızca degrade görünür */
+  /* Kampüs video/fotoğrafı components/PageBackground'ta; bu degrade yalnızca o yüklenene kadar görünür */
   background-color: var(--brand-ink);
   background-image:
-    linear-gradient(180deg, rgba(61, 0, 15, 0.82) 0%, rgba(36, 0, 10, 0.9) 100%),
-    var(--page-photo),
     radial-gradient(circle at 15% 0%, #8a1030 0%, transparent 55%),
     radial-gradient(circle at 90% 30%, #5a0a1e 0%, transparent 50%);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   overflow-x: hidden;
 }
 
