@@ -57,7 +57,8 @@ def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
 
 
 @router.post("/auth/logout", status_code=204)
-def logout(request: Request, response: Response, _: User = Depends(current_user)):
+def logout(request: Request, response: Response):
+    """Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz)."""
     request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")

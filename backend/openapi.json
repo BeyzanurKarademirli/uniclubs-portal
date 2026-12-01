@@ -93,17 +93,13 @@
      "auth"
     ],
     "summary": "Logout",
+    "description": "Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).",
     "operationId": "logout_api_v1_auth_logout_post",
     "responses": {
      "204": {
       "description": "Successful Response"
      }
-    },
-    "security": [
-     {
-      "OAuth2PasswordBearer": []
-     }
-    ]
+    }
    }
   },
   "/api/v1/users/me": {
@@ -1080,6 +1076,7 @@
      "memberships"
     ],
     "summary": "My Core Applications",
+    "description": "Öğrencinin başvuruları; `club_id` ile yalnızca o kulübünkiler (kulüp sayfası).",
     "operationId": "my_core_applications_api_v1_students_me_core_team_applications_get",
     "security": [
      {
@@ -1087,6 +1084,22 @@
      }
     ],
     "parameters": [
+     {
+      "name": "club_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Club Id"
+      }
+     },
      {
       "name": "page",
       "in": "query",

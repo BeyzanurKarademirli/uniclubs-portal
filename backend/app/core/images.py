@@ -46,7 +46,13 @@ async def save_image(file: UploadFile, subdir: str) -> str:
 
 
 def delete_image(url: str | None) -> None:
+    """Yalnızca kendi görsel klasörümüzdeki dosyayı siler (yol kaçışı engellenir).
+
+    Kök ve hedef aynı biçimde (mutlak, sembolik bağlar çözülmüş) karşılaştırılır; aksi halde
+    göreli MEDIA_DIR'de eski görsel hiç silinmez.
+    """
     if url and url.startswith(URL_PREFIX + "/"):
-        path = images_root() / url[len(URL_PREFIX) + 1 :]
-        if images_root() in path.resolve().parents:
+        root = images_root().resolve()
+        path = (root / url[len(URL_PREFIX) + 1 :]).resolve()
+        if root in path.parents:
             path.unlink(missing_ok=True)

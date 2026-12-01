@@ -75,9 +75,14 @@ def core_list(
 
 @router.get("/students/me/core-team-applications", response_model=Page[MyCoreApplicationOut])
 def my_core_applications(
-    p: Paging, st: Student = Depends(current_student), db: Session = Depends(get_db)
+    club_id: int | None = None,
+    *,
+    p: Paging,
+    st: Student = Depends(current_student),
+    db: Session = Depends(get_db),
 ):
-    items, total = service.my_applications(db, st, p)
+    """Öğrencinin başvuruları; `club_id` ile yalnızca o kulübünkiler (kulüp sayfası)."""
+    items, total = service.my_applications(db, st, p, club_id)
     return Page[MyCoreApplicationOut](items=items, total=total, page=p.page, size=p.size)
 
 

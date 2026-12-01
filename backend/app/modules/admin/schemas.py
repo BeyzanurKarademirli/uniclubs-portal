@@ -1,6 +1,8 @@
 from datetime import date, datetime, time
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+from app.core.patch import blank_to_none
 
 
 class StudentOut(BaseModel):
@@ -37,6 +39,8 @@ class StudentCreate(BaseModel):
     faculty: str = ""
     grade: int | None = Field(default=None, ge=1, le=8)
 
+    _sid = field_validator("student_id")(blank_to_none)
+
 
 class StudentUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
@@ -44,6 +48,8 @@ class StudentUpdate(BaseModel):
     department: str | None = None
     faculty: str | None = None
     grade: int | None = Field(default=None, ge=1, le=8)
+
+    _sid = field_validator("student_id")(blank_to_none)
 
 
 class StudentPage(BaseModel):
