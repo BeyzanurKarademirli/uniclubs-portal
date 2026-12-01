@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import count
 from app.modules.announcements.models import Announcement
-from app.modules.auth.models import Student
+from app.modules.auth.models import Student, User
 from app.modules.clubs.models import Club, MembershipRequest
 from app.modules.events import repository as event_repo
 from app.modules.events.models import Event, EventRating, EventRegistration
@@ -22,7 +22,14 @@ def count_upcoming_events(db: Session, now: datetime) -> int:
 
 
 def count_students(db: Session) -> int:
-    return count(db, select(func.count()).select_from(Student))
+    """B10: yalnızca etkin öğrenci hesapları (silinmiş/anonim ve yönetici profilleri hariç)."""
+    return count(
+        db,
+        select(func.count())
+        .select_from(Student)
+        .join(User, User.id == Student.user_id)
+        .where(User.role == "student", User.is_active.is_(True)),
+    )
 
 
 def my_clubs_stmt(student_id: int):
@@ -42,7 +49,8 @@ def top_rated_events(db: Session):
     rows = db.execute(
         select(Event.id, Event.title, Event.club_id, func.avg(EventRating.score), func.count())
         .join(EventRating, EventRating.event_id == Event.id)
-        .where(Event.is_approved.is_(True))
+        .join(Club, Club.id == Event.club_id)
+        .where(Event.is_approved.is_(True), *_public_clubs())
         .group_by(Event.id)
         .order_by(func.avg(EventRating.score).desc(), func.count().desc(), Event.id)
         .limit(3)
@@ -57,7 +65,10 @@ def popular_events(db: Session):
     rows = db.execute(
         select(Event.id, Event.title, Event.club_id, func.count(EventRegistration.id))
         .join(EventRegistration, EventRegistration.event_id == Event.id)
-        .where(Event.is_approved.is_(True), EventRegistration.status == "registered")
+        .join(Club, Club.id == Event.club_id)
+        .where(
+            Event.is_approved.is_(True), EventRegistration.status == "registered", *_public_clubs()
+        )
         .group_by(Event.id)
         .order_by(func.count(EventRegistration.id).desc(), Event.id)
         .limit(3)
@@ -100,7 +111,11 @@ def popular_clubs(db: Session):
 def slides(db: Session):
     rows = db.scalars(
         select(Announcement)
-        .where(Announcement.is_published.is_(True))
+        .where(
+            Announcement.is_published.is_(True),
+            Announcement.club_id.is_(None)
+            | Announcement.club_id.in_(select(Club.id).where(*_public_clubs())),
+        )
         .order_by(Announcement.published_at.desc(), Announcement.id.desc())
         .limit(20)  # FR-25: slayt en yeni 20 öğeyle sınırlı
     ).all()

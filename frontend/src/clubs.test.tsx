@@ -29,6 +29,8 @@ const ALL = [
 function mockClubs(items = ALL) {
   const calls = mockApi(({ path, query }) => {
     if (path === "/api/v1/users/me") return { status: 401, body: { code: "unauthenticated" } };
+    if (path === "/api/v1/clubs/categories")
+      return { body: [...new Set(items.map((c) => c.category))].sort() };
     if (path !== "/api/v1/clubs") return { status: 404 };
     let r = items;
     if (query.get("category")) r = r.filter((c) => c.category === query.get("category"));

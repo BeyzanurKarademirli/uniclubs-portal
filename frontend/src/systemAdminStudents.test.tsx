@@ -8,14 +8,14 @@ import { mockApi } from "./test/mockApi";
 
 const ADMIN: User = { id: 1, email: "admin@x.edu", role: "admin", full_name: "Admin" };
 
-type S = { id: number; user_id: number; full_name: string; student_id: string | null; department: string; faculty: string; grade: number | null; email: string; year: number | null };
+type S = { id: number; user_id: number; full_name: string; student_id: string | null; department: string; faculty: string; grade: number | null; email: string; year: number | null; role: string };
 const student = (id: number, full_name: string, extra: Partial<S> = {}): S => ({
   id, user_id: id + 10, full_name, student_id: `2021${id}`, department: "CS", faculty: "Engineering",
-  grade: 3, email: `s${id}@x.edu`, year: null, ...extra,
+  grade: 3, email: `s${id}@x.edu`, year: null, role: "student", ...extra,
 });
 
 function mockStudents() {
-  const students = [student(1, "Ayşe Yılmaz"), student(2, "Mehmet Kaya"), student(3, "Admin", { email: "admin@x.edu" })];
+  const students = [student(1, "Ayşe Yılmaz"), student(2, "Mehmet Kaya"), student(3, "Admin", { email: "admin@x.edu", role: "admin" })];
   return mockApi(({ method, path, query, body }) => {
     if (path === "/api/v1/students" && method === "GET") {
       const q = (query.get("q") ?? "").toLowerCase();
@@ -107,8 +107,9 @@ test("öğrenci düzenleme ve silme; öğrenci olmayan hesap silinemez", async (
   expect(await screen.findByText("20212 · EE · Engineering · Year 3")).toBeInTheDocument();
 
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-  await userEvent.click(screen.getByRole("button", { name: "Delete Admin" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Only student accounts can be deleted.");
+  // Yönetici/admin hesaplarında rol rozeti var, silme düğmesi yok (StudentOut.role)
+  expect(screen.getByText("Admin", { selector: ".badge" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Delete Admin" })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Delete Ayşe Yılmaz" }));
   expect(await screen.findByText("Ayşe Yılmaz was deleted.")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Delete Ayşe Yılmaz" })).not.toBeInTheDocument();

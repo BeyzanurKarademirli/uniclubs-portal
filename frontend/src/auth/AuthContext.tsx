@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, unwrap } from "../api/client";
+import { api, ApiError, SESSION_EXPIRED_EVENT, unwrap } from "../api/client";
 
 export type Role = "student" | "club_manager" | "admin";
 
@@ -68,6 +68,13 @@ export function AuthProvider({
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, [initialUser]);
+
+  // Oturum süresi dolarsa kullanıcı çıkarılır; korumalı rota girişe yönlendirir (dönüş adresiyle).
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   const login = useCallback(async (email: string, password: string) => {
     unwrap(await api.POST("/api/v1/auth/login", { body: { email, password } }));

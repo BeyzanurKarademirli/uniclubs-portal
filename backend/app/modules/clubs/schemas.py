@@ -19,6 +19,9 @@ class ClubOut(BaseModel):
     is_recruiting: bool
     is_core_team_recruiting: bool
     website_url: str | None
+    member_count: int = 0
+    is_member: bool | None = None  # giriş yapmış öğrenci için; ziyaretçide null
+    manager_email: str | None = None  # yalnızca sistem yöneticisine dolu
 
 
 class ClubCreate(BaseModel):
@@ -27,7 +30,9 @@ class ClubCreate(BaseModel):
     category: str = "General"
     website_url: HttpUrl | None = None
     manager_email: EmailStr
-    manager_password: str = Field(min_length=8, max_length=72)
+    # Verilirse yeni yönetici hesabı açılır; boş bırakılırsa bu e-postayla kayıtlı
+    # var olan hesap yönetici yapılır (FR-06, B6).
+    manager_password: str | None = Field(default=None, min_length=8, max_length=72)
 
     _chk = field_validator("website_url")(_http_only)
 
@@ -42,6 +47,10 @@ class ClubUpdate(BaseModel):
     is_active: bool | None = None
 
     _chk = field_validator("website_url")(_http_only)
+
+
+class ManagerAssignIn(BaseModel):
+    email: EmailStr
 
 
 class Page(BaseModel):

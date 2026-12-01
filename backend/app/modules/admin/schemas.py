@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime, time
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class StudentOut(BaseModel):
@@ -14,6 +14,18 @@ class StudentOut(BaseModel):
     grade: int | None
     email: str
     year: int | None
+    role: str = "student"  # student | club_manager (B10)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _role(cls, obj):
+        user = getattr(obj, "user", None)
+        if user is not None and not isinstance(obj, dict):
+            return {
+                **{k: getattr(obj, k) for k in cls.model_fields if k != "role"},
+                "role": user.role,
+            }
+        return obj
 
 
 class StudentCreate(BaseModel):
@@ -59,3 +71,52 @@ class AuditPage(BaseModel):
     total: int
     page: int
     size: int
+
+
+class UserCounts(BaseModel):
+    total: int
+    students: int
+    club_managers: int
+    admins: int
+
+
+class ApprovalCounts(BaseModel):
+    total: int
+    approved: int
+    pending: int
+
+
+class RecentRegistration(BaseModel):
+    student: str
+    event: str
+    registered_at: datetime
+
+
+class AdminStats(BaseModel):
+    users: UserCounts
+    clubs: ApprovalCounts
+    events: ApprovalCounts
+    registrations: int
+    attendances: int
+    certificates: int
+    recent_registrations: list[RecentRegistration]
+
+
+class PendingClub(BaseModel):
+    id: int
+    name: str
+    category: str
+
+
+class PendingEvent(BaseModel):
+    id: int
+    title: str
+    club_id: int
+    club_name: str | None = None
+    event_date: date
+    event_time: time
+
+
+class PendingOut(BaseModel):
+    clubs: list[PendingClub]
+    events: list[PendingEvent]

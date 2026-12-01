@@ -52,14 +52,11 @@ export default function ClubListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  // Backend'de kategori listesi ucu yok; mevcut kulüplerden çıkarılır.
+  // Aktif ve onaylı kulüplerin kategorileri (FR-05)
   useEffect(() => {
     api
-      .GET("/api/v1/clubs", { params: { query: { size: 100 } } })
-      .then((r) => {
-        const names = unwrap(r).items.map((c) => c.category);
-        setCategories([...new Set(names)].sort((a, b) => a.localeCompare(b)));
-      })
+      .GET("/api/v1/clubs/categories")
+      .then((r) => setCategories(unwrap(r)))
       .catch(() => setCategories([]));
   }, []);
 

@@ -27,10 +27,13 @@ class RegisterResult:
     position: int | None = None
 
 
-def lock_event(db: Session, event_id: int) -> Event:
-    """Kontenjan yarışına karşı yazma kilidi: işlemin İLK yazma ifadesi olmalı."""
+def lock_event(db: Session, event_id: int, *, joining: bool = False) -> Event:
+    """Kontenjan yarışına karşı yazma kilidi: işlemin İLK yazma ifadesi olmalı.
+
+    `joining`: kayıt/bekleme için kulüp de aktif ve onaylı olmalı (N4); iptal her zaman serbest.
+    """
     e = event_repo.lock(db, event_id)
-    if not e or not e.is_approved:
+    if not e or not e.is_approved or (joining and not event_repo.club_is_public(e)):
         db.rollback()
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
@@ -92,7 +95,7 @@ def _enqueue(db: Session, event_id: int, student_id: int) -> int:
 
 
 def register(db: Session, student: Student, event_id: int) -> RegisterResult:
-    e = lock_event(db, event_id)
+    e = lock_event(db, event_id, joining=True)
     _ensure_open(db, e)
     if repo.active_registration(db, event_id, student.id):
         db.rollback()
@@ -125,7 +128,7 @@ def cancel(db: Session, student: Student, event_id: int) -> list[int]:
 
 
 def join_waitlist(db: Session, student: Student, event_id: int) -> int:
-    e = lock_event(db, event_id)
+    e = lock_event(db, event_id, joining=True)
     _ensure_open(db, e)
     if repo.active_registration(db, event_id, student.id):
         db.rollback()
@@ -160,11 +163,34 @@ def my_registrations(db: Session, student: Student, p: PageParams):
     return paginate_rows(db, repo.my_registrations_stmt(student.id), p)
 
 
-def event_registrations(db: Session, user: User, event_id: int, p: PageParams):
+def event_registrations(
+    db: Session, user: User, event_id: int, p: PageParams, q: str | None = None
+):
     e = event_repo.get(db, event_id)
     if not e:
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     club = event_repo.get_club(db, e.club_id)
     if user.role != "admin" and not (club and club.manager_id == user.id):
         raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
-    return paginate_rows(db, repo.attendees_stmt(event_id), p)
+    rows, total = paginate_rows(db, repo.attendees_stmt(event_id, q), p)
+    return rows, total, repo.registered_count(db, event_id), repo.attended_count(db, event_id)
+
+
+def release_all(db: Session, student: Student) -> list[int]:
+    """Hesap kapanırken (B1, N1): başlamamış etkinliklerdeki kayıtlar iptal edilir, her
+    boşalan koltuk sıradaki bekleyene geçer (FR-17); bekleme sıraları bırakılır.
+
+    Geçmiş kayıtlar ve sertifikalar adsız olarak kalır (§13). Çağıran commit eder.
+    """
+    from app.core.clock import now_tr
+
+    promoted: list[int] = []
+    for reg in repo.upcoming_registrations(db, student.id, now_tr()):
+        e = event_repo.lock(db, reg.event_id)  # kontenjan yarışına karşı satır kilidi
+        reg.status = "cancelled"
+        db.flush()
+        if e is not None:
+            promoted += promote_waiting(db, e)
+    for w in repo.waiting_rows(db, student.id):
+        w.status = "left"
+    return promoted

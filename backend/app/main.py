@@ -1,13 +1,14 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
+from app.core.security import set_access_cookie
 from app.modules.admin.router import router as admin_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
@@ -58,6 +59,15 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
     register_handlers(app)
+
+    @app.middleware("http")
+    async def sliding_session(request: Request, call_next):
+        """Kayan oturum (B3): `current_user` yenilenecek jetonu işaretlediyse çerezi yeniler."""
+        response = await call_next(request)
+        token = getattr(request.state, "renew_token", None)
+        if token and response.status_code < 400:
+            set_access_cookie(response, token)
+        return response
 
     api = APIRouter(prefix="/api/v1")
     api.include_router(auth_router)

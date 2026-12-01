@@ -25,8 +25,9 @@ class MyRegOut(BaseModel):
     event_date: str
     event_time: str
     event_status: str
-    status: str
+    status: str  # registered | waiting (B2)
     attended: bool
+    position: int | None = None  # yalnızca status=waiting ve etkinlik başlamamışken
 
 
 class AttendeeOut(BaseModel):
@@ -34,6 +35,13 @@ class AttendeeOut(BaseModel):
     full_name: str
     department: str
     attended: bool
+
+
+class AttendeePage(Page[AttendeeOut]):
+    """Yoklama ekranı (B8): sayfadan bağımsız toplam kayıtlı ve gelen sayısı."""
+
+    registered_count: int
+    attended_count: int
 
 
 class WaitOut(BaseModel):
@@ -63,38 +71,51 @@ def cancel(event_id: int, st: Student = Depends(current_student), db: Session = 
     service.cancel(db, st, event_id)
 
 
-@router.get("/events/{event_id}/registrations", response_model=Page[AttendeeOut])
+@router.get("/events/{event_id}/registrations", response_model=AttendeePage)
 def attendees(
     event_id: int,
+    q: str | None = None,
+    *,
     p: Paging,
     user: User = Depends(require_role("club_manager", "admin")),
     db: Session = Depends(get_db),
 ):
-    rows, total = service.event_registrations(db, user, event_id, p)
+    """Kayıtlılar; `q` ad, öğrenci numarası veya bölümde arar."""
+    rows, total, registered, attended = service.event_registrations(db, user, event_id, p, q)
     items = [
         AttendeeOut(
             student_id=s.id, full_name=s.full_name, department=s.department, attended=r.attended
         )
         for r, s in rows
     ]
-    return Page[AttendeeOut](items=items, total=total, page=p.page, size=p.size)
+    return AttendeePage(
+        items=items,
+        total=total,
+        page=p.page,
+        size=p.size,
+        registered_count=registered,
+        attended_count=attended,
+    )
 
 
 @router.get("/students/me/registrations", response_model=Page[MyRegOut])
 def mine(p: Paging, st: Student = Depends(current_student), db: Session = Depends(get_db)):
     rows, total = service.my_registrations(db, st, p)
-    items = [
-        MyRegOut(
-            event_id=e.id,
-            title=e.title,
-            event_date=e.event_date.isoformat(),
-            event_time=e.event_time.isoformat(),
-            event_status=compute_status(e),
-            status=r.status,
-            attended=r.attended,
+    items = []
+    for status, attended, position, e in rows:
+        ev_status = compute_status(e)
+        items.append(
+            MyRegOut(
+                event_id=e.id,
+                title=e.title,
+                event_date=e.event_date.isoformat(),
+                event_time=e.event_time.isoformat(),
+                event_status=ev_status,
+                status=status,
+                attended=bool(attended),
+                position=position if status == "waiting" and ev_status == "upcoming" else None,
+            )
         )
-        for r, e in rows
-    ]
     return Page[MyRegOut](items=items, total=total, page=p.page, size=p.size)
 
 

@@ -9,7 +9,9 @@ from app.core.deps import require_role
 from app.core.pagination import PageParams, Paging
 from app.modules.admin import service
 from app.modules.admin.schemas import (
+    AdminStats,
     AuditPage,
+    PendingOut,
     StudentCreate,
     StudentOut,
     StudentPage,
@@ -25,12 +27,12 @@ class RejectIn(BaseModel):
     reason: str = Field(default="", max_length=500)
 
 
-@router.get("/admin/stats")
+@router.get("/admin/stats", response_model=AdminStats)
 def stats(_: User = Depends(ADMIN), db: Session = Depends(get_db)):
     return service.stats(db)
 
 
-@router.get("/admin/pending")
+@router.get("/admin/pending", response_model=PendingOut)
 def pending(_: User = Depends(ADMIN), db: Session = Depends(get_db)):
     return service.pending(db)
 

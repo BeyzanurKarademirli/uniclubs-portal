@@ -37,5 +37,31 @@ def decode_access_token(token: str) -> dict | None:
         return None
 
 
+def needs_renewal(payload: dict) -> bool:
+    """Kayan oturum (B3): ömrünün yarısından azı kalan çerez jetonu yenilenir.
+
+    Böylece etkin kullanıcının oturumu (ör. 3 saat açık kalabilen yoklama ekranı) düşmez;
+    `ACCESS_TOKEN_EXPIRE_MINUTES` boyunca hiç istek atmayan oturum ise sona erer.
+    """
+    exp = payload.get("exp")
+    if not isinstance(exp, int | float):
+        return False
+    left = exp - datetime.now(UTC).timestamp()
+    return left < get_settings().ACCESS_TOKEN_EXPIRE_MINUTES * 60 / 2
+
+
+def set_access_cookie(response, token: str) -> None:
+    s = get_settings()
+    response.set_cookie(
+        ACCESS_COOKIE,
+        token,
+        httponly=True,
+        max_age=s.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        secure=s.is_production,
+        samesite="lax",
+        path="/",
+    )
+
+
 def new_csrf_token() -> str:
     return secrets.token_urlsafe(32)

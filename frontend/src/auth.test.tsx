@@ -199,3 +199,17 @@ test("kayıt QR'ı tekrar okutulursa hata yerine 'kayıtlı' durumu gösterilir"
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Register for this event" })).not.toBeInTheDocument();
 });
+
+test("oturum süresi dolunca (401) kullanıcı girişe yönlendirilir, dönüş adresi korunur", async () => {
+  mockApi(({ path }) =>
+    path === "/api/v1/students/me/registrations"
+      ? { status: 401, body: { code: "unauthenticated", message: "x" } }
+      : { status: 404 },
+  );
+  render(
+    <MemoryRouter initialEntries={["/dashboard"]}>
+      <App initialUser={{ id: 7, email: "s@x.edu", role: "student", full_name: "Öğrenci" }} />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+});

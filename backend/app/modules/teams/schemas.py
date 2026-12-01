@@ -28,6 +28,8 @@ class TeamOut(BaseModel):
     # yalnızca ilan sahibi ve kabul edilenlere dolu gelir (FR-32)
     contact_email: str | None = None
     members: list[str] | None = None
+    is_owner: bool = False  # B7: ön yüz "Sahibi" görünümünü buna göre açar
+    my_request_status: str | None = None  # görüntüleyenin isteği: pending|approved|rejected|null
 
 
 class TeamPage(BaseModel):

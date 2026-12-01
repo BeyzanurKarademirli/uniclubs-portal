@@ -39,6 +39,12 @@ def status_clause(status: str, now: datetime) -> ColumnElement[bool]:
     return Event.ends_at <= now  # past
 
 
+def club_is_public(e: Event) -> bool:
+    """Etkinliğin kulübü aktif ve onaylı mı (N4: pasif kulübün etkinliği herkese görünmez)."""
+    c = e.club
+    return bool(c and c.is_active and c.is_approved)
+
+
 def list_stmt(
     *,
     approved_only: bool,
@@ -50,7 +56,8 @@ def list_stmt(
 ) -> Select[Any]:
     stmt = select(Event)
     if approved_only or archive:
-        stmt = stmt.where(Event.is_approved.is_(True))
+        public_clubs = select(Club.id).where(Club.is_active.is_(True), Club.is_approved.is_(True))
+        stmt = stmt.where(Event.is_approved.is_(True), Event.club_id.in_(public_clubs))
     if archive:
         stmt = stmt.where(status_clause("past", now))
     elif status:
@@ -80,7 +87,13 @@ def count_upcoming_approved(db: Session, now: datetime) -> int:
         db.scalar(
             select(func.count())
             .select_from(Event)
-            .where(Event.is_approved.is_(True), status_clause("upcoming", now))
+            .where(
+                Event.is_approved.is_(True),
+                status_clause("upcoming", now),
+                Event.club_id.in_(
+                    select(Club.id).where(Club.is_active.is_(True), Club.is_approved.is_(True))
+                ),
+            )
         )
         or 0
     )
@@ -116,3 +129,33 @@ def expired_attendance(db: Session, now: datetime) -> list[Event]:
             )
         )
     )
+
+
+def has_participation_records(
+    db: Session, *, event_id: int | None = None, club_id: int | None = None
+) -> bool:
+    """Sertifikası veya işaretli yoklaması olan etkinlik/kulüp var mı (N2)."""
+    from app.modules.certificates.models import Certificate
+    from app.modules.events.models import EventRegistration
+
+    ev = (
+        select(Event.id).where(Event.id == event_id)
+        if event_id
+        else select(Event.id).where(Event.club_id == club_id)
+    )
+    cert = db.scalar(select(Certificate.id).where(Certificate.event_id.in_(ev)).limit(1))
+    if cert:
+        return True
+    return bool(
+        db.scalar(
+            select(EventRegistration.id)
+            .where(EventRegistration.event_id.in_(ev), EventRegistration.attended.is_(True))
+            .limit(1)
+        )
+    )
+
+
+def club_names(db: Session, club_ids: list[int]) -> dict[int, str]:
+    if not club_ids:
+        return {}
+    return {i: n for i, n in db.execute(select(Club.id, Club.name).where(Club.id.in_(club_ids)))}

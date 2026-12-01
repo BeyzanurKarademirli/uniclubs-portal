@@ -12,8 +12,8 @@ const EVENT = { id: 2, club_id: 1, title: "Git Atölyesi", description: "", loca
 const STATS = {
   counts: { clubs: 12, upcoming_events: 5, students: 340 },
   top_rated_events: [{ id: 1, title: "FastAPI Atölyesi", club_id: 1, average_rating: 4.7, rating_count: 3 }],
-  popular_events: [],
-  top_rated_clubs: [],
+  popular_events: [{ id: 2, title: "Git Atölyesi", club_id: 1, registrations: 18 }],
+  top_rated_clubs: [{ id: 1, name: "Yazılım Kulübü", average_rating: 4.6, rating_count: 5 }],
   popular_clubs: [{ id: 1, name: "Yazılım Kulübü", members: 4 }],
   slides: [{ id: 9, title: "Hoş geldiniz!", type: "general", image: null, club_id: null, published_at: "2026-11-29T22:30:00" }],
 };
@@ -50,6 +50,11 @@ test("ana sayfa: istatistik kartları, duyuru slaytı, yaklaşan etkinlikler, ö
   expect(await screen.findByRole("heading", { name: "Git Atölyesi" })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "Rated 4.7 out of 5 by 3 people" })).toBeInTheDocument();
   expect(screen.getByText("4 members")).toBeInTheDocument();
+  // FR-29: dört sıralama da görünür
+  const popular = screen.getByRole("heading", { name: "Most popular events" }).closest("div")!;
+  expect(within(popular).getByText("18 registrations")).toBeInTheDocument();
+  const ratedClubs = screen.getByRole("heading", { name: "Top rated clubs" }).closest("div")!;
+  expect(within(ratedClubs).getByRole("img", { name: "Rated 4.6 out of 5 by 5 people" })).toBeInTheDocument();
   // Ziyaretçide "kulüplerim" yok
   expect(screen.queryByRole("heading", { name: "My clubs" })).not.toBeInTheDocument();
 });

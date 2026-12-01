@@ -18,6 +18,9 @@ const CLUB = {
   is_recruiting: true,
   is_core_team_recruiting: true,
   website_url: "https://yazilim.example.edu",
+  member_count: 12,
+  is_member: null as boolean | null,
+  manager_email: null,
 };
 
 const EVENT = {
@@ -54,11 +57,17 @@ function mockClubBackend(opts: { club?: Partial<typeof CLUB>; member?: boolean }
   let member = opts.member ?? false;
   const apps: { id: number; club_id: number; club_name: string; department: string; status: string; applied_at: string }[] = [];
   const calls = mockApi(({ method, path, query, body }) => {
-    if (path === "/api/v1/clubs/4") return { body: club };
+    // Üyelik kulüp yanıtında gelir (is_member); giriş yoksa null
+    if (path === "/api/v1/clubs/4") return { body: { ...club, is_member: member } };
+    if (path === "/api/v1/clubs/4/meetings")
+      return {
+        body: page([
+          { id: 2, club_id: 4, title: "Dönem planı", meeting_date: "2026-11-10", content: "Hedefler", is_public: true, created_at: "" },
+        ]),
+      };
     if (path === "/api/v1/clubs/99") return { status: 404, body: { code: "not_found", message: "x" } };
     if (path === "/api/v1/events")
       return { body: page(query.get("club_id") === "4" ? [EVENT] : []) };
-    if (path === "/api/v1/students/me/clubs") return { body: page(member ? [club] : []) };
     if (path === "/api/v1/students/me/core-team-applications") return { body: page(apps) };
     if (method === "POST" && path === "/api/v1/clubs/4/join") {
       member = true;
@@ -139,4 +148,12 @@ test("olmayan kulüp için anlaşılır mesaj gösterilir", async () => {
   mockClubBackend();
   renderAt("/clubs/99", null);
   expect(await screen.findByText("This club could not be found.")).toBeInTheDocument();
+});
+
+test("üye sayısı ve herkese açık toplantı özetleri gösterilir (FR-35)", async () => {
+  mockClubBackend();
+  renderAt("/clubs/4", null);
+  expect(await screen.findByText("12 members")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Meeting notes" })).toBeInTheDocument();
+  expect(screen.getByText("2026-11-10 · Dönem planı")).toBeInTheDocument();
 });

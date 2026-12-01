@@ -32,6 +32,7 @@ def to_out_many(db: Session, teams: list[ProjectTeam], viewer: User | None) -> l
     owners = repo.owners(db, {t.owner_id for t in teams})
     members = repo.approved_members(db, [t.id for t in teams])
     me = _student_of(db, viewer)
+    reqs = repo.my_requests(db, me.id, [t.id for t in teams]) if me else {}
     out = []
     for t in teams:
         owner = owners[t.owner_id]
@@ -51,6 +52,8 @@ def to_out_many(db: Session, teams: list[ProjectTeam], viewer: User | None) -> l
             "created_at": t.created_at,
             "contact_email": None,
             "members": None,
+            "is_owner": is_owner,
+            "my_request_status": reqs.get(t.id),
         }
         if is_owner or is_member:  # iletişim bilgisi yalnızca ekibe (FR-31)
             item["contact_email"] = owner.email

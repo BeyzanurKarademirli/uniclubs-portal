@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
-import { api, ApiError, unwrap, type Schemas } from "../api/client";
+import { api, ApiError, unwrap } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import EmptyState from "../components/EmptyState";
 import EventRatings from "../components/EventRatings";
@@ -12,14 +12,15 @@ import { useApiError } from "../hooks/useApiError";
 import { useEvent } from "../hooks/useEvent";
 import { safeUrl, shortTime } from "../utils/format";
 
-/** Öğrencinin bu etkinlikteki durumu. null = öğrenci profili yok / giriş yapılmamış. */
+/** Öğrencinin bu etkinlikteki durumu. null = giriş yapılmamış. */
 type MyStatus =
   | { kind: "none" }
   | { kind: "registered"; attended: boolean }
-  | { kind: "waiting"; position: number };
+  | { kind: "waiting"; position: number | null };
 
 /**
- * Etkinlik detayı (M06-M08, M19): kayıt, iptal, bekleme listesi.
+ * Etkinlik detayı (M06-M09, M18, M19): kayıt, iptal, bekleme listesi, kayıt QR'ı.
+ * Görüntüleyenin durumu ve doluluk etkinlik yanıtında gelir (ek istek yok).
  * Her sayfada tek birincil eylem (Bölüm 14, ilke 2).
  */
 export default function EventDetailPage() {
@@ -29,44 +30,12 @@ export default function EventDetailPage() {
   const location = useLocation();
   const eventId = Number(useParams().id);
   const { event, error: loadError, reload } = useEvent(eventId);
-  const [club, setClub] = useState<Schemas["ClubOut"] | null>(null);
-  const [mine, setMine] = useState<MyStatus | null>(null);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
   const [busy, setBusy] = useState(false);
 
   const path = { params: { path: { event_id: eventId } } };
-
-  const clubId = event?.club_id;
-  useEffect(() => {
-    if (clubId === undefined) return;
-    api
-      .GET("/api/v1/clubs/{club_id}", { params: { path: { club_id: clubId } } })
-      .then((r) => setClub(unwrap(r)))
-      .catch(() => setClub(null));
-  }, [clubId]);
-
-  const loadMine = useCallback(async () => {
-    if (!user) return setMine(null);
-    try {
-      const [regs, wait] = await Promise.all([
-        api.GET("/api/v1/students/me/registrations", { params: { query: { size: 100 } } }).then(unwrap),
-        api.GET("/api/v1/events/{event_id}/waitlist/me", path).then(unwrap),
-      ]);
-      const reg = regs.items.find((r) => r.event_id === eventId);
-      if (reg) setMine({ kind: "registered", attended: reg.attended });
-      else if (wait.position != null) setMine({ kind: "waiting", position: wait.position });
-      else setMine({ kind: "none" });
-    } catch {
-      setMine(null); // ör. öğrenci profili olmayan sistem yöneticisi
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, eventId]);
-
-  useEffect(() => {
-    void loadMine();
-  }, [loadMine]);
 
   async function act(action: () => Promise<string>) {
     setMessage(null);
@@ -78,7 +47,7 @@ export default function EventDetailPage() {
       result = { kind: "error", text: errorText(e) };
     }
     // Mesaj, düğmeler yeni duruma geçtikten sonra gösterilir (ara durumda eski düğme görünmesin)
-    await loadMine();
+    await reload();
     setMessage(result);
     setBusy(false);
   }
@@ -122,6 +91,16 @@ export default function EventDetailPage() {
 
   const gallery = safeUrl(event.gallery_url);
   const upcoming = event.status === "upcoming";
+  const mine: MyStatus | null = !user
+    ? null
+    : event.my_status === "registered"
+      ? { kind: "registered", attended: event.my_attended ?? false }
+      : event.my_status === "waiting"
+        ? { kind: "waiting", position: event.my_position ?? null }
+        : { kind: "none" };
+  const full = event.registered_count >= event.max_participants;
+  // Yoklama ekranı yalnızca bu etkinliğin kulübünün yöneticisine (kulüp paneli rotası)
+  const managesThis = user?.role === "club_manager" && user.managed_club_id === event.club_id;
 
   return (
     <article className="event-detail">
@@ -133,14 +112,16 @@ export default function EventDetailPage() {
 
       <p className="club-card__meta">
         <EventStatusBadge status={event.status} />
+        {!event.is_approved && <StatusBadge status="pending" />}
+        {upcoming && full && mine?.kind !== "registered" && <StatusBadge status="full" />}
         {event.rating_count > 0 && event.average_rating != null && (
           <Stars average={event.average_rating} count={event.rating_count} />
         )}
       </p>
       <h1>{event.title}</h1>
-      {club && (
+      {event.club_name && (
         <p className="event-detail__club">
-          <Link to={`/clubs/${club.id}`}>{club.name}</Link>
+          <Link to={`/clubs/${event.club_id}`}>{event.club_name}</Link>
         </p>
       )}
 
@@ -162,7 +143,12 @@ export default function EventDetailPage() {
         </div>
         <div>
           <dt>{t("eventDetail.capacity")}</dt>
-          <dd>{event.max_participants}</dd>
+          <dd>
+            {t("eventDetail.seats", {
+              registered: event.registered_count,
+              max: event.max_participants,
+            })}
+          </dd>
         </div>
       </dl>
 
@@ -199,7 +185,11 @@ export default function EventDetailPage() {
           </>
         ) : mine?.kind === "waiting" ? (
           <>
-            <StatusBadge status="waiting" position={mine.position} />
+            {mine.position != null ? (
+              <StatusBadge status="waiting" position={mine.position} />
+            ) : (
+              <span className="badge badge--waiting">{t("eventDetail.onWaitlist")}</span>
+            )}
             {upcoming && (
               <button
                 type="button"
@@ -214,15 +204,24 @@ export default function EventDetailPage() {
         ) : mine?.kind === "none" && upcoming ? (
           <div>
             <button type="button" className="btn btn--primary" onClick={register} disabled={busy}>
-              {t("eventDetail.register")}
+              {full ? t("eventDetail.joinWaitlist") : t("eventDetail.register")}
             </button>
             <p className="field-hint">{t("eventRegister.fullHint")}</p>
           </div>
         ) : null}
-        {(user?.role === "club_manager" || user?.role === "admin") && (
+        {managesThis && event.is_approved && (
           <Link to={`/club-admin/events/${eventId}/attendance`} className="btn btn--ghost">
             {t("attendance.manage")}
           </Link>
+        )}
+        {upcoming && event.is_approved && (
+          <a
+            className="btn btn--ghost"
+            href={`/api/v1/events/${eventId}/qr.png`}
+            download={`event-${eventId}-qr.png`}
+          >
+            {t("eventDetail.downloadQr")}
+          </a>
         )}
         {gallery && (
           <a className="btn btn--ghost" href={gallery} target="_blank" rel="noopener noreferrer">

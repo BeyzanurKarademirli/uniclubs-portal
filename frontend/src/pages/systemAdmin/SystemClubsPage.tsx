@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { api, unwrap } from "../../api/client";
+import { api, unwrap, type Schemas } from "../../api/client";
 import { useApiError } from "../../hooks/useApiError";
 import SystemAdminNav from "./SystemAdminNav";
 import { useAllClubs } from "./useClubNames";
@@ -17,9 +17,13 @@ const EMPTY = {
   manager_password: "",
 };
 
+type Club = Schemas["ClubOut"];
+const EMPTY_EDIT = { name: "", category: "", description: "", website_url: "" };
+
 /**
- * Kulüp yönetimi (M03, FR-06): tüm kulüpler (onaysızlar dahil), onaylama, silme ve
- * yönetici hesabıyla birlikte yeni kulüp ekleme (admin eklediği kulüp doğrudan onaylıdır).
+ * Kulüp yönetimi (M03, FR-06, FR-46): tüm kulüpler (pasif/onaysızlar dahil), onaylama,
+ * düzenleme, pasifleştirme, yönetici devri, silme; yeni kulüp ekleme (yeni hesap ya da
+ * kayıtlı bir kullanıcı yönetici olur; admin eklediği kulüp doğrudan onaylıdır).
  */
 export default function SystemClubsPage() {
   const { t } = useTranslation();
@@ -27,6 +31,10 @@ export default function SystemClubsPage() {
   const { clubs, reload } = useAllClubs();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const [existingManager, setExistingManager] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [edit, setEdit] = useState(EMPTY_EDIT);
+  const [transfer, setTransfer] = useState<{ id: number; email: string } | null>(null);
   const [msg, setMsg] = useState<{ kind: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -58,7 +66,7 @@ export default function SystemClubsPage() {
             description: form.description.trim(),
             website_url: form.website_url.trim() || null,
             manager_email: form.manager_email.trim(),
-            manager_password: form.manager_password,
+            manager_password: existingManager ? null : form.manager_password,
           },
         }),
       );
@@ -73,6 +81,64 @@ export default function SystemClubsPage() {
       unwrap(await api.POST("/api/v1/clubs/{club_id}/approve", { params: { path: { club_id: id } } }));
       return t("systemAdmin.clubApproved", { name });
     });
+
+  const startEdit = (c: Club) => {
+    setTransfer(null);
+    setEditing(c.id);
+    setEdit({
+      name: c.name,
+      category: c.category,
+      description: c.description,
+      website_url: c.website_url ?? "",
+    });
+  };
+
+  const saveEdit = (e: FormEvent, c: Club) => {
+    e.preventDefault();
+    void run(async () => {
+      unwrap(
+        await api.PATCH("/api/v1/clubs/{club_id}", {
+          params: { path: { club_id: c.id } },
+          body: {
+            name: edit.name.trim(),
+            category: edit.category.trim() || "General",
+            description: edit.description.trim(),
+            website_url: edit.website_url.trim() || null,
+          },
+        }),
+      );
+      setEditing(null);
+      return t("systemAdmin.clubUpdated", { name: edit.name.trim() });
+    });
+  };
+
+  const toggleActive = (c: Club) =>
+    run(async () => {
+      unwrap(
+        await api.PATCH("/api/v1/clubs/{club_id}", {
+          params: { path: { club_id: c.id } },
+          body: { is_active: !c.is_active },
+        }),
+      );
+      return t(c.is_active ? "systemAdmin.clubDeactivated" : "systemAdmin.clubActivated", {
+        name: c.name,
+      });
+    });
+
+  const saveTransfer = (e: FormEvent, c: Club) => {
+    e.preventDefault();
+    if (!transfer) return;
+    void run(async () => {
+      unwrap(
+        await api.PATCH("/api/v1/clubs/{club_id}/manager", {
+          params: { path: { club_id: c.id } },
+          body: { email: transfer.email.trim() },
+        }),
+      );
+      setTransfer(null);
+      return t("systemAdmin.managerAssigned", { name: c.name, email: transfer.email.trim() });
+    });
+  };
 
   const remove = (id: number, name: string) => {
     if (!window.confirm(t("systemAdmin.clubDeleteConfirm", { name }))) return;
@@ -124,7 +190,17 @@ export default function SystemClubsPage() {
             </label>
             <fieldset className="admin-form__group">
               <legend>{t("systemAdmin.managerAccount")}</legend>
-              <p className="field-hint">{t("systemAdmin.managerHint")}</p>
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={existingManager}
+                  onChange={(e) => setExistingManager(e.target.checked)}
+                />
+                {t("systemAdmin.useExistingAccount")}
+              </label>
+              <p className="field-hint">
+                {existingManager ? t("systemAdmin.existingHint") : t("systemAdmin.managerHint")}
+              </p>
               <label className="field">
                 <span>{t("auth.email")}</span>
                 <input
@@ -135,18 +211,20 @@ export default function SystemClubsPage() {
                   onChange={set("manager_email")}
                 />
               </label>
-              <label className="field">
-                <span>{t("systemAdmin.initialPassword")}</span>
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={72}
-                  autoComplete="new-password"
-                  value={form.manager_password}
-                  onChange={set("manager_password")}
-                />
-              </label>
+              {!existingManager && (
+                <label className="field">
+                  <span>{t("systemAdmin.initialPassword")}</span>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    maxLength={72}
+                    autoComplete="new-password"
+                    value={form.manager_password}
+                    onChange={set("manager_password")}
+                  />
+                </label>
+              )}
             </fieldset>
             <div className="admin-item__actions">
               <button type="submit" className="btn btn--primary" disabled={busy}>
@@ -184,6 +262,85 @@ export default function SystemClubsPage() {
                   )}
                   {!c.is_active && <span className="badge badge--ended">{t("systemAdmin.inactive")}</span>}
                 </p>
+                <p className="field-hint">
+                  {c.manager_email
+                    ? t("systemAdmin.managerIs", { email: c.manager_email })
+                    : t("systemAdmin.noManager")}
+                  {" · "}
+                  {t("home.members", { count: c.member_count })}
+                </p>
+                {editing === c.id && (
+                  <form className="form admin-form" onSubmit={(e) => saveEdit(e, c)}>
+                    <label className="field">
+                      <span>{t("systemAdmin.clubName")}</span>
+                      <input
+                        required
+                        minLength={2}
+                        maxLength={150}
+                        value={edit.name}
+                        onChange={(e) => setEdit({ ...edit, name: e.target.value })}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t("clubs.category")}</span>
+                      <input
+                        maxLength={60}
+                        value={edit.category}
+                        onChange={(e) => setEdit({ ...edit, category: e.target.value })}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>{t("teams.description")}</span>
+                      <textarea
+                        rows={3}
+                        value={edit.description}
+                        onChange={(e) => setEdit({ ...edit, description: e.target.value })}
+                      />
+                    </label>
+                    <label className="field">
+                      <span>
+                        {t("systemAdmin.website")} <small>({t("common.optional")})</small>
+                      </span>
+                      <input
+                        type="url"
+                        placeholder="https://"
+                        value={edit.website_url}
+                        onChange={(e) => setEdit({ ...edit, website_url: e.target.value })}
+                      />
+                    </label>
+                    <div className="admin-item__actions">
+                      <button type="submit" className="btn btn--primary" disabled={busy}>
+                        {t("common.save")}
+                      </button>
+                      <button type="button" className="btn btn--ghost" onClick={() => setEditing(null)}>
+                        {t("common.cancel")}
+                      </button>
+                    </div>
+                  </form>
+                )}
+                {transfer?.id === c.id && (
+                  <form className="form admin-form" onSubmit={(e) => saveTransfer(e, c)}>
+                    <label className="field">
+                      <span>{t("systemAdmin.newManagerEmail")}</span>
+                      <input
+                        type="email"
+                        required
+                        autoComplete="off"
+                        value={transfer.email}
+                        onChange={(e) => setTransfer({ id: c.id, email: e.target.value })}
+                      />
+                    </label>
+                    <p className="field-hint">{t("systemAdmin.transferHint")}</p>
+                    <div className="admin-item__actions">
+                      <button type="submit" className="btn btn--primary" disabled={busy}>
+                        {t("systemAdmin.assignManager")}
+                      </button>
+                      <button type="button" className="btn btn--ghost" onClick={() => setTransfer(null)}>
+                        {t("common.cancel")}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
               <div className="admin-item__actions">
                 {!c.is_approved && (
@@ -196,6 +353,28 @@ export default function SystemClubsPage() {
                     {t("systemAdmin.approve")}
                   </button>
                 )}
+                <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => startEdit(c)}>
+                  {t("systemAdmin.edit")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setEditing(null);
+                    setTransfer({ id: c.id, email: "" });
+                  }}
+                >
+                  {t("systemAdmin.changeManager")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  disabled={busy}
+                  onClick={() => void toggleActive(c)}
+                >
+                  {c.is_active ? t("systemAdmin.deactivate") : t("systemAdmin.activate")}
+                </button>
                 <button
                   type="button"
                   className="btn btn--danger"

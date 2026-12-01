@@ -94,6 +94,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Categories
+         * @description Filtre çubuğu için aktif ve onaylı kulüplerin kategorileri (FR-05).
+         */
+        get: operations["categories_api_v1_clubs_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs": {
         parameters: {
             query?: never;
@@ -163,6 +183,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Assign Manager
+         * @description Kulübe var olan bir hesabı yönetici atar (devretme); eski yönetici öğrenci olur.
+         */
+        patch: operations["assign_manager_api_v1_clubs__club_id__manager_patch"];
         trace?: never;
     };
     "/api/v1/clubs/{club_id}/join": {
@@ -413,7 +453,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Attendees */
+        /**
+         * Attendees
+         * @description Kayıtlılar; `q` ad, öğrenci numarası veya bölümde arar.
+         */
         get: operations["attendees_api_v1_events__event_id__registrations_get"];
         put?: never;
         /** Register */
@@ -658,6 +701,26 @@ export interface paths {
         put?: never;
         /** Post */
         post: operations["post_api_v1_events__event_id__ratings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/ratings/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mine
+         * @description Öğrencinin bu etkinliğe verdiği puan (form mevcut puanla açılır); yoksa null.
+         */
+        get: operations["mine_api_v1_events__event_id__ratings_me_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1087,6 +1150,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminStats */
+        AdminStats: {
+            users: components["schemas"]["UserCounts"];
+            clubs: components["schemas"]["ApprovalCounts"];
+            events: components["schemas"]["ApprovalCounts"];
+            /** Registrations */
+            registrations: number;
+            /** Attendances */
+            attendances: number;
+            /** Certificates */
+            certificates: number;
+            /** Recent Registrations */
+            recent_registrations: components["schemas"]["RecentRegistration"][];
+        };
         /** AnnouncementCreate */
         AnnouncementCreate: {
             /** Title */
@@ -1151,6 +1228,15 @@ export interface components {
             /** Is Published */
             is_published?: boolean | null;
         };
+        /** ApprovalCounts */
+        ApprovalCounts: {
+            /** Total */
+            total: number;
+            /** Approved */
+            approved: number;
+            /** Pending */
+            pending: number;
+        };
         /** AttendeeOut */
         AttendeeOut: {
             /** Student Id */
@@ -1161,6 +1247,24 @@ export interface components {
             department: string;
             /** Attended */
             attended: boolean;
+        };
+        /**
+         * AttendeePage
+         * @description Yoklama ekranı (B8): sayfadan bağımsız toplam kayıtlı ve gelen sayısı.
+         */
+        AttendeePage: {
+            /** Items */
+            items: components["schemas"]["AttendeeOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Registered Count */
+            registered_count: number;
+            /** Attended Count */
+            attended_count: number;
         };
         /** AuditOut */
         AuditOut: {
@@ -1277,7 +1381,7 @@ export interface components {
              */
             manager_email: string;
             /** Manager Password */
-            manager_password: string;
+            manager_password?: string | null;
         };
         /** ClubOut */
         ClubOut: {
@@ -1301,6 +1405,15 @@ export interface components {
             is_core_team_recruiting: boolean;
             /** Website Url */
             website_url: string | null;
+            /**
+             * Member Count
+             * @default 0
+             */
+            member_count: number;
+            /** Is Member */
+            is_member?: boolean | null;
+            /** Manager Email */
+            manager_email?: string | null;
         };
         /** ClubUpdate */
         ClubUpdate: {
@@ -1434,6 +1547,19 @@ export interface components {
              * @default 0
              */
             rating_count: number;
+            /** Club Name */
+            club_name?: string | null;
+            /**
+             * Registered Count
+             * @default 0
+             */
+            registered_count: number;
+            /** My Status */
+            my_status?: string | null;
+            /** My Position */
+            my_position?: number | null;
+            /** My Attended */
+            my_attended?: boolean | null;
         };
         /** EventPage */
         EventPage: {
@@ -1475,6 +1601,29 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HomeCounts */
+        HomeCounts: {
+            /** Clubs */
+            clubs: number;
+            /** Upcoming Events */
+            upcoming_events: number;
+            /** Students */
+            students: number;
+        };
+        /** HomeStats */
+        HomeStats: {
+            counts: components["schemas"]["HomeCounts"];
+            /** Top Rated Events */
+            top_rated_events: components["schemas"]["RatedEvent"][];
+            /** Popular Events */
+            popular_events: components["schemas"]["PopularEvent"][];
+            /** Top Rated Clubs */
+            top_rated_clubs: components["schemas"]["RatedClub"][];
+            /** Popular Clubs */
+            popular_clubs: components["schemas"]["PopularClub"][];
+            /** Slides */
+            slides: components["schemas"]["Slide"][];
+        };
         /** JoinIn */
         JoinIn: {
             /**
@@ -1512,6 +1661,14 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** ManagerAssignIn */
+        ManagerAssignIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
         };
         /** MarkIn */
         MarkIn: {
@@ -1617,6 +1774,8 @@ export interface components {
             status: string;
             /** Attended */
             attended: boolean;
+            /** Position */
+            position?: number | null;
         };
         /** NotifOut */
         NotifOut: {
@@ -1655,17 +1814,6 @@ export interface components {
         Page: {
             /** Items */
             items: components["schemas"]["ClubOut"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
-        };
-        /** Page[AttendeeOut] */
-        Page_AttendeeOut_: {
-            /** Items */
-            items: components["schemas"]["AttendeeOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -1761,6 +1909,63 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PendingClub */
+        PendingClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+        };
+        /** PendingEvent */
+        PendingEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Club Name */
+            club_name?: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /**
+             * Event Time
+             * Format: time
+             */
+            event_time: string;
+        };
+        /** PendingOut */
+        PendingOut: {
+            /** Clubs */
+            clubs: components["schemas"]["PendingClub"][];
+            /** Events */
+            events: components["schemas"]["PendingEvent"][];
+        };
+        /** PopularClub */
+        PopularClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Members */
+            members: number;
+        };
+        /** PopularEvent */
+        PopularEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Registrations */
+            registrations: number;
+        };
         /** Prefs */
         Prefs: {
             /** Email Enabled */
@@ -1802,6 +2007,30 @@ export interface components {
             /** Grade */
             grade?: number | null;
         };
+        /** RatedClub */
+        RatedClub: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Average Rating */
+            average_rating: number;
+            /** Rating Count */
+            rating_count: number;
+        };
+        /** RatedEvent */
+        RatedEvent: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Club Id */
+            club_id: number;
+            /** Average Rating */
+            average_rating: number;
+            /** Rating Count */
+            rating_count: number;
+        };
         /** RatingIn */
         RatingIn: {
             /** Score */
@@ -1838,6 +2067,18 @@ export interface components {
              * Format: date-time
              */
             rated_at: string;
+        };
+        /** RecentRegistration */
+        RecentRegistration: {
+            /** Student */
+            student: string;
+            /** Event */
+            event: string;
+            /**
+             * Registered At
+             * Format: date-time
+             */
+            registered_at: string;
         };
         /** RegOut */
         RegOut: {
@@ -1885,6 +2126,21 @@ export interface components {
              */
             reason: string;
         };
+        /** Slide */
+        Slide: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+            /** Image */
+            image: string | null;
+            /** Club Id */
+            club_id: number | null;
+            /** Published At */
+            published_at: string | null;
+        };
         /** StudentCreate */
         StudentCreate: {
             /**
@@ -1931,6 +2187,11 @@ export interface components {
             email: string;
             /** Year */
             year: number | null;
+            /**
+             * Role
+             * @default student
+             */
+            role: string;
         };
         /** StudentPage */
         StudentPage: {
@@ -2008,6 +2269,13 @@ export interface components {
             contact_email?: string | null;
             /** Members */
             members?: string[] | null;
+            /**
+             * Is Owner
+             * @default false
+             */
+            is_owner: boolean;
+            /** My Request Status */
+            my_request_status?: string | null;
         };
         /** TeamPage */
         TeamPage: {
@@ -2019,6 +2287,17 @@ export interface components {
             page: number;
             /** Size */
             size: number;
+        };
+        /** UserCounts */
+        UserCounts: {
+            /** Total */
+            total: number;
+            /** Students */
+            students: number;
+            /** Club Managers */
+            club_managers: number;
+            /** Admins */
+            admins: number;
         };
         /** UserOut */
         UserOut: {
@@ -2258,12 +2537,34 @@ export interface operations {
             };
         };
     };
+    categories_api_v1_clubs_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
     list_clubs_api_v1_clubs_get: {
         parameters: {
             query?: {
                 category?: string | null;
                 is_recruiting?: boolean | null;
                 q?: string | null;
+                /** @description Yalnızca sistem yöneticisi: pasif/onaysız kulüpleri de getirir */
+                include_inactive?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -2487,6 +2788,41 @@ export interface operations {
             };
         };
     };
+    assign_manager_api_v1_clubs__club_id__manager_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManagerAssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     join_api_v1_clubs__club_id__join_post: {
         parameters: {
             query?: never;
@@ -2649,6 +2985,7 @@ export interface operations {
     core_list_api_v1_clubs__club_id__core_team_applications_get: {
         parameters: {
             query?: {
+                status?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -2780,6 +3117,8 @@ export interface operations {
                 club_id?: number | null;
                 status?: string | null;
                 q?: string | null;
+                /** @description Panel: onay bekleyenleri de getirir (admin ya da kendi kulübünün yöneticisi) */
+                include_pending?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -2845,6 +3184,8 @@ export interface operations {
     archive_api_v1_events_archive_get: {
         parameters: {
             query?: {
+                club_id?: number | null;
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -3038,6 +3379,7 @@ export interface operations {
     attendees_api_v1_events__event_id__registrations_get: {
         parameters: {
             query?: {
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -3055,7 +3397,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_AttendeeOut_"];
+                    "application/json": components["schemas"]["AttendeePage"];
                 };
             };
             /** @description Validation Error */
@@ -3615,6 +3957,37 @@ export interface operations {
             };
         };
     };
+    mine_api_v1_events__event_id__ratings_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list__api_v1_notifications_get: {
         parameters: {
             query?: {
@@ -3755,6 +4128,8 @@ export interface operations {
             query?: {
                 type?: ("school" | "club" | "general" | "core_team") | null;
                 club_id?: number | null;
+                /** @description Panel: taslakları da getirir (admin ya da kendi kulübünün yöneticisi) */
+                include_drafts?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -3962,7 +4337,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["HomeStats"];
                 };
             };
         };
@@ -4014,7 +4389,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AdminStats"];
                 };
             };
         };
@@ -4034,7 +4409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["PendingOut"];
                 };
             };
         };

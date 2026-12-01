@@ -25,20 +25,28 @@ def _manages(db: Session, user: User | None, club_id: int | None) -> bool:
 
 
 def list_(
-    db: Session, user: User | None, p: PageParams, *, type=None, club_id=None
+    db: Session,
+    user: User | None,
+    p: PageParams,
+    *,
+    type=None,
+    club_id=None,
+    include_drafts: bool = False,
 ) -> tuple[list[Announcement], int]:
     stmt = repo.list_stmt(
         role=user.role if user else None,
         user_id=user.id if user else None,
         type=type,
         club_id=club_id,
+        include_drafts=include_drafts,
     )
     return paginate_scalars(db, stmt, p)
 
 
 def get(db: Session, ann_id: int, user: User | None) -> Announcement:
     a = repo.get(db, ann_id)
-    if not a or (not a.is_published and not _manages(db, user, a.club_id)):
+    visible = a and a.is_published and (a.club_id is None or repo.club_is_public(db, a.club_id))
+    if not a or (not visible and not _manages(db, user, a.club_id)):
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     return a
 

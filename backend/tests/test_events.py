@@ -129,11 +129,13 @@ def test_manager_lists_own_pending_events_only_with_club_filter(client, db_sessi
     client.post("/api/v1/events", json=ev(title="Bekleyen B"), headers=hb)
 
     h = login(client, "ma@x.edu")
-    own = client.get(f"/api/v1/events?club_id={a.id}", headers=h).json()
+    assert client.get(f"/api/v1/events?club_id={a.id}", headers=h).json()["total"] == 0  # B4
+    own = client.get(f"/api/v1/events?club_id={a.id}&include_pending=true", headers=h).json()
     assert [e["title"] for e in own["items"]] == ["Bekleyen A"]
     assert own["items"][0]["is_approved"] is False
     # Başka kulübün onaysız etkinliği ve filtresiz genel liste gizli kalır
-    assert client.get(f"/api/v1/events?club_id={b.id}", headers=h).json()["total"] == 0
-    assert client.get("/api/v1/events", headers=h).json()["total"] == 0
+    url_b = f"/api/v1/events?club_id={b.id}&include_pending=true"
+    assert client.get(url_b, headers=h).json()["total"] == 0
+    assert client.get("/api/v1/events?include_pending=true", headers=h).json()["total"] == 0
     client.post("/api/v1/auth/logout", headers=h)
     assert client.get(f"/api/v1/events?club_id={a.id}").json()["total"] == 0

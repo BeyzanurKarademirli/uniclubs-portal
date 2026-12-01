@@ -7,11 +7,12 @@ from app.core.pagination import Page, Paging
 from app.modules.auth.models import Student
 from app.modules.clubs.schemas import ClubOut
 from app.modules.stats import service
+from app.modules.stats.schemas import HomeStats
 
 router = APIRouter(tags=["stats"])
 
 
-@router.get("/stats/home")
+@router.get("/stats/home", response_model=HomeStats)
 def home(db: Session = Depends(get_db)):
     return service.home(db)
 

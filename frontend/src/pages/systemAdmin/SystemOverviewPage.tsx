@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { api, unwrap } from "../../api/client";
+import { api, unwrap, type Schemas } from "../../api/client";
 import { useApiError } from "../../hooks/useApiError";
 import { formatDateTime } from "../../utils/format";
 import PendingEvents from "./PendingEvents";
@@ -11,16 +11,7 @@ import { useAllClubs } from "./useClubNames";
 import "../../styles/admin.css";
 import "./SystemAdmin.css";
 
-/** GET /admin/stats (backend şemasız döndürür; app/modules/admin/service.py). */
-type AdminStats = {
-  users: { total: number; students: number; club_managers: number; admins: number };
-  clubs: { total: number; approved: number; pending: number };
-  events: { total: number; approved: number; pending: number };
-  registrations: number;
-  attendances: number;
-  certificates: number;
-  recent_registrations: { student: string; event: string; registered_at: string }[];
-};
+type AdminStats = Schemas["AdminStats"];
 
 /** Sistem paneli genel bakış (M24): sayılar, onay bekleyenler, son kayıtlar. */
 export default function SystemOverviewPage() {
@@ -34,7 +25,7 @@ export default function SystemOverviewPage() {
   const loadStats = () =>
     api
       .GET("/api/v1/admin/stats")
-      .then((r) => setStats(unwrap(r) as unknown as AdminStats))
+      .then((r) => setStats(unwrap(r)))
       .catch(setError);
 
   useEffect(() => {

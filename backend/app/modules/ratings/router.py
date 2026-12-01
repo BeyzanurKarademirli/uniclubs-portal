@@ -44,6 +44,12 @@ def post(
     return service.rate(db, st, event_id, data.score, data.comment)
 
 
+@router.get("/me", response_model=RatingOut | None)
+def mine(event_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)):
+    """Öğrencinin bu etkinliğe verdiği puan (form mevcut puanla açılır); yoksa null."""
+    return service.my_rating(db, st, event_id)
+
+
 @router.get("", response_model=RatingList)
 def get(event_id: int, p: Paging, db: Session = Depends(get_db)):
     return service.list_ratings(db, event_id, p)

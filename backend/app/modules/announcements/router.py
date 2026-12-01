@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -23,12 +23,17 @@ MGR = require_role("club_manager", "admin")
 def list_(
     type: AnnType | None = None,
     club_id: int | None = None,
+    include_drafts: bool = Query(
+        False, description="Panel: taslakları da getirir (admin ya da kendi kulübünün yöneticisi)"
+    ),
     *,
     p: Paging,
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
 ):
-    items, total = service.list_(db, user, p, type=type, club_id=club_id)
+    items, total = service.list_(
+        db, user, p, type=type, club_id=club_id, include_drafts=include_drafts
+    )
     return AnnouncementPage(items=items, total=total, page=p.page, size=p.size)
 
 

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { api, ApiError, unwrap, uploadImage, type Schemas } from "../../api/client";
 import EmptyState from "../../components/EmptyState";
 import EventStatusBadge from "../../components/EventStatusBadge";
+import StatusBadge from "../../components/StatusBadge";
 import Pager from "../../components/Pager";
 import { useApiError } from "../../hooks/useApiError";
 import { shortTime } from "../../utils/format";
@@ -234,7 +235,7 @@ function Events({ club }: { club: Club }) {
   const load = useCallback(async () => {
     try {
       const r = await api.GET("/api/v1/events", {
-        params: { query: { club_id: club.id, status: status || undefined, page, size: PAGE_SIZE } },
+        params: { query: { club_id: club.id, status: status || undefined, include_pending: true, page, size: PAGE_SIZE } },
       });
       setData(unwrap(r));
       setError(null);
@@ -377,11 +378,16 @@ function Events({ club }: { club: Club }) {
                     </Link>
                     <span className="club-row__meta">
                       {e.event_date} · {shortTime(e.event_time)}
-                      {e.location && ` · ${e.location}`} · {t("clubAdmin.events.capacityShort", { count: e.max_participants })}
+                      {e.location && ` · ${e.location}`} · {t("eventDetail.seats", { registered: e.registered_count, max: e.max_participants })}
                     </span>
                     <span className="club-card__meta">
                       {e.is_approved ? (
-                        <EventStatusBadge status={e.status} />
+                        <>
+                          <EventStatusBadge status={e.status} />
+                          {e.status === "upcoming" && e.registered_count >= e.max_participants && (
+                            <StatusBadge status="full" />
+                          )}
+                        </>
                       ) : (
                         <span className="badge badge--pending">{t("status.pending")}</span>
                       )}
@@ -406,15 +412,18 @@ function Events({ club }: { club: Club }) {
                     >
                       {t("systemAdmin.students.edit")}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn--danger"
-                      disabled={busy}
-                      aria-label={t("clubAdmin.events.deleteLabel", { title: e.title })}
-                      onClick={() => remove(e)}
-                    >
-                      {t("systemAdmin.delete")}
-                    </button>
+                    {/* Geçmiş etkinlik silinmez: yoklama/sertifika kaydı korunur (backend 409) */}
+                    {e.status !== "past" && (
+                      <button
+                        type="button"
+                        className="btn btn--danger"
+                        disabled={busy}
+                        aria-label={t("clubAdmin.events.deleteLabel", { title: e.title })}
+                        onClick={() => remove(e)}
+                      >
+                        {t("systemAdmin.delete")}
+                      </button>
+                    )}
                   </div>
                 </li>
               ),

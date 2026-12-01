@@ -71,6 +71,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - sistem paneli: genel bakış, etkinlik onayları, kulüp yönetimi (#18), `managed_club_id` (#17)
 - sistem paneli: öğrenciler (arama, ekleme, düzenleme, silme) ve denetim kaydı (işlem, hedef, kişi, Türkiye günü tarih filtresi; `utils/format.ts > istanbulDayToUtc`)
 - kulüp paneli: özet (sayılar, üye/çekirdek ekip alımı, kulüp bilgisi), üyeler ve çekirdek ekip başvuruları, etkinlikler (çakışma uyarısı + "yine de kaydet", görsel, yoklama bağlantısı), duyurular (taslak/yayın, görsel), toplantı özetleri
+- denetim düzeltmeleri (`fix/denetim`): oturum düşünce (401) girişe yönlendirme (`api/client.ts > SESSION_EXPIRED_EVENT`), kayıt QR'ı indirme ve doluluk/"Full" rozeti, görüntüleyenin durumu etkinlik yanıtından, puan formu mevcut puanla açılır, panelde bekleme sıraları, ana sayfada dört sıralama, yoklama listesinde arama + sayfalama, kulüp logosu yükleme, kulüp detayında üye sayısı ve toplantı özetleri, sistem panelinde kulüp düzenleme/pasifleştirme/yönetici devri/kayıtlı hesapla kulüp ekleme, öğrenci listesinde rol rozeti
 
 **Sıradaki ön yüz işleri:** backend'i hazır iş kalmadı; aşağıdakiler backend'i bekliyor.
 
@@ -83,12 +84,14 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 
 **PWA:** manifest + ikonlar (`public/icons`, maskable dahil), `public/sw.js` (yalnızca üretimde, `src/pwa.ts`), `offline.html`. `/api` ve `/media` önbelleğe alınmaz; statik dosya stratejisi değişirse `sw.js` içindeki `CACHE` adını artır. Denemek için: `npm run build && npx vite preview` (backend'e proxy var).
 
-**Backend'e önerilen küçük eklemeler:**
-- `EventOut.registered_count` ("Dolu" rozeti ve "12/20" için)
-- `GET /events/{id}/ratings/me` (puan formu mevcut puanla açılsın)
-- `GET /clubs/categories`
-- `/stats/home` ve `/admin/*` için `response_model`
-- `StudentOut.role` (admin ve kulüp yöneticilerinin öğrenci profilleri de `/students`'ta listeleniyor; "Sil" düğmesi onlarda 409 `not_student` alıyor, rol gelirse düğme gizlenebilir)
+**Backend sözleşmesi (fix/denetim ile geldi):**
+- Herkese açık listeler yalnızca onaylı etkinlik, yayımlanmış duyuru, aktif kulüp döndürür. Paneller açıkça ister: `GET /events?include_pending=true`, `GET /announcements?include_drafts=true`, `GET /clubs?include_inactive=true` (admin).
+- `EventOut`: `club_name`, `registered_count`, `my_status` (registered | waiting | null), `my_position`, `my_attended`. Ayrı kayıt/bekleme sorgusu gerekmez.
+- `ClubOut`: `member_count`, `is_member` (ziyaretçide null), `manager_email` (yalnızca admin). `TeamOut`: `is_owner`, `my_request_status`. `StudentOut.role`.
+- `GET /events/{id}/registrations`: `q` araması, yanıtta `registered_count` ve `attended_count`. `/students/me/registrations` bekleme sıralarını da döndürür (`status: waiting`, `position`).
+- Yeni uçlar: `GET /events/{id}/ratings/me`, `GET /clubs/categories`, `PATCH /clubs/{id}/manager {email}`. `POST /clubs` `manager_password` olmadan kayıtlı hesabı yönetici yapar.
+- `/stats/home`, `/admin/stats`, `/admin/pending` artık şemalı (`HomeStats`, `AdminStats`, `PendingOut`); elle tip gerekmez.
+- Yoklaması/sertifikası olan etkinlik ve kulüp silinemez (409 `has_certificates`); hesap silme kişisel veriyi anonimleştirir, kalıcı silmez.
 
 ## Bilinen kararlar
 - Onay zorunluluğu kapalı. Doküman §16, §17, §19'daki inceleme ifadeleri ekip kararıyla olduğu gibi kalıyor; düzeltme önerme.

@@ -91,9 +91,11 @@ def core_apply(db: Session, student: Student, club_id: int, department: str) -> 
     return app
 
 
-def list_applications(db: Session, user: User, club_id: int, p: PageParams):
+def list_applications(
+    db: Session, user: User, club_id: int, p: PageParams, status: str | None = None
+):
     authorize_club(db, user, club_id)
-    rows, total = paginate_rows(db, repo.applications_stmt(club_id), p)
+    rows, total = paginate_rows(db, repo.applications_stmt(club_id, status), p)
     items = [
         {
             "id": a.id,

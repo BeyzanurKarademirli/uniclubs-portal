@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { api, ApiError, unwrap, type Schemas } from "../../api/client";
+import Pager from "../../components/Pager";
 import { useApiError } from "../../hooks/useApiError";
 import { useEvent } from "../../hooks/useEvent";
 import { shortTime } from "../../utils/format";
@@ -11,6 +12,7 @@ import "./AttendancePage.css";
 type Attendee = Schemas["AttendeeOut"];
 
 const LIST_REFRESH_MS = 5000;
+const PAGE_SIZE = 50;
 
 /**
  * Kulüp yöneticisi yoklama ekranı (M09, FR-19/FR-20, ADR-006):
@@ -28,6 +30,11 @@ export default function AttendancePage() {
   const [qr, setQr] = useState<string | null>(null);
   const [refreshEvery, setRefreshEvery] = useState(60);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
+  // Sayaç sayfadan bağımsızdır: backend toplam kayıtlı ve gelen sayısını döndürür (B8)
+  const [counts, setCounts] = useState({ registered: 0, attended: 0, total: 0 });
+  const [page, setPage] = useState(1);
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
@@ -59,20 +66,27 @@ export default function AttendancePage() {
     try {
       const r = unwrap(
         await api.GET("/api/v1/events/{event_id}/registrations", {
-          params: { path: { event_id: eventId }, query: { size: 100 } },
+          params: {
+            path: { event_id: eventId },
+            query: { page, size: PAGE_SIZE, q: query || undefined },
+          },
         }),
       );
       setAttendees(r.items);
+      setCounts({ registered: r.registered_count, attended: r.attended_count, total: r.total });
     } catch (e) {
       setMessage({ kind: "error", text: errorText(e) });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [eventId]);
+  }, [eventId, page, query]);
 
   useEffect(() => {
     void loadToken();
+  }, [loadToken]);
+
+  useEffect(() => {
     void loadAttendees();
-  }, [loadToken, loadAttendees]);
+  }, [loadAttendees]);
 
   // QR yoklama açıkken düzenli yenilenir (token 2 dk geçerli, 60 sn'de bir döner)
   useEffect(() => {
@@ -129,6 +143,7 @@ export default function AttendancePage() {
         list.map((x) => (x.student_id === a.student_id ? { ...x, attended: value } : x)),
       );
     setOne(next);
+    setCounts((c) => ({ ...c, attended: c.attended + (next ? 1 : -1) }));
     setMessage(null);
     try {
       unwrap(
@@ -139,6 +154,7 @@ export default function AttendancePage() {
       );
     } catch (e) {
       setOne(a.attended);
+      setCounts((c) => ({ ...c, attended: c.attended + (next ? -1 : 1) }));
       setMessage({ kind: "error", text: errorText(e) });
     }
   }
@@ -146,7 +162,7 @@ export default function AttendancePage() {
   if (loadError) return <p className="alert alert--error">{errorText(loadError)}</p>;
   if (!event) return <p role="status">{t("common.loading")}</p>;
 
-  const present = attendees.filter((a) => a.attended).length;
+  const totalPages = Math.max(1, Math.ceil(counts.total / PAGE_SIZE));
 
   return (
     <section className="attendance">
@@ -160,8 +176,8 @@ export default function AttendancePage() {
       </p>
 
       <p className="attendance__counter" role="status" aria-live="polite">
-        <span className="attendance__count">{present}</span>
-        <span>/ {attendees.length}</span>
+        <span className="attendance__count">{counts.attended}</span>
+        <span>/ {counts.registered}</span>
         <span className="attendance__count-label">{t("attendance.present")}</span>
       </p>
 
@@ -203,8 +219,32 @@ export default function AttendancePage() {
 
       <section className="panel">
         <h2>{t("attendance.listTitle")}</h2>
+        <form
+          className="filter-bar"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(1);
+            setQuery(q.trim());
+          }}
+        >
+          <label className="field filter-bar__search">
+            <span className="visually-hidden">{t("attendance.search")}</span>
+            <input
+              type="search"
+              value={q}
+              placeholder={t("attendance.search")}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="btn btn--ghost">
+            {t("attendance.searchButton")}
+          </button>
+        </form>
         {attendees.length === 0 ? (
-          <p className="field-hint">{t("attendance.noRegistrations")}</p>
+          <p className="field-hint">
+            {query ? t("attendance.noMatches") : t("attendance.noRegistrations")}
+          </p>
         ) : (
           <ul className="attendance__list">
             {attendees.map((a) => (
@@ -225,6 +265,7 @@ export default function AttendancePage() {
             ))}
           </ul>
         )}
+        <Pager page={page} totalPages={totalPages} onChange={setPage} />
       </section>
 
       <section className="panel">

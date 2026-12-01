@@ -127,7 +127,7 @@ function Announcements({ club }: { club: Club }) {
   const load = useCallback(async () => {
     try {
       setData(
-        unwrap(await api.GET("/api/v1/announcements", { params: { query: { club_id: club.id, page, size: PAGE_SIZE } } })),
+        unwrap(await api.GET("/api/v1/announcements", { params: { query: { club_id: club.id, include_drafts: true, page, size: PAGE_SIZE } } })),
       );
       setError(null);
     } catch (e) {

@@ -5,20 +5,34 @@ from app.core.database import get_db
 from app.core.deps import optional_user, require_role
 from app.core.pagination import Paging
 from app.modules.auth.models import User
+from app.modules.events import repository as repo
 from app.modules.events import service
 from app.modules.events.schemas import EventCreate, EventOut, EventPage, EventUpdate
 from app.modules.ratings.service import stats
+from app.modules.registrations import repository as reg_repo
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
-def _with_ratings(db: Session, events) -> list[EventOut]:
-    st = stats(db, [e.id for e in events])
+def _with_ratings(db: Session, events, viewer: User | None = None) -> list[EventOut]:
+    """Puan, doluluk, kulüp adı ve görüntüleyenin durumu; liste boyutundan bağımsız sorgu sayısı."""
+    ids = [e.id for e in events]
+    st = stats(db, ids)
+    counts = reg_repo.registered_counts(db, ids)
+    names = repo.club_names(db, list({e.club_id for e in events}))
+    sid = reg_repo.student_id_of_user(db, viewer.id) if viewer else None
+    mine = reg_repo.my_statuses(db, sid, ids) if sid else {}
     out = []
     for e in events:
         o = EventOut.model_validate(e)
         o.status = service.status_of(e)  # her okumada hesaplanır; GET hiçbir şey yazmaz
         o.average_rating, o.rating_count = st.get(e.id, (None, 0))
+        o.registered_count = counts.get(e.id, 0)
+        o.club_name = names.get(e.club_id)
+        if e.id in mine:
+            o.my_status, o.my_position, o.my_attended = mine[e.id]
+        if o.my_status == "waiting" and o.status != "upcoming":
+            o.my_position = None  # etkinlik başladı: bekleme listesi kapalı
         out.append(o)
     return out
 
@@ -31,18 +45,30 @@ def list_events(
     club_id: int | None = None,
     status: str | None = Query(None, pattern="^(upcoming|ongoing|past)$"),
     q: str | None = None,
+    include_pending: bool = Query(
+        False,
+        description="Panel: onay bekleyenleri de getirir (admin ya da kendi kulübünün yöneticisi)",
+    ),
     *,
     p: Paging,
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
 ):
-    items, total = service.list_events(db, user, p, club_id=club_id, status=status, q=q)
-    return EventPage(items=_with_ratings(db, items), total=total, page=p.page, size=p.size)
+    items, total = service.list_events(
+        db, user, p, club_id=club_id, status=status, q=q, include_pending=include_pending
+    )
+    return EventPage(items=_with_ratings(db, items, user), total=total, page=p.page, size=p.size)
 
 
 @router.get("/archive", response_model=EventPage)
-def archive(p: Paging, db: Session = Depends(get_db)):
-    items, total = service.list_events(db, None, p, archive=True)
+def archive(
+    club_id: int | None = None,
+    q: str | None = None,
+    *,
+    p: Paging,
+    db: Session = Depends(get_db),
+):
+    items, total = service.list_events(db, None, p, club_id=club_id, q=q, archive=True)
     return EventPage(items=_with_ratings(db, items), total=total, page=p.page, size=p.size)
 
 
@@ -50,7 +76,7 @@ def archive(p: Paging, db: Session = Depends(get_db)):
 def get_event(
     event_id: int, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
 ):
-    return _with_ratings(db, [service.get_visible(db, event_id, user)])[0]
+    return _with_ratings(db, [service.get_visible(db, event_id, user)], user)[0]
 
 
 @router.post("", response_model=EventOut, status_code=201)

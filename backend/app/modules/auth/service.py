@@ -81,20 +81,37 @@ def update_profile(db: Session, user: User, data: ProfileUpdate) -> User:
 
 
 def delete_account(db: Session, user: User) -> None:
-    """KVKK/NFR-15: kişisel veriler anonimleşir; sertifika doğrulama kaydı adsız kalır."""
-    import secrets
+    """KVKK/NFR-15: kişisel veriler anonimleşir; sertifika doğrulama kaydı adsız kalır.
 
+    Başlamamış etkinliklerdeki kayıtlar bırakılır (koltuk sıradakine geçer), bekleme sıraları,
+    kulüp üyelikleri ve başvurular silinir (B1). Geçmiş katılım ve sertifikalar adsız kalır.
+    """
     if user.role == "admin":
         raise AppError(409, "admin_delete", "Sistem yöneticisi hesabı buradan silinemez")
     if repo.has_managed_club(db, user.id):
-        raise AppError(409, "manager_delete", "Önce kulüp yöneticiliği devredilmeli")
+        raise AppError(
+            409,
+            "manager_delete",
+            "Kulüp yöneticisi hesabı silinemez; sistem yöneticisi kulübe yeni yönetici atamalı",
+        )
+    close_account(db, user)
+    db.commit()
+
+
+def close_account(db: Session, user: User) -> None:
+    """Hesabı kapatır (öz-silme ve admin silmesi aynı yolu kullanır; N1). Commit etmez."""
+    import secrets
+
+    from app.modules.registrations.service import release_all
+
     anon = f"deleted-{user.id}@anon.invalid"
     st = repo.get_student_by_user(db, user.id)
     if st:
+        release_all(db, st)
+        repo.drop_club_ties(db, st.id)
         st.full_name, st.student_id, st.email = "Silinmiş Kullanıcı", None, anon
         st.department, st.faculty, st.grade, st.year = "", "", None, None
     repo.anonymize_messages(db, user.id)
     repo.delete_notifications(db, user.id)
     user.email, user.is_active = anon, False
     user.hashed_password = hash_password(secrets.token_urlsafe(32))
-    db.commit()

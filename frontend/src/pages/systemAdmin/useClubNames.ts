@@ -6,7 +6,7 @@ export function useAllClubs() {
   const [clubs, setClubs] = useState<Schemas["ClubOut"][] | null>(null);
   const reload = useCallback(async () => {
     try {
-      setClubs(unwrap(await api.GET("/api/v1/clubs", { params: { query: { size: 100 } } })).items);
+      setClubs(unwrap(await api.GET("/api/v1/clubs", { params: { query: { size: 100, include_inactive: true } } })).items);
     } catch {
       setClubs([]);
     }

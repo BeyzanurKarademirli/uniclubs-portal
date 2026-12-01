@@ -9,7 +9,8 @@ const ADMIN: User = { id: 1, email: "admin@x.edu", role: "admin", full_name: "Ad
 const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, size: 100 });
 const club = (id: number, name: string, extra: Record<string, unknown> = {}) => ({
   id, name, category: "Tech", description: "", logo: null, is_active: true, is_approved: true,
-  is_recruiting: false, is_core_team_recruiting: false, website_url: null, ...extra,
+  is_recruiting: false, is_core_team_recruiting: false, website_url: null, member_count: 0, is_member: false,
+  manager_email: `m${id}@x.edu` as string | null, ...extra,
 });
 
 function mockAdmin() {
@@ -46,7 +47,18 @@ function mockAdmin() {
       clubs.find((c) => c.id === Number(m![1]))!.is_approved = true;
       return { body: {} };
     }
+    m = path.match(/^\/api\/v1\/clubs\/(\d+)\/manager$/);
+    if (m && method === "PATCH") {
+      const c = clubs.find((x) => x.id === Number(m![1]))!;
+      c.manager_email = (body as { email: string }).email;
+      return { body: c };
+    }
     m = path.match(/^\/api\/v1\/clubs\/(\d+)$/);
+    if (m && method === "PATCH") {
+      const c = clubs.find((x) => x.id === Number(m![1]))!;
+      Object.assign(c, body);
+      return { body: c };
+    }
     if (m && method === "DELETE") {
       clubs.splice(clubs.findIndex((c) => c.id === Number(m![1])), 1);
       return { status: 204 };
@@ -129,4 +141,40 @@ test("öğrenci ve kulüp yöneticisi sistem paneline giremez", async () => {
   unmount();
   renderAt("/system-admin/clubs", { id: 3, email: "m@x.edu", role: "club_manager", full_name: "M" });
   expect(await screen.findByRole("heading", { name: "Access denied" })).toBeInTheDocument();
+});
+
+test("kulüpler: pasifleştirme, yönetici devri, düzenleme ve kayıtlı hesapla kulüp ekleme", async () => {
+  const calls = mockAdmin();
+  renderAt("/system-admin/clubs");
+  const soft = (await screen.findByRole("link", { name: "Yazılım Kulübü" })).closest("li")!;
+  expect(within(soft).getByText("Manager: m1@x.edu", { exact: false })).toBeInTheDocument();
+
+  await userEvent.click(within(soft).getByRole("button", { name: "Deactivate" }));
+  expect(await screen.findByText('"Yazılım Kulübü" was deactivated. It is hidden from students.')).toBeInTheDocument();
+  expect(calls.find((c) => c.method === "PATCH" && c.path === "/api/v1/clubs/1")?.body).toEqual({ is_active: false });
+  expect(within(soft).getByRole("button", { name: "Activate" })).toBeInTheDocument();
+
+  await userEvent.click(within(soft).getByRole("button", { name: "Change manager" }));
+  await userEvent.type(within(soft).getByLabelText("New manager's email"), "yeni@x.edu");
+  await userEvent.click(within(soft).getByRole("button", { name: "Assign manager" }));
+  expect(await screen.findByText('yeni@x.edu now manages "Yazılım Kulübü".')).toBeInTheDocument();
+  expect(within(soft).getByText("Manager: yeni@x.edu", { exact: false })).toBeInTheDocument();
+
+  await userEvent.click(within(soft).getByRole("button", { name: "Edit" }));
+  const desc = within(soft).getByLabelText("Description");
+  await userEvent.type(desc, "Kod");
+  await userEvent.click(within(soft).getByRole("button", { name: "Save" }));
+  expect(await screen.findByText('"Yazılım Kulübü" was updated.')).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Add club" }));
+  await userEvent.click(screen.getByRole("checkbox", { name: "Use an existing account" }));
+  expect(screen.queryByLabelText("Initial password")).not.toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText("Club name"), "Müzik Kulübü");
+  await userEvent.type(screen.getByLabelText("Email"), "ogrenci@x.edu");
+  await userEvent.click(screen.getByRole("button", { name: "Create club" }));
+  await screen.findByRole("link", { name: "Müzik Kulübü" });
+  expect(calls.filter((c) => c.method === "POST" && c.path === "/api/v1/clubs").at(-1)?.body).toMatchObject({
+    manager_email: "ogrenci@x.edu",
+    manager_password: null,
+  });
 });

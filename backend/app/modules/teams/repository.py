@@ -82,3 +82,16 @@ def requests_stmt(team_id: int) -> Select[TeamJoinRequest, str]:
         .where(TeamJoinRequest.team_id == team_id)
         .order_by(TeamJoinRequest.applied_at, TeamJoinRequest.id)
     )
+
+
+def my_requests(db: Session, student_id: int, team_ids: list[int]) -> dict[int, str]:
+    from app.modules.teams.models import TeamJoinRequest
+
+    if not team_ids:
+        return {}
+    rows = db.execute(
+        select(TeamJoinRequest.team_id, TeamJoinRequest.status).where(
+            TeamJoinRequest.student_id == student_id, TeamJoinRequest.team_id.in_(team_ids)
+        )
+    ).all()
+    return {t: st for t, st in rows}

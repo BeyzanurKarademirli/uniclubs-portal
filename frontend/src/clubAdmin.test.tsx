@@ -12,13 +12,15 @@ const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, size: 2
 const CLUB = {
   id: 1, name: "Yazılım Kulübü", category: "Tech", description: "Kod", logo: null, is_active: true,
   is_approved: true, is_recruiting: false, is_core_team_recruiting: false, website_url: null,
+  member_count: 2, is_member: false, manager_email: null,
 };
 
 type Ev = Record<string, unknown> & { id: number; title: string; is_approved: boolean };
 const event = (id: number, title: string, extra: Partial<Ev> = {}): Ev => ({
   id, club_id: 1, title, description: "", location: "Salon A", event_date: "2026-12-20", event_time: "14:00:00",
   duration_minutes: 120, status: "upcoming", is_approved: true, max_participants: 50, image: null, gallery_url: null,
-  average_rating: null, rating_count: 0, ...extra,
+  average_rating: null, rating_count: 0, club_name: "Yazılım Kulübü", registered_count: 0, my_status: null,
+  my_position: null, my_attended: null, ...extra,
 });
 
 function mockClub() {
@@ -44,7 +46,10 @@ function mockClub() {
       return { body: club };
     }
     if (path === "/api/v1/clubs/1/members") return { body: page(members) };
-    if (path === "/api/v1/clubs/1/core-team/applications") return { body: page(apps) };
+    if (path === "/api/v1/clubs/1/core-team/applications") {
+      const st = query.get("status");
+      return { body: page(st ? apps.filter((a) => a.status === st) : apps) };
+    }
     let m = path.match(/^\/api\/v1\/core-team\/(\d+)\/(approve|reject)$/);
     if (m) {
       const a = apps.find((x) => x.id === Number(m![1]))!;

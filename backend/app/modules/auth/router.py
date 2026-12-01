@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -6,7 +6,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import current_user, manager_club_id
 from app.core.errors import AppError
-from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, new_csrf_token
+from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, new_csrf_token, set_access_cookie
 from app.modules.auth import repository as repo
 from app.modules.auth import service
 from app.modules.auth.models import User
@@ -44,25 +44,21 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
 @router.post("/auth/login", response_model=UserOut)
 def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
     user, token = service.authenticate(db, data.email, data.password)
-    s = get_settings()
-    secure = s.is_production
+    set_access_cookie(response, token)
     response.set_cookie(
-        ACCESS_COOKIE,
-        token,
-        httponly=True,
-        max_age=s.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        secure=secure,
+        CSRF_COOKIE,
+        new_csrf_token(),
+        httponly=False,
+        secure=get_settings().is_production,
         samesite="lax",
         path="/",
-    )
-    response.set_cookie(
-        CSRF_COOKIE, new_csrf_token(), httponly=False, secure=secure, samesite="lax", path="/"
     )
     return user
 
 
 @router.post("/auth/logout", status_code=204)
-def logout(response: Response, _: User = Depends(current_user)):
+def logout(request: Request, response: Response, _: User = Depends(current_user)):
+    request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
 
@@ -82,8 +78,12 @@ def update_me(
 
 @router.delete("/users/me", status_code=204)
 def delete_me(
-    response: Response, user: User = Depends(current_user), db: Session = Depends(get_db)
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ):
+    request.state.renew_token = None
     service.delete_account(db, user)
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")

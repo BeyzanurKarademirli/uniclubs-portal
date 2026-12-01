@@ -74,3 +74,25 @@ def recent_failures(db: Session, email: str, minutes: int) -> int:
 
 def clear_failures(db: Session, email: str) -> None:
     db.query(LoginAttempt).filter(LoginAttempt.email == email.lower()).delete()
+
+
+def drop_club_ties(db: Session, student_id: int) -> None:
+    """Hesap kapanınca kulüp üyelikleri, çekirdek ekip başvuruları ve ekip istekleri silinir;
+    sahibi olduğu açık ekip ilanları kapanır."""
+    from sqlalchemy import delete, update
+
+    from app.modules.clubs.models import CoreTeamApplication, MembershipRequest
+    from app.modules.teams.models import ProjectTeam, TeamJoinRequest
+
+    db.execute(delete(MembershipRequest).where(MembershipRequest.student_id == student_id))
+    db.execute(delete(CoreTeamApplication).where(CoreTeamApplication.student_id == student_id))
+    db.execute(
+        delete(TeamJoinRequest).where(
+            TeamJoinRequest.student_id == student_id, TeamJoinRequest.status == "pending"
+        )
+    )
+    db.execute(
+        update(ProjectTeam)
+        .where(ProjectTeam.owner_id == student_id, ProjectTeam.status == "open")
+        .values(status="closed")
+    )
