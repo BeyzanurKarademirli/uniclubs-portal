@@ -10,6 +10,7 @@ from app.modules.memberships.schemas import (
     CoreApplicationOut,
     CoreApplyIn,
     MemberOut,
+    MembershipJoinOut,
     MyCoreApplicationOut,
 )
 
@@ -17,7 +18,9 @@ router = APIRouter(tags=["memberships"])
 MGR = require_role("club_manager", "admin")
 
 
-@router.post("/clubs/{club_id}/join", status_code=201)
+@router.post(
+    "/clubs/{club_id}/join", status_code=201, responses={201: {"model": MembershipJoinOut}}
+)
 def join(club_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)):
     service.join(db, st, club_id)
     return {"status": "approved"}

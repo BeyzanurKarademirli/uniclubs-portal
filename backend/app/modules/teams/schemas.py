@@ -43,6 +43,18 @@ class JoinIn(BaseModel):
     message: str = Field(default="", max_length=1000)
 
 
+class TeamJoinPendingOut(BaseModel):
+    status: Literal["pending"]
+
+
+class TeamJoinApprovedOut(BaseModel):
+    status: Literal["approved"]
+
+
+class TeamJoinRejectedOut(BaseModel):
+    status: Literal["rejected"]
+
+
 class JoinRequestOut(BaseModel):
     id: int
     team_id: int

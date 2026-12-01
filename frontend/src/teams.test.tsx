@@ -79,7 +79,8 @@ test("detay (başka öğrenci): katılma isteği gönderir; iletişim bilgisi g�
   const calls = mockApi(({ method, path }) => {
     if (path === "/api/v1/teams/5") return { body: team() };
     if (path === "/api/v1/teams/5/requests") return { status: 403, body: { code: "forbidden", message: "x" } };
-    if (method === "POST" && path === "/api/v1/teams/5/join") return { status: 201, body: {} };
+    if (method === "POST" && path === "/api/v1/teams/5/join")
+      return { status: 201, body: { status: "pending" } };
     return { status: 404 };
   });
   renderAt("/teams/5", OTHER);
@@ -109,7 +110,7 @@ test("detay (ilan sahibi): istekleri onaylar/reddeder, iletişim ve üyeleri gö
       const r = requests.find((x) => x.id === Number(m[1]))!;
       r.status = m[2] === "approve" ? "approved" : "rejected";
       if (r.status === "approved") members.push(r.student_name);
-      return { body: {} };
+      return { body: { status: r.status } };
     }
     if (method === "DELETE" && path === "/api/v1/teams/5") return { status: 204 };
     if (path === "/api/v1/teams") return { body: page([]) };

@@ -1237,6 +1237,53 @@ export interface components {
             /** Pending */
             pending: number;
         };
+        /** AttendanceCloseOut */
+        AttendanceCloseOut: {
+            /**
+             * Certificates Issued
+             * @description Bu işlemde oluşturulan sertifika sayısı, sıfır olabilir.
+             * @example 0
+             */
+            certificates_issued: number;
+        };
+        /** AttendanceMarkOut */
+        AttendanceMarkOut: {
+            /** Attended */
+            attended: boolean;
+            /**
+             * Attended At
+             * @description UTC cinsinden ISO 8601 zaman damgası, saat dilimi eki yok. Kayıt yoksa null.
+             * @example 2026-11-30T11:00:00.123456
+             * @example null
+             */
+            attended_at: string | null;
+        };
+        /** AttendanceOpenOut */
+        AttendanceOpenOut: {
+            /**
+             * Open Until
+             * @description Türkiye yerel saatinde ISO 8601 zaman damgası, saat dilimi eki yok.
+             * @example 2026-11-30T14:30:00
+             */
+            open_until: string;
+        };
+        /** AttendanceTokenOut */
+        AttendanceTokenOut: {
+            /** Token */
+            token: string;
+            /**
+             * Expires In
+             * @description Token geçerlilik süresi (saniye), varsayılan ayar 120.
+             * @example 120
+             */
+            expires_in: number;
+            /**
+             * Refresh Every
+             * @description Token yenileme aralığı (saniye).
+             * @example 60
+             */
+            refresh_every: number;
+        };
         /** AttendeeOut */
         AttendeeOut: {
             /** Student Id */
@@ -1740,6 +1787,14 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** MembershipJoinOut */
+        MembershipJoinOut: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "approved";
+        };
         /** MyCoreApplicationOut */
         MyCoreApplicationOut: {
             /** Id */
@@ -2240,6 +2295,30 @@ export interface components {
              */
             needed_count: number;
         };
+        /** TeamJoinApprovedOut */
+        TeamJoinApprovedOut: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "approved";
+        };
+        /** TeamJoinPendingOut */
+        TeamJoinPendingOut: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "pending";
+        };
+        /** TeamJoinRejectedOut */
+        TeamJoinRejectedOut: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "rejected";
+        };
         /** TeamOut */
         TeamOut: {
             /** Id */
@@ -2287,6 +2366,16 @@ export interface components {
             page: number;
             /** Size */
             size: number;
+        };
+        /** TokenOut */
+        TokenOut: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @constant
+             */
+            token_type: "bearer";
         };
         /** UserCounts */
         UserCounts: {
@@ -2523,7 +2612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["TokenOut"];
                 };
             };
             /** @description Validation Error */
@@ -2840,7 +2929,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MembershipJoinOut"];
                 };
             };
             /** @description Validation Error */
@@ -3619,7 +3708,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "image/png": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3649,7 +3740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AttendanceOpenOut"];
                 };
             };
             /** @description Validation Error */
@@ -3680,7 +3771,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AttendanceCloseOut"];
                 };
             };
             /** @description Validation Error */
@@ -3711,7 +3802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AttendanceTokenOut"];
                 };
             };
             /** @description Validation Error */
@@ -3746,7 +3837,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AttendanceMarkOut"];
                 };
             };
             /** @description Validation Error */
@@ -3782,7 +3873,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AttendanceMarkOut"];
                 };
             };
             /** @description Validation Error */
@@ -3873,9 +3964,16 @@ export interface operations {
             /** @description Successful Response */
             200: {
                 headers: {
+                    /**
+                     * @description Sertifika kodunun ilk sekiz karakterini içeren indirme adı.
+                     * @example attachment; filename="sertifika-01234567.pdf"
+                     */
+                    "Content-Disposition"?: string;
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/pdf": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -4927,7 +5025,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["TeamJoinPendingOut"];
                 };
             };
             /** @description Validation Error */
@@ -4992,7 +5090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["TeamJoinApprovedOut"];
                 };
             };
             /** @description Validation Error */
@@ -5023,7 +5121,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["TeamJoinRejectedOut"];
                 };
             };
             /** @description Validation Error */
