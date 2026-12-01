@@ -49,7 +49,7 @@ def create(db: Session, admin: User, data: ClubCreate, request: Request) -> Club
             "Kulüp adı veya yönetici e-postası zaten kullanılıyor", "duplicate_club"
         ) from None
     audit.log(db, admin, "club.create", "club", club.id, club.name, request)
-    audit.log(db, admin, "manager.assign", "user", manager.id, manager.email, request)
+    audit.log(db, admin, "manager.assign", "user", manager.id, f"user={manager.id}", request)
     db.commit()
     return club
 
@@ -119,7 +119,9 @@ def delete(db: Session, admin: User, club_id: int, request: Request) -> None:
         manager = db.get(User, club.manager_id)
         if manager and manager.role == "club_manager":
             manager.role = "student"
-            audit.log(db, admin, "manager.unassign", "user", manager.id, manager.email, request)
+            audit.log(
+                db, admin, "manager.unassign", "user", manager.id, f"user={manager.id}", request
+            )
     db.delete(club)
     db.commit()
 
@@ -150,13 +152,20 @@ def assign_manager(db: Session, admin: User, club_id: int, email: str, request: 
         old = db.get(User, club.manager_id)
         if old and old.role == "club_manager":
             old.role = "student"
-            audit.log(db, admin, "manager.unassign", "user", old.id, old.email, request)
+            audit.log(db, admin, "manager.unassign", "user", old.id, f"user={old.id}", request)
     if not user.student:  # yetki matrisi: yönetici öğrenci yeteneklerine sahip
         user.student = Student(full_name=user.email.split("@")[0], email=user.email)
     user.role = "club_manager"
     club.manager_id = user.id
     audit.log(
-        db, admin, "manager.assign", "user", user.id, user.email, request, {"club_id": club.id}
+        db,
+        admin,
+        "manager.assign",
+        "user",
+        user.id,
+        f"user={user.id}",
+        request,
+        {"club_id": club.id},
     )
     db.commit()
     return club

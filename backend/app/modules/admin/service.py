@@ -92,7 +92,9 @@ def create_student(db: Session, admin: User, data: StudentCreate, request: Reque
     try:
         db.flush()
         db.add(NotificationPreference(user_id=user.id))
-        audit.log(db, admin, "student.create", "student", user.student.id, email, request)
+        audit.log(
+            db, admin, "student.create", "student", user.student.id, f"user={user.id}", request
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -104,7 +106,7 @@ def update_student(db: Session, admin: User, student_id: int, data: StudentUpdat
     s = get_student(db, student_id)
     for k, v in changes_of(data, nullable=frozenset({"student_id", "grade"})).items():
         setattr(s, k, v)
-    audit.log(db, admin, "student.update", "student", s.id, s.email, request)
+    audit.log(db, admin, "student.update", "student", s.id, f"user={s.user_id}", request)
     try:
         db.commit()
     except IntegrityError:
@@ -120,7 +122,7 @@ def delete_student(db: Session, admin: User, student_id: int, request: Request) 
         raise AppError(409, "not_student", "Yalnızca öğrenci hesapları silinebilir")
     # öz-silmeyle aynı yol (N1): gelecek kayıtlar bırakılır, kişisel veri anonimleşir,
     # sertifika doğrulama kaydı adsız kalır (§13). Kalıcı silme yapılmaz.
-    audit.log(db, admin, "student.delete", "student", s.id, s.email, request)
+    audit.log(db, admin, "student.delete", "student", s.id, f"user={s.user_id}", request)
     from app.modules.auth.service import close_account
 
     close_account(db, user)

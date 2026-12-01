@@ -1,12 +1,13 @@
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import require_role
-from app.core.pagination import PageParams, Paging
+from app.core.pagination import MAX_PAGE, PageParams, Paging
+from app.core.validation import IdPath, IdQuery, InputModel, SearchQ, ShortQ
 from app.modules.admin import service
 from app.modules.admin.schemas import (
     AdminStats,
@@ -23,7 +24,7 @@ router = APIRouter(tags=["admin"])
 ADMIN = require_role("admin")
 
 
-class RejectIn(BaseModel):
+class RejectIn(InputModel):
     reason: str = Field(default="", max_length=500)
 
 
@@ -39,7 +40,7 @@ def pending(_: User = Depends(ADMIN), db: Session = Depends(get_db)):
 
 @router.post("/events/{event_id}/reject", status_code=204)
 def reject_event(
-    event_id: int,
+    event_id: IdPath,
     request: Request,
     data: RejectIn | None = None,
     admin: User = Depends(ADMIN),
@@ -50,12 +51,12 @@ def reject_event(
 
 @router.get("/admin/audit-log", response_model=AuditPage)
 def audit_log(
-    actor_id: int | None = None,
-    action: str | None = None,
-    target_type: str | None = None,
+    actor_id: IdQuery = None,
+    action: ShortQ = None,
+    target_type: ShortQ = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE),
     size: int = Query(50, ge=1, le=200),
     _: User = Depends(ADMIN),
     db: Session = Depends(get_db),
@@ -74,7 +75,7 @@ def audit_log(
 
 @router.get("/students", response_model=StudentPage)
 def list_students(
-    q: str | None = None,
+    q: SearchQ = None,
     *,
     p: Paging,
     _: User = Depends(ADMIN),
@@ -85,7 +86,7 @@ def list_students(
 
 
 @router.get("/students/{student_id}", response_model=StudentOut)
-def get_student(student_id: int, _: User = Depends(ADMIN), db: Session = Depends(get_db)):
+def get_student(student_id: IdPath, _: User = Depends(ADMIN), db: Session = Depends(get_db)):
     return service.get_student(db, student_id)
 
 
@@ -101,7 +102,7 @@ def create_student(
 
 @router.patch("/students/{student_id}", response_model=StudentOut)
 def update_student(
-    student_id: int,
+    student_id: IdPath,
     data: StudentUpdate,
     request: Request,
     admin: User = Depends(ADMIN),
@@ -112,7 +113,7 @@ def update_student(
 
 @router.delete("/students/{student_id}", status_code=204)
 def delete_student(
-    student_id: int,
+    student_id: IdPath,
     request: Request,
     admin: User = Depends(ADMIN),
     db: Session = Depends(get_db),

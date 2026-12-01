@@ -2,15 +2,15 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
+from app.core.middleware import ErrorGuard, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
-from app.core.security import set_access_cookie
 from app.modules.admin.router import router as admin_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
@@ -54,13 +54,6 @@ def _configure_logging() -> None:
         log.propagate = False
 
 
-SECURITY_HEADERS = {
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "DENY",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-}
-
-
 def create_app() -> FastAPI:
     s = get_settings()
     _configure_logging()
@@ -72,6 +65,9 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if s.is_production else "/openapi.json",
     )
+    # add_middleware sonradan ekleneni DIŞA koyar: ErrorGuard en içte, CORS ortada, başlıklar dışta;
+    # 500 yanıtları da CORS ve güvenlik başlıklarıyla döner.
+    app.add_middleware(ErrorGuard)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=s.origins,
@@ -79,27 +75,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
+    app.add_middleware(SessionAndHeaders)
     register_handlers(app)
-
-    @app.middleware("http")
-    async def sliding_session(request: Request, call_next):
-        """Kayan oturum (B3): `current_user` yenilenecek jetonu işaretlediyse çerezi yeniler."""
-        response = await call_next(request)
-        token = getattr(request.state, "renew_token", None)
-        if token and response.status_code < 400:
-            set_access_cookie(response, token)
-        # §13 üretim kontrol listesi: temel güvenlik başlıkları (CSP yalnızca üretimde;
-        # geliştirmedeki Swagger arayüzü dış betik yükler)
-        for k, v in SECURITY_HEADERS.items():
-            response.headers.setdefault(k, v)
-        if s.is_production:
-            response.headers.setdefault(
-                "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
-            )
-            response.headers.setdefault(
-                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
-            )
-        return response
 
     api = APIRouter(prefix="/api/v1")
     api.include_router(auth_router)

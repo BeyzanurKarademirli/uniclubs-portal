@@ -32,7 +32,13 @@ def _send(to: str, subject: str, body: str) -> None:
         log.exception("E-posta gönderilemedi: %s", to)
 
 
+def clean_subject(subject: str) -> str:
+    """Konu satırında CR/LF olamaz (başlık enjeksiyonu; EmailMessage de ValueError verirdi)."""
+    return " ".join(subject.replace("\r", " ").replace("\n", " ").split())
+
+
 def send_async(to: str, subject: str, body: str) -> None:
+    subject = clean_subject(subject)
     if get_settings().EMAIL_BACKEND == "memory":
         _send(to, subject, body)  # testlerde deterministik
     else:

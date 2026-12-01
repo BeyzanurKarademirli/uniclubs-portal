@@ -2,6 +2,8 @@ from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
+from app.core.validation import InputModel, naive_time, url_len
+
 
 def _drive_only(v):
     if v is None:
@@ -36,7 +38,7 @@ class EventOut(BaseModel):
     my_attended: bool | None = None  # my_status=registered iken yoklaması işaretli mi
 
 
-class EventCreate(BaseModel):
+class EventCreate(InputModel):
     club_id: int | None = None  # kulüp yöneticisi için yok sayılır
     title: str = Field(min_length=2, max_length=200)
     description: str = ""
@@ -49,9 +51,11 @@ class EventCreate(BaseModel):
     confirm_conflict: bool = False  # M28: uyarıyı onaylayıp kaydet
 
     _chk = field_validator("gallery_url")(_drive_only)
+    _len = field_validator("gallery_url")(url_len(500))
+    _tz = field_validator("event_time")(naive_time)
 
 
-class EventUpdate(BaseModel):
+class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     description: str | None = None
     location: str | None = Field(default=None, max_length=200)
@@ -63,6 +67,8 @@ class EventUpdate(BaseModel):
     confirm_conflict: bool = False
 
     _chk = field_validator("gallery_url")(_drive_only)
+    _len = field_validator("gallery_url")(url_len(500))
+    _tz = field_validator("event_time")(naive_time)
 
 
 class EventPage(BaseModel):

@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator
 
+from app.core.validation import InputModel, Password, url_len
+
 
 def _http_only(v):
     if v is not None and str(v).split(":", 1)[0] not in ("http", "https"):
@@ -24,32 +26,34 @@ class ClubOut(BaseModel):
     manager_email: str | None = None  # yalnızca sistem yöneticisine dolu
 
 
-class ClubCreate(BaseModel):
+class ClubCreate(InputModel):
     name: str = Field(min_length=2, max_length=150)
     description: str = ""
-    category: str = "General"
+    category: str = Field(default="General", min_length=1, max_length=60)
     website_url: HttpUrl | None = None
     manager_email: EmailStr
     # Verilirse yeni yönetici hesabı açılır; boş bırakılırsa bu e-postayla kayıtlı
     # var olan hesap yönetici yapılır (FR-06, B6).
-    manager_password: str | None = Field(default=None, min_length=8, max_length=72)
+    manager_password: Password | None = Field(default=None, min_length=8, max_length=72)
 
     _chk = field_validator("website_url")(_http_only)
+    _len = field_validator("website_url")(url_len(500))
 
 
-class ClubUpdate(BaseModel):
+class ClubUpdate(InputModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
     description: str | None = None
-    category: str | None = None
+    category: str | None = Field(default=None, min_length=1, max_length=60)
     website_url: HttpUrl | None = None
     is_recruiting: bool | None = None
     is_core_team_recruiting: bool | None = None
     is_active: bool | None = None
 
     _chk = field_validator("website_url")(_http_only)
+    _len = field_validator("website_url")(url_len(500))
 
 
-class ManagerAssignIn(BaseModel):
+class ManagerAssignIn(InputModel):
     email: EmailStr
 
 

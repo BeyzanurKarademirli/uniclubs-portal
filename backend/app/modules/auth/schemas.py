@@ -3,20 +3,21 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.core.patch import blank_to_none
+from app.core.validation import InputModel, Password
 
 
-class RegisterIn(BaseModel):
+class RegisterIn(InputModel):
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
+    password: Password = Field(min_length=8, max_length=72)
     full_name: str = Field(min_length=2, max_length=150)
     student_id: str | None = Field(default=None, max_length=30)
-    department: str = "General"
-    faculty: str = ""
+    department: str = Field(default="General", max_length=100)
+    faculty: str = Field(default="", max_length=100)
 
     _sid = field_validator("student_id")(blank_to_none)
 
 
-class LoginIn(BaseModel):
+class LoginIn(InputModel):
     email: EmailStr
     password: str = Field(max_length=72)
 
@@ -46,10 +47,30 @@ class ProfileOut(BaseModel):
     managed_club_id: int | None = None
 
 
-class ProfileUpdate(BaseModel):
+class ProfileUpdate(InputModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
     email: EmailStr | None = None
+    # e-posta değişimi mevcut parolayı ister (oturum çalınsa da hesap devralınamaz)
+    current_password: str | None = Field(default=None, max_length=72)
     student_id: str | None = Field(default=None, max_length=30)
-    department: str | None = None
-    faculty: str | None = None
+    department: str | None = Field(default=None, max_length=100)
+    faculty: str | None = Field(default=None, max_length=100)
     grade: int | None = Field(default=None, ge=1, le=8)
+
+
+class PasswordChangeIn(InputModel):
+    current_password: str = Field(max_length=72)
+    new_password: Password = Field(min_length=8, max_length=72)
+
+
+class PasswordResetRequestIn(InputModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(InputModel):
+    token: str = Field(min_length=20, max_length=200)
+    new_password: Password = Field(min_length=8, max_length=72)
+
+
+class StatusOut(BaseModel):
+    status: Literal["ok"] = "ok"

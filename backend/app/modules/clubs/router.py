@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import optional_user, require_role
+from app.core.pagination import MAX_PAGE
+from app.core.validation import IdPath, SearchQ, ShortQ
 from app.modules.auth.models import User
 from app.modules.clubs import repository as repo
 from app.modules.clubs import service
@@ -39,13 +41,13 @@ def categories(db: Session = Depends(get_db)):
 
 @router.get("", response_model=Page)
 def list_clubs(
-    category: str | None = None,
+    category: ShortQ = None,
     is_recruiting: bool | None = None,
-    q: str | None = None,
+    q: SearchQ = None,
     include_inactive: bool = Query(
         False, description="Yalnızca sistem yöneticisi: pasif/onaysız kulüpleri de getirir"
     ),
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE),
     size: int = Query(20, ge=1, le=100),
     user: User | None = Depends(optional_user),
     db: Session = Depends(get_db),
@@ -65,7 +67,7 @@ def list_clubs(
 
 @router.get("/{club_id}", response_model=ClubOut)
 def get_club(
-    club_id: int, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
+    club_id: IdPath, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
 ):
     return to_out(db, [service.get_visible(db, club_id, user)], user)[0]
 
@@ -82,7 +84,7 @@ def create_club(
 
 @router.patch("/{club_id}", response_model=ClubOut)
 def update_club(
-    club_id: int,
+    club_id: IdPath,
     data: ClubUpdate,
     user: User = Depends(require_role("admin", "club_manager")),
     db: Session = Depends(get_db),
@@ -92,7 +94,7 @@ def update_club(
 
 @router.post("/{club_id}/approve", response_model=ClubOut)
 def approve_club(
-    club_id: int,
+    club_id: IdPath,
     request: Request,
     admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -102,7 +104,7 @@ def approve_club(
 
 @router.delete("/{club_id}", status_code=204)
 def delete_club(
-    club_id: int,
+    club_id: IdPath,
     request: Request,
     admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -112,7 +114,7 @@ def delete_club(
 
 @router.post("/{club_id}/logo", response_model=ClubOut)
 async def upload_logo(
-    club_id: int,
+    club_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(require_role("admin", "club_manager")),
     db: Session = Depends(get_db),
@@ -129,7 +131,7 @@ async def upload_logo(
 
 @router.patch("/{club_id}/manager", response_model=ClubOut)
 def assign_manager(
-    club_id: int,
+    club_id: IdPath,
     data: ManagerAssignIn,
     request: Request,
     admin: User = Depends(require_role("admin")),

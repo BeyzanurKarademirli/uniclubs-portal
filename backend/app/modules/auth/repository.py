@@ -1,10 +1,11 @@
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.core.database import count
-from app.modules.auth.models import LoginAttempt, Student, User
+from app.core.clock import utcnow
+from app.core.database import count, rows_affected
+from app.modules.auth.models import LoginAttempt, PasswordResetToken, Student, User
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -54,33 +55,86 @@ def delete_notifications(db: Session, user_id: int) -> None:
     db.query(Notification).filter(Notification.user_id == user_id).delete()
 
 
-def record_attempt(db: Session, email: str, success: bool) -> None:
-    db.add(LoginAttempt(email=email.lower(), success=success))
+def record_attempt(db: Session, email: str, success: bool, ip: str | None = None) -> None:
+    db.add(LoginAttempt(email=email.lower(), success=success, ip_address=ip))
 
 
-def recent_failures(db: Session, email: str, minutes: int) -> int:
-    since = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=minutes)
-    return count(
-        db,
+def recent_failures(
+    db: Session, email: str, minutes: int, ip: str | None = None, any_ip: bool = False
+) -> int:
+    """Son `minutes` dakikadaki başarısız deneme sayısı: e-posta + IP çifti (varsayılan) ya da
+    IP'ye bakmadan e-posta başına (`any_ip=True`, dağıtık deneme eşiği)."""
+    since = utcnow() - timedelta(minutes=minutes)
+    stmt = (
         select(func.count())
         .select_from(LoginAttempt)
         .where(
             LoginAttempt.email == email.lower(),
             LoginAttempt.success.is_(False),
             LoginAttempt.attempted_at >= since,
-        ),
+        )
     )
+    if not any_ip:
+        stmt = stmt.where(LoginAttempt.ip_address == ip)  # ip None → IS NULL
+    return count(db, stmt)
 
 
 def clear_failures(db: Session, email: str) -> None:
     db.query(LoginAttempt).filter(LoginAttempt.email == email.lower()).delete()
 
 
+def prune_login_attempts(db: Session, older_than: datetime) -> int:
+    return rows_affected(
+        db.execute(delete(LoginAttempt).where(LoginAttempt.attempted_at < older_than))
+    )
+
+
+# ---------- parola sıfırlama ----------
+def reset_requested_since(db: Session, user_id: int, since: datetime) -> bool:
+    return bool(
+        db.scalar(
+            select(PasswordResetToken.id).where(
+                PasswordResetToken.user_id == user_id, PasswordResetToken.created_at >= since
+            )
+        )
+    )
+
+
+def add_reset_token(db: Session, user_id: int, token_hash: str, expires_at: datetime) -> None:
+    db.add(PasswordResetToken(user_id=user_id, token_hash=token_hash, expires_at=expires_at))
+
+
+def get_reset_token(db: Session, token_hash: str) -> PasswordResetToken | None:
+    return db.scalar(select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash))
+
+
+def consume_reset_token(db: Session, token_id: int, now: datetime) -> bool:
+    """Tek kullanım: yalnızca henüz kullanılmamış jeton tüketilir (eşzamanlı çift kullanım yok)."""
+    r = db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.id == token_id, PasswordResetToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+    return rows_affected(r) == 1
+
+
+def invalidate_reset_tokens(db: Session, user_id: int, now: datetime) -> None:
+    db.execute(
+        update(PasswordResetToken)
+        .where(PasswordResetToken.user_id == user_id, PasswordResetToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+
+
+def purge_reset_tokens(db: Session, older_than: datetime) -> int:
+    return rows_affected(
+        db.execute(delete(PasswordResetToken).where(PasswordResetToken.expires_at < older_than))
+    )
+
+
 def drop_club_ties(db: Session, student_id: int) -> None:
     """Hesap kapanınca kulüp üyelikleri, çekirdek ekip başvuruları ve ekip istekleri silinir;
     sahibi olduğu açık ekip ilanları kapanır."""
-    from sqlalchemy import delete, update
-
     from app.modules.clubs.models import CoreTeamApplication, MembershipRequest
     from app.modules.teams.models import ProjectTeam, TeamJoinRequest
 

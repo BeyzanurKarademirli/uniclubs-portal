@@ -31,6 +31,10 @@ def notify(
 ) -> Notification | None:
     """Tek giriş noktası (ADR-007). Uygulama içi her zaman; e-posta commit SONRASI."""
     assert type in TYPES, type
+    # sütun sınırları (title 200, url 300, dedupe_key 120): uzun etkinlik başlığı + önek
+    # PostgreSQL'de "value too long" ile 500 verirdi
+    title, url = title[:200], url[:300]
+    dedupe_key = dedupe_key[:120] if dedupe_key else dedupe_key
     n = Notification(
         user_id=user_id, type=type, title=title, body=body, url=url, dedupe_key=dedupe_key
     )
@@ -44,6 +48,12 @@ def notify(
         if email:
             db.info.setdefault("pending_emails", []).append((email, title, body))
     return n
+
+
+def queue_email(db: Session, to: str, subject: str, body: str) -> None:
+    """Uygulama içi bildirim olmadan e-posta (ör. parola sıfırlama); commit SONRASI gider,
+    rollback'te atılır (ADR-011). Bildirim tercihine bakmaz: güvenlik postasıdır."""
+    db.info.setdefault("pending_emails", []).append((to, subject, body))
 
 
 @event.listens_for(Session, "after_commit")

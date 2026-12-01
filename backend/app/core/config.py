@@ -1,7 +1,9 @@
+import logging
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Göreli yollar (MEDIA_DIR, SQLite dosyası, .env) çalışma klasörüne değil backend klasörüne
@@ -10,11 +12,29 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
+DEFAULT_SECRET_KEY = "dev-insecure-secret-change-me-32bytes!!"
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]", "0.0.0.0")
+
+
+def _insecure_secret(key: str) -> bool:
+    return key.startswith(("dev-insecure", "degistir")) or len(key) < 32
+
+
+def _public_https(url: str) -> bool:
+    """Üretimde izin verilen kaynak: https ve yerel olmayan (joker `*` yok)."""
+    if not url.startswith("https://"):
+        return False
+    host = url[len("https://") :].split("/", 1)[0].split(":", 1)[0].lower()
+    return bool(host) and host != "*" and "*" not in host and host not in _LOCAL_HOSTS
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
-    ENV: str = "development"
-    SECRET_KEY: str = "dev-insecure-secret-change-me-32bytes!!"
+    # " Production " gibi yazımlar normalize edilir; bilinmeyen değerde uygulama başlamaz
+    # (yanlış yazılan ENV sessizce "geliştirme" davranışına düşmesin).
+    ENV: Literal["development", "production", "test"] = "development"
+    SECRET_KEY: str = DEFAULT_SECRET_KEY
     DATABASE_URL: str = "sqlite:///./uniclubs.db"
     ALLOWED_ORIGINS: str = "http://localhost:5173"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
@@ -34,6 +54,22 @@ class Settings(BaseSettings):
     MAINTENANCE_INTERVAL_SECONDS: int = 60
     LOGIN_MAX_ATTEMPTS: int = 5
     LOGIN_LOCK_MINUTES: int = 15
+    # Aynı e-postaya tüm IP'lerden gelen toplam başarısız deneme eşiği (dağıtık deneme koruması);
+    # asıl kilit e-posta + IP çiftine bağlıdır, böylece başkası hesabı kolayca kilitleyemez.
+    LOGIN_MAX_ATTEMPTS_PER_EMAIL: int = 50
+    # Mutlak oturum ömrü: kayan yenileme bu süreyi aşamaz (saat)
+    SESSION_MAX_HOURS: int = 12
+    PASSWORD_RESET_MINUTES: int = 30
+    BCRYPT_ROUNDS: int = 12  # testlerde 4
+    # Süreç-içi IP bazlı sınırlayıcı (giriş, kayıt, parola sıfırlama); testlerde kapalı.
+    # Çok işçili kurulumda paylaşımlı sınırlayıcı (ör. slowapi + Redis, M25) gerekir.
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_PER_MINUTE: int = 20
+
+    @field_validator("ENV", mode="before")
+    @classmethod
+    def _env_norm(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v
 
     @field_validator("MEDIA_DIR")
     @classmethod
@@ -51,6 +87,23 @@ class Settings(BaseSettings):
                 return prefix + str((BACKEND_DIR / rest).resolve())
         return v
 
+    @model_validator(mode="after")
+    def _production_rules(self) -> "Settings":
+        if self.ENV != "production":
+            return self
+        problems = []
+        if _insecure_secret(self.SECRET_KEY):
+            problems.append("SECRET_KEY varsayılan veya 32 karakterden kısa")
+        if not _public_https(self.FRONTEND_URL):
+            problems.append("FRONTEND_URL https ve yerel olmayan bir adres olmalı")
+        if not self.origins or not all(_public_https(o) for o in self.origins):
+            problems.append("ALLOWED_ORIGINS yalnızca https ve yerel olmayan adresler içermeli")
+        if self.EMAIL_BACKEND == "console":
+            problems.append("EMAIL_BACKEND=console üretimde kullanılamaz (smtp kullanın)")
+        if problems:
+            raise ValueError("Production yapılandırması güvensiz: " + "; ".join(problems))
+        return self
+
     @property
     def is_production(self) -> bool:
         return self.ENV == "production"
@@ -63,10 +116,8 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
-    if s.is_production and (
-        s.SECRET_KEY.startswith(("dev-insecure", "degistir")) or len(s.SECRET_KEY) < 32
-    ):
-        raise RuntimeError(
-            "Production'da varsayılan veya 32 karakterden kısa SECRET_KEY kullanılamaz"
+    if s.SECRET_KEY == DEFAULT_SECRET_KEY:
+        logging.getLogger("uniclubs.config").warning(
+            "Varsayılan SECRET_KEY kullanılıyor: yalnızca yerel geliştirme için güvenlidir"
         )
     return s

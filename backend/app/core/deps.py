@@ -14,6 +14,8 @@ from app.core.security import (
     create_access_token,
     decode_access_token,
     needs_renewal,
+    session_expired,
+    session_start,
 )
 from app.modules.auth.models import User
 
@@ -22,37 +24,73 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 oauth2 = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token", auto_error=False)
 
 
-def current_user(
-    request: Request, db: Session = Depends(get_db), bearer: str | None = Depends(oauth2)
-) -> User:
-    cookie_token = request.cookies.get(ACCESS_COOKIE)
-    token = bearer or cookie_token
-    payload = decode_access_token(token) if token else None
-    if not payload:
-        raise AppError(401, "unauthenticated", "Giriş gerekli")
+MAX_ID = 2**31 - 1  # PostgreSQL INTEGER üst sınırı
+
+
+def user_id_of(payload: dict) -> int | None:
+    """`sub` güvenli ayrıştırılır: ASCII olmayan rakamlar ("²") ve taşan değerler kimliksizdir."""
     sub = str(payload.get("sub", ""))
-    user = db.get(User, int(sub)) if sub.isdigit() else None
-    if not user or not user.is_active:
+    if not (sub.isascii() and sub.isdigit()):
+        return None
+    n = int(sub)
+    return n if 1 <= n <= MAX_ID else None
+
+
+def _resolve_user(request: Request, db: Session, bearer: str | None) -> tuple[User, dict]:
+    """Jetonu çözer ve kullanıcıyı döner; kimlik sorunlarında 401 `unauthenticated`."""
+    token = bearer or request.cookies.get(ACCESS_COOKIE)
+    payload = decode_access_token(token) if token else None
+    if not payload or session_expired(payload):
         raise AppError(401, "unauthenticated", "Giriş gerekli")
+    uid = user_id_of(payload)
+    user = db.get(User, uid) if uid else None
+    if not user or not user.is_active or payload.get("tv", 0) != user.token_version:
+        raise AppError(401, "unauthenticated", "Giriş gerekli")
+    return user, payload
+
+
+def check_csrf(request: Request, bearer: str | None) -> None:
     if not bearer and request.method not in SAFE_METHODS:  # yalnızca çerez oturumunda CSRF
         cookie = request.cookies.get(CSRF_COOKIE)
         header = request.headers.get(CSRF_HEADER)
         if not cookie or not header or not secrets.compare_digest(cookie, header):
             raise AppError(403, "csrf_failed", "CSRF doğrulaması başarısız")
+
+
+def _mark_renewal(request: Request, user: User, payload: dict, bearer: str | None) -> None:
     if not bearer and needs_renewal(payload):  # kayan oturum: yanıtta çerez yenilenir (main.py)
-        request.state.renew_token = create_access_token(user.id, user.role)
+        request.state.renew_token = create_access_token(
+            user.id,
+            user.role,
+            token_version=user.token_version,
+            orig_iat=session_start(payload),
+        )
+
+
+def current_user(
+    request: Request, db: Session = Depends(get_db), bearer: str | None = Depends(oauth2)
+) -> User:
+    user, payload = _resolve_user(request, db, bearer)
+    check_csrf(request, bearer)
+    _mark_renewal(request, user, payload, bearer)
     return user
 
 
 def optional_user(
     request: Request, db: Session = Depends(get_db), bearer: str | None = Depends(oauth2)
 ) -> User | None:
+    """Giriş isteğe bağlı uçlar için (herkese açık GET'ler). Yalnızca kimlik hatası (geçersiz/
+    süresi dolmuş/iptal edilmiş jeton) ziyaretçi sayılır; CSRF hatası yutulmaz. Yazma
+    uçlarında kullanılmaz (tests/test_security_hardening.py bunu sabitler)."""
     if not (bearer or request.cookies.get(ACCESS_COOKIE)):
         return None
     try:
-        return current_user(request, db, bearer)
+        user, payload = _resolve_user(request, db, bearer)
     except AppError:
         return None
+    check_csrf(request, bearer)
+    _mark_renewal(request, user, payload, bearer)
+    return user
 
 
 def require_role(*roles: str):
