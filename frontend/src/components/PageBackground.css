@@ -1,0 +1,25 @@
+/* Sabit kampüs arka planı: fotoğraf / video + okunurluk için bordo katman.
+   body arka planı yerine sabit katman kullanılır (iOS'ta background-attachment: fixed çalışmaz). */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--brand-ink);
+}
+.page-bg__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.page-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(74, 0, 18, 0.7) 0%, rgba(40, 0, 11, 0.86) 100%),
+    radial-gradient(circle at 50% 0%, rgba(128, 0, 32, 0.35), transparent 60%);
+}

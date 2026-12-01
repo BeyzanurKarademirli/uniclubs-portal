@@ -6,7 +6,7 @@
   width: 44px;
   height: 44px;
   color: #fff;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
 }
 .bell:hover,
 .bell:focus-visible {
@@ -20,8 +20,8 @@
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: #fff;
-  color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--brand-ink);
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 18px;

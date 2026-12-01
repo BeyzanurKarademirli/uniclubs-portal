@@ -6,8 +6,15 @@
  *  - Diğer statik dosyalar (ikonlar, manifest): önce ağ, yoksa önbellek.
  * Yeni sürümde CACHE adını değiştirmek yeterli; eski önbellekler activate'te silinir.
  */
-const CACHE = "uniclubs-v1";
-const PRECACHE = ["/", "/offline.html", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png"];
+const CACHE = "uniclubs-v2";
+const PRECACHE = [
+  "/",
+  "/offline.html",
+  "/manifest.webmanifest",
+  "/icons/icon.svg",
+  "/icons/icon-192.png",
+  "/backgrounds/kampus.jpg",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -41,6 +48,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) return;
+  // Arka plan videosu parça parça (206) gelir ve önbelleğe konamaz; tarayıcı kendi yönetir.
+  if (request.destination === "video" || /\.(mp4|webm)$/.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
     // SPA: her rota aynı index.html'i kullanır; güncel kabuk "/" anahtarıyla saklanır.
