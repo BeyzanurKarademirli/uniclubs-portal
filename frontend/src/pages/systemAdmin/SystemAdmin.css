@@ -15,6 +15,9 @@
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  background: var(--color-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 .kpi-grid--admin .kpi__value {
   font-size: 1.5rem;

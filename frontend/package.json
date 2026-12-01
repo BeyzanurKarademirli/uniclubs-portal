@@ -13,6 +13,7 @@
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
+    "@fontsource/inter": "5.2.5",
     "i18next": "^27.2.10",
     "openapi-fetch": "^0.17.0",
     "qrcode": "^1.5.4",

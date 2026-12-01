@@ -38,10 +38,11 @@ export default function Layout() {
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}
       </a>
-      <header className="site-header">
+      <header className={`site-header${links.length > 7 ? " site-header--long" : ""}`}>
         <div className="container site-header__bar">
-          <Link to="/" className="brand">
-            {t("app.name")}
+          <Link to="/" className="brand" aria-label={t("app.name")}>
+            <img className="brand__mark" src="/icons/icon.svg" alt="" width={40} height={40} />
+            <span className="brand__text">{t("app.name")}</span>
           </Link>
           <div className="site-header__tools">
             {user && <NotificationBell />}
@@ -71,9 +72,19 @@ export default function Layout() {
             </ul>
             <div className="site-nav__auth">
               {user ? (
-                <button type="button" className="btn btn--ghost" onClick={() => void logout()}>
-                  {t("nav.logout")}
-                </button>
+                <>
+                  {user.full_name && (
+                    <span className="user-pill">
+                      <span className="user-pill__greeting">{t("nav.greeting")}</span>
+                      <Link to="/profile" className="user-pill__name">
+                        {user.full_name.split(" ")[0]}
+                      </Link>
+                    </span>
+                  )}
+                  <button type="button" className="btn btn--ghost" onClick={() => void logout()}>
+                    {t("nav.logout")}
+                  </button>
+                </>
               ) : (
                 <>
                   <Link to="/login" className="btn btn--ghost">
