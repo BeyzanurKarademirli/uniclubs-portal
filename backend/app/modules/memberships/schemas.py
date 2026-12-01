@@ -1,8 +1,13 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from app.modules.clubs.models import CORE_TEAM_DEPARTMENTS  # noqa: F401
+
+
+class MembershipJoinOut(BaseModel):
+    status: Literal["approved"]
 
 
 class MemberOut(BaseModel):

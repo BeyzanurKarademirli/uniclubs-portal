@@ -5,6 +5,12 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import current_student, require_role
 from app.modules.attendance import service
+from app.modules.attendance.schemas import (
+    AttendanceCloseOut,
+    AttendanceMarkOut,
+    AttendanceOpenOut,
+    AttendanceTokenOut,
+)
 from app.modules.auth.models import Student, User
 
 router = APIRouter(prefix="/events/{event_id}", tags=["attendance"])
@@ -19,12 +25,12 @@ class MarkIn(BaseModel):
     attended: bool
 
 
-@router.get("/qr.png", response_class=Response)
+@router.get("/qr.png", response_class=Response, responses={200: {"content": {"image/png": {}}}})
 def registration_qr(event_id: int):
     return Response(service.registration_qr_png(event_id), media_type="image/png")
 
 
-@router.post("/attendance/open")
+@router.post("/attendance/open", responses={200: {"model": AttendanceOpenOut}})
 def open_(
     event_id: int, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
@@ -32,14 +38,14 @@ def open_(
     return {"open_until": e.attendance_open_until}
 
 
-@router.post("/attendance/close")
+@router.post("/attendance/close", responses={200: {"model": AttendanceCloseOut}})
 def close(
     event_id: int, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
     return {"certificates_issued": service.close_attendance(db, user, event_id, request)}
 
 
-@router.get("/attendance/token")
+@router.get("/attendance/token", responses={200: {"model": AttendanceTokenOut}})
 def token(event_id: int, user: User = Depends(MGR), db: Session = Depends(get_db)):
     from app.core.config import get_settings
 
@@ -50,7 +56,7 @@ def token(event_id: int, user: User = Depends(MGR), db: Session = Depends(get_db
     }
 
 
-@router.post("/check-in")
+@router.post("/check-in", responses={200: {"model": AttendanceMarkOut}})
 def check_in(
     event_id: int,
     data: CheckInIn,
@@ -61,7 +67,7 @@ def check_in(
     return {"attended": reg.attended, "attended_at": reg.attended_at}
 
 
-@router.patch("/attendance/{student_id}")
+@router.patch("/attendance/{student_id}", responses={200: {"model": AttendanceMarkOut}})
 def mark(
     event_id: int,
     student_id: int,

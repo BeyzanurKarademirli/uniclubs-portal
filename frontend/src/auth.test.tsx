@@ -172,7 +172,8 @@ test("yoklama sayfası token'ı backend'e gönderir", async () => {
   const calls = mockApi(({ method, path }) => {
     if (path === "/api/v1/users/me") return { body: ME };
     if (path === "/api/v1/events/5") return { body: EVENT };
-    if (method === "POST" && path === "/api/v1/events/5/check-in") return { body: {} };
+    if (method === "POST" && path === "/api/v1/events/5/check-in")
+      return { body: { attended: true, attended_at: "2026-11-30T11:00:00" } };
     return { status: 404 };
   });
   renderAt("/events/5/check-in?t=abc123");

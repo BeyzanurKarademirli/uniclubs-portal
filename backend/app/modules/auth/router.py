@@ -15,6 +15,7 @@ from app.modules.auth.schemas import (
     ProfileOut,
     ProfileUpdate,
     RegisterIn,
+    TokenOut,
     UserOut,
 )
 
@@ -90,7 +91,7 @@ def delete_me(
     response.delete_cookie(CSRF_COOKIE, path="/")
 
 
-@router.post("/auth/token", include_in_schema=True)
+@router.post("/auth/token", include_in_schema=True, responses={200: {"model": TokenOut}})
 def token(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     """Yalnızca Swagger 'Authorize' ve API testleri için; üretimde kapalıdır (ADR-009)."""
     if get_settings().is_production:

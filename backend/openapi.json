@@ -212,7 +212,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/TokenOut"
+        }
        }
       }
      },
@@ -750,7 +752,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/MembershipJoinOut"
+        }
        }
       }
      },
@@ -2135,7 +2139,10 @@
     ],
     "responses": {
      "200": {
-      "description": "Successful Response"
+      "description": "Successful Response",
+      "content": {
+       "image/png": {}
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -2178,7 +2185,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AttendanceOpenOut"
+        }
        }
       }
      },
@@ -2223,7 +2232,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AttendanceCloseOut"
+        }
        }
       }
      },
@@ -2268,7 +2279,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AttendanceTokenOut"
+        }
        }
       }
      },
@@ -2323,7 +2336,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AttendanceMarkOut"
+        }
        }
       }
      },
@@ -2387,7 +2402,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AttendanceMarkOut"
+        }
        }
       }
      },
@@ -2532,7 +2549,19 @@
     ],
     "responses": {
      "200": {
-      "description": "Successful Response"
+      "description": "Successful Response",
+      "content": {
+       "application/pdf": {}
+      },
+      "headers": {
+       "Content-Disposition": {
+        "description": "Sertifika kodunun ilk sekiz karakterini içeren indirme adı.",
+        "schema": {
+         "type": "string"
+        },
+        "example": "attachment; filename=\"sertifika-01234567.pdf\""
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -4379,7 +4408,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/TeamJoinPendingOut"
+        }
        }
       }
      },
@@ -4494,7 +4525,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/TeamJoinApprovedOut"
+        }
        }
       }
      },
@@ -4539,7 +4572,9 @@
       "description": "Successful Response",
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/TeamJoinRejectedOut"
+        }
        }
       }
      },
@@ -4840,6 +4875,101 @@
      "pending"
     ],
     "title": "ApprovalCounts"
+   },
+   "AttendanceCloseOut": {
+    "properties": {
+     "certificates_issued": {
+      "type": "integer",
+      "title": "Certificates Issued",
+      "description": "Bu işlemde oluşturulan sertifika sayısı, sıfır olabilir.",
+      "examples": [
+       0
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "certificates_issued"
+    ],
+    "title": "AttendanceCloseOut"
+   },
+   "AttendanceMarkOut": {
+    "properties": {
+     "attended": {
+      "type": "boolean",
+      "title": "Attended"
+     },
+     "attended_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attended At",
+      "description": "UTC cinsinden ISO 8601 zaman damgası, saat dilimi eki yok. Kayıt yoksa null.",
+      "examples": [
+       "2026-11-30T11:00:00.123456",
+       null
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "attended",
+     "attended_at"
+    ],
+    "title": "AttendanceMarkOut"
+   },
+   "AttendanceOpenOut": {
+    "properties": {
+     "open_until": {
+      "type": "string",
+      "title": "Open Until",
+      "description": "Türkiye yerel saatinde ISO 8601 zaman damgası, saat dilimi eki yok.",
+      "examples": [
+       "2026-11-30T14:30:00"
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "open_until"
+    ],
+    "title": "AttendanceOpenOut"
+   },
+   "AttendanceTokenOut": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In",
+      "description": "Token geçerlilik süresi (saniye), varsayılan ayar 120.",
+      "examples": [
+       120
+      ]
+     },
+     "refresh_every": {
+      "type": "integer",
+      "title": "Refresh Every",
+      "description": "Token yenileme aralığı (saniye).",
+      "examples": [
+       60
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "expires_in",
+     "refresh_every"
+    ],
+    "title": "AttendanceTokenOut"
    },
    "AttendeeOut": {
     "properties": {
@@ -6206,6 +6336,20 @@
      "status"
     ],
     "title": "MemberOut"
+   },
+   "MembershipJoinOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "approved",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "MembershipJoinOut"
    },
    "MyCoreApplicationOut": {
     "properties": {
@@ -7602,6 +7746,48 @@
     ],
     "title": "TeamCreate"
    },
+   "TeamJoinApprovedOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "approved",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "TeamJoinApprovedOut"
+   },
+   "TeamJoinPendingOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "pending",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "TeamJoinPendingOut"
+   },
+   "TeamJoinRejectedOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "rejected",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "TeamJoinRejectedOut"
+   },
    "TeamOut": {
     "properties": {
      "id": {
@@ -7735,6 +7921,25 @@
      "size"
     ],
     "title": "TeamPage"
+   },
+   "TokenOut": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "const": "bearer",
+      "title": "Token Type"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "token_type"
+    ],
+    "title": "TokenOut"
    },
    "UserCounts": {
     "properties": {

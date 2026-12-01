@@ -52,7 +52,7 @@ function mockAttendance(initiallyOpen: boolean) {
     if (method === "PATCH" && m) {
       const p = people.find((x) => x.student_id === Number(m[1]))!;
       p.attended = (body as { attended: boolean }).attended;
-      return { body: { attended: p.attended } };
+      return { body: { attended: p.attended, attended_at: p.attended ? "2026-11-30T11:00:00" : null } };
     }
     return { status: 404 };
   });
@@ -112,7 +112,8 @@ test("öğrenci yoklama ekranına giremez (403)", async () => {
 test("elle işaretleme backend hata verirse geri alınır ve hata gösterilir", async () => {
   mockApi(({ method, path }) => {
     if (path === "/api/v1/events/5") return { body: EVENT };
-    if (path === "/api/v1/events/5/attendance/token") return { body: { token: "t", refresh_every: 60 } };
+    if (path === "/api/v1/events/5/attendance/token")
+      return { body: { token: "t", expires_in: 120, refresh_every: 60 } };
     if (path === "/api/v1/events/5/registrations")
       return { body: { items: [{ student_id: 11, full_name: "Ayşe", department: "SE", attended: false }], total: 1, page: 1, size: 100 } };
     if (method === "PATCH") return { status: 403, body: { code: "forbidden", message: "x" } };
