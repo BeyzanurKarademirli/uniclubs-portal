@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.core.patch import changes_of
+from app.core.permissions import authorize_club_manager, can_manage_club
 from app.modules.auth.models import User
 from app.modules.clubs.models import Club
 from app.modules.meetings import repository as repo
@@ -17,8 +18,8 @@ def _club(db: Session, club_id: int) -> Club:
     return c
 
 
-def _can_manage(user: User | None, club: Club) -> bool:
-    return bool(user and (user.role == "admin" or club.manager_id == user.id))
+def _can_manage(user: User | None, club: Club, require_active: bool = False) -> bool:
+    return can_manage_club(user, club, require_active=require_active)
 
 
 def list_(
@@ -32,9 +33,7 @@ def list_(
 
 
 def create(db: Session, user: User, club_id: int, data: MeetingCreate) -> MeetingSummary:
-    club = _club(db, club_id)
-    if not _can_manage(user, club):
-        raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
+    authorize_club_manager(user, _club(db, club_id))  # yazma: aktif kulüp (#26)
     m = MeetingSummary(club_id=club_id, created_by=user.id, **data.model_dump())
     db.add(m)
     db.commit()
@@ -45,8 +44,7 @@ def _owned(db: Session, user: User, meeting_id: int) -> MeetingSummary:
     m = repo.get(db, meeting_id)
     if not m:
         raise AppError(404, "not_found", "Toplantı özeti bulunamadı")
-    if not _can_manage(user, _club(db, m.club_id)):
-        raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
+    authorize_club_manager(user, _club(db, m.club_id))  # yazma: aktif kulüp (#26)
     return m
 
 

@@ -27,7 +27,7 @@ def list_clubs(
     if is_recruiting is not None:
         stmt = stmt.where(Club.is_recruiting.is_(is_recruiting))
     if q:
-        stmt = stmt.where(func.lower(Club.name).contains(q.lower()))
+        stmt = stmt.where(func.lower(Club.name).contains(q.lower(), autoescape=True))
     total = count(db, select(func.count()).select_from(stmt.subquery()))
     rows = db.scalars(stmt.order_by(Club.name).offset((page - 1) * size).limit(size)).all()
     return list(rows), total

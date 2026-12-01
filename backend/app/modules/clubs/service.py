@@ -4,12 +4,32 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
 from app.core.patch import changes_of
+from app.core.permissions import authorize_club_manager, can_manage_club
 from app.core.security import hash_password
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.clubs import repository as repo
 from app.modules.clubs.models import Club
-from app.modules.clubs.schemas import ClubCreate, ClubUpdate
+from app.modules.clubs.schemas import ClubCreate, ClubOut, ClubUpdate
+
+
+def to_out(db: Session, clubs: list[Club], viewer: User | None) -> list[ClubOut]:
+    """Üye sayısı, görüntüleyenin üyeliği ve (admin'e) yönetici e-postası; sabit sorgu sayısı."""
+    ids = [c.id for c in clubs]
+    counts = repo.member_counts(db, ids)
+    mine = repo.memberships_of(db, viewer.id, ids) if viewer else set()
+    is_admin = bool(viewer and viewer.role == "admin")
+    emails = (
+        repo.manager_emails(db, [c.manager_id for c in clubs if c.manager_id]) if is_admin else {}
+    )
+    out = []
+    for c in clubs:
+        o = ClubOut.model_validate(c)
+        o.member_count = counts.get(c.id, 0)
+        o.is_member = (c.id in mine) if viewer else None
+        o.manager_email = emails.get(c.manager_id) if is_admin and c.manager_id else None
+        out.append(o)
+    return out
 
 
 def get_visible(db: Session, club_id: int, user: User | None) -> Club:
@@ -18,7 +38,7 @@ def get_visible(db: Session, club_id: int, user: User | None) -> Club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     if club.is_active and club.is_approved:
         return club
-    if user and (user.role == "admin" or club.manager_id == user.id):
+    if can_manage_club(user, club, require_active=False):
         return club
     raise AppError(404, "not_found", "Kulüp bulunamadı")  # onaysız kulüp ziyaretçiye görünmez
 
@@ -71,8 +91,7 @@ def update(db: Session, user: User, club_id: int, data: ClubUpdate) -> Club:
     club = repo.get(db, club_id)
     if not club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
-    if user.role != "admin" and club.manager_id != user.id:
-        raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
+    authorize_club_manager(user, club)  # pasif kulübün yöneticisi yazamaz (#26)
     changes = changes_of(data, nullable=frozenset({"website_url"}))
     if user.role != "admin":
         changes.pop("is_active", None)  # yalnızca admin
@@ -130,12 +149,7 @@ def delete(db: Session, admin: User, club_id: int, request: Request) -> None:
 
 
 def get_manageable(db: Session, user: User, club_id: int) -> Club:
-    club = repo.get(db, club_id)
-    if not club:
-        raise AppError(404, "not_found", "Kulüp bulunamadı")
-    if user.role != "admin" and club.manager_id != user.id:
-        raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
-    return club
+    return authorize_club_manager(user, repo.get(db, club_id))
 
 
 def assign_manager(db: Session, admin: User, club_id: int, email: str, request: Request) -> Club:
@@ -170,5 +184,11 @@ def assign_manager(db: Session, admin: User, club_id: int, email: str, request: 
         request,
         {"club_id": club.id},
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # eşzamanlı atama: clubs.manager_id benzersiz
+        db.rollback()
+        raise conflict(
+            "Bu kullanıcı zaten başka bir kulübün yöneticisi", "already_manager"
+        ) from None
     return club

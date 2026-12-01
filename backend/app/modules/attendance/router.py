@@ -27,8 +27,8 @@ class MarkIn(InputModel):
 
 
 @router.get("/qr.png", response_class=Response, responses={200: {"content": {"image/png": {}}}})
-def registration_qr(event_id: IdPath):
-    return Response(service.registration_qr_png(event_id), media_type="image/png")
+def registration_qr(event_id: IdPath, db: Session = Depends(get_db)):
+    return Response(service.registration_qr_png(db, event_id), media_type="image/png")
 
 
 @router.post("/attendance/open", responses={200: {"model": AttendanceOpenOut}})

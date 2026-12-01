@@ -12,6 +12,19 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email.lower()))
 
 
+def lock_user(db: Session, user_id: int, *, exclusive: bool = False) -> User | None:
+    """Kullanıcı satırını kilitler (PostgreSQL: FOR UPDATE / FOR SHARE; SQLite'ta yazıcı kilidi
+    zaten tektir). Kilit sırası HER YERDE: kullanıcı -> etkinlik (artan kimlik). Hesap kapatma
+    `exclusive`, kayıt/bekleme `FOR SHARE` alır; böylece kapanan hesaba kayıt sızmaz."""
+    stmt = (
+        select(User)
+        .where(User.id == user_id)
+        .with_for_update(read=not exclusive)
+        .execution_options(populate_existing=True)
+    )
+    return db.scalar(stmt)
+
+
 def get_student_by_user(db: Session, user_id: int) -> Student | None:
     return db.scalar(select(Student).where(Student.user_id == user_id))
 

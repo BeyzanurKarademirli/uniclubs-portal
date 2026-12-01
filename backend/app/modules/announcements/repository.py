@@ -21,8 +21,8 @@ def manages(db: Session, user_id: int, club_id: int) -> bool:
     return bool(db.scalar(select(Club.id).where(Club.id == club_id, Club.manager_id == user_id)))
 
 
-def managed_club_id(db: Session, user_id: int) -> int | None:
-    return db.scalar(select(Club.id).where(Club.manager_id == user_id))
+def managed_club(db: Session, user_id: int) -> Club | None:
+    return db.scalar(select(Club).where(Club.manager_id == user_id))
 
 
 def list_stmt(
@@ -54,6 +54,18 @@ def list_stmt(
     if club_id:
         stmt = stmt.where(Announcement.club_id == club_id)
     return stmt.order_by(Announcement.published_at.desc(), Announcement.id.desc())
+
+
+def recent_exists(db: Session, club_id: int, title: str, since) -> bool:
+    return bool(
+        db.scalar(
+            select(Announcement.id).where(
+                Announcement.club_id == club_id,
+                Announcement.title == title,
+                Announcement.published_at >= since,
+            )
+        )
+    )
 
 
 def club_is_public(db: Session, club_id: int) -> bool:

@@ -65,7 +65,7 @@ def list_stmt(
     if club_id:
         stmt = stmt.where(Event.club_id == club_id)
     if q:
-        stmt = stmt.where(func.lower(Event.title).contains(q.lower()))
+        stmt = stmt.where(func.lower(Event.title).contains(q.lower(), autoescape=True))
     order = Event.starts_at.desc() if archive else Event.starts_at.asc()
     return stmt.order_by(order, Event.id)
 
@@ -151,6 +151,16 @@ def has_participation_records(
             select(EventRegistration.id)
             .where(EventRegistration.event_id.in_(ev), EventRegistration.attended.is_(True))
             .limit(1)
+        )
+    )
+
+
+def admin_user_ids(db: Session) -> list[int]:
+    from app.modules.auth.models import User
+
+    return list(
+        db.scalars(
+            select(User.id).where(User.role == "admin", User.is_active.is_(True)).order_by(User.id)
         )
     )
 

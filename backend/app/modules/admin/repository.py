@@ -87,9 +87,9 @@ def students_stmt(q: str | None) -> Select[Any]:
     if q:
         like = q.lower()
         stmt = stmt.where(
-            func.lower(Student.full_name).contains(like)
-            | func.lower(Student.email).contains(like)
-            | func.lower(func.coalesce(Student.student_id, "")).contains(like)
+            func.lower(Student.full_name).contains(like, autoescape=True)
+            | func.lower(Student.email).contains(like, autoescape=True)
+            | func.lower(func.coalesce(Student.student_id, "")).contains(like, autoescape=True)
         )
     return stmt.order_by(Student.full_name, Student.id)
 

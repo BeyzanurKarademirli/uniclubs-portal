@@ -255,6 +255,7 @@ def close_account(db: Session, user: User) -> None:
     """Hesabı kapatır (öz-silme ve admin silmesi aynı yolu kullanır; N1). Commit etmez."""
     from app.modules.registrations.service import release_all
 
+    repo.lock_user(db, user.id, exclusive=True)  # eşzamanlı kayıt/yükseltme kapanan hesabı bulamaz
     anon = f"deleted-{user.id}@anon.invalid"
     st = repo.get_student_by_user(db, user.id)
     if st:

@@ -7,6 +7,7 @@ from app.core.clock import TR, now_tr  # noqa: F401  (geriye dönük içe aktarm
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.core.patch import changes_of
+from app.core.permissions import authorize_club_manager, can_manage_club
 from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.events import repository as repo
@@ -75,15 +76,17 @@ def _get(db: Session, event_id: int) -> Event:
 
 
 def _can_manage(db: Session, user: User, e: Event) -> bool:
-    if user.role == "admin":
-        return True
-    club = repo.get_club(db, e.club_id)
-    return bool(club and club.manager_id == user.id)
+    """Okuma yetkisi (pasif kulübün yöneticisi kendi etkinliğini görebilir)."""
+    return can_manage_club(user, repo.get_club(db, e.club_id), require_active=False)
+
+
+def _authorize_write(db: Session, user: User, e: Event) -> None:
+    """Yazma yetkisi: admin ya da kendi AKTİF kulübünün yöneticisi (#26)."""
+    authorize_club_manager(user, repo.get_club(db, e.club_id))
 
 
 def _manages_club(db: Session, user: User, club_id: int) -> bool:
-    club = repo.get_club(db, club_id)
-    return bool(club and club.manager_id == user.id)
+    return can_manage_club(user, repo.get_club(db, club_id), require_active=False)
 
 
 def get_visible(db: Session, event_id: int, user: User | None) -> Event:
@@ -132,6 +135,7 @@ def create(db: Session, user: User, data: EventCreate) -> Event:
         club = repo.club_managed_by(db, user.id)
     if not club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
+    authorize_club_manager(user, club)  # pasif kulüp yöneticisi etkinlik açamaz
     _check_conflict(
         db,
         data.confirm_conflict,
@@ -151,12 +155,43 @@ def create(db: Session, user: User, data: EventCreate) -> Event:
     return e
 
 
+LOCKED_AFTER_PARTICIPATION = frozenset({"title", "event_date", "event_time", "duration_minutes"})
+TIME_FIELDS = frozenset({"event_date", "event_time", "duration_minutes"})
+# yönetici bunlardan birini değiştirirse onaylı etkinlik yeniden onaya düşer
+REAPPROVAL_FIELDS = frozenset(
+    {"title", "description", "location", "event_date", "event_time", "duration_minutes"}
+)
+# kayıtlılara haber verilen alanlar
+NOTIFY_FIELDS = frozenset({"title", "location", "event_date", "event_time", "duration_minutes"})
+
+
+def _notify_participants(
+    db: Session, e: Event, type: str, title: str, body: str, url: str, key: str | None = None
+) -> None:
+    from app.modules.notifications.service import notify
+
+    for uid in reg_repo.participant_user_ids(db, e.id):
+        notify(db, uid, type, title, body, url, dedupe_key=f"{key}:{uid}" if key else None)
+
+
 def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
     e = _get(db, event_id)
-    if not _can_manage(db, user, e):
-        raise AppError(403, "forbidden", "Başka kulübün etkinliğini düzenleyemezsiniz")
+    _authorize_write(db, user, e)
     changes = changes_of(data, nullable=frozenset({"gallery_url"}))
     confirm = changes.pop("confirm_conflict", False)
+    changed = {
+        k
+        for k, v in changes.items()
+        if getattr(e, k) != (str(v) if k == "gallery_url" and v else v)
+    }
+    if changed & LOCKED_AFTER_PARTICIPATION and repo.has_participation_records(db, event_id=e.id):
+        # yoklama/sertifika kaydı olan etkinliğin adı veya zamanı değişirse sertifika yanlış olur
+        raise AppError(
+            409,
+            "event_locked",
+            "Yoklaması veya sertifikası olan etkinliğin başlığı, tarihi, saati ve süresi "
+            "değiştirilemez",
+        )
     if changes.get("max_participants") is not None:
         # kontenjan değişirken eşzamanlı kayıtlara karşı satır kilidi (FR-17)
         e = repo.lock(db, event_id) or e
@@ -172,6 +207,9 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
     old_cap = e.max_participants
     for k, v in changes.items():
         setattr(e, k, str(v) if k == "gallery_url" and v else v)
+    if TIME_FIELDS & changed:
+        # zaman/süre değişince açık yoklama penceresi eski saate göre kalmaz
+        e.attendance_open_until = None
     if {"location", "event_date", "event_time", "duration_minutes"} & changes.keys():
         _check_conflict(db, confirm, e.location, start_of(e), e.duration_minutes, e.id)
     e.status = compute_status(e)
@@ -181,14 +219,45 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
 
         db.flush()
         promote_waiting(db, e)
+    _after_update_notifications(db, user, e, changed)
     db.commit()
     return e
 
 
+def _after_update_notifications(db: Session, user: User, e: Event, changed: set[str]) -> None:
+    from app.core.clock import utcnow
+    from app.modules.notifications.service import notify
+
+    bucket = utcnow().strftime("%Y%m%d%H")  # aynı saatte tekrarlı düzenleme tek bildirim üretir
+    if NOTIFY_FIELDS & changed:
+        when = f"{e.event_date:%d.%m.%Y} {e.event_time:%H:%M}"
+        _notify_participants(
+            db,
+            e,
+            "event_updated",
+            f"Etkinlik güncellendi: {e.title}",
+            f"{when} · {e.location}".strip(" ·"),
+            f"/events/{e.id}",
+            key=f"event_updated:{e.id}:{bucket}",
+        )
+    if e.is_approved and user.role != "admin" and REAPPROVAL_FIELDS & changed:
+        # karar: onaylı etkinliğin içeriği yönetici tarafından değişirse yeniden onay gerekir
+        e.is_approved = False
+        for admin_id in repo.admin_user_ids(db):
+            notify(
+                db,
+                admin_id,
+                "event_review",
+                f"Onay bekliyor (düzenlendi): {e.title}",
+                "Onaylı etkinlik düzenlendi; yeniden onaylanana kadar herkese açık görünmez.",
+                "/system-admin/events",
+                dedupe_key=f"event_review:{e.id}:{bucket}:{admin_id}",
+            )
+
+
 def delete(db: Session, user: User, event_id: int, request: Request) -> None:
     e = _get(db, event_id)
-    if not _can_manage(db, user, e):
-        raise AppError(403, "forbidden", "Başka kulübün etkinliğini silemezsiniz")
+    _authorize_write(db, user, e)
     if repo.has_participation_records(db, event_id=e.id):
         # sertifika doğrulama kaydı korunur (§13, FR-22): katılımı olan etkinlik silinmez
         raise AppError(
@@ -199,9 +268,22 @@ def delete(db: Session, user: User, event_id: int, request: Request) -> None:
     audit.log(db, user, "event.delete", "event", e.id, e.title, request)
     from app.core.images import schedule_delete
 
+    notify_cancelled(db, e)
     schedule_delete(db, e.image)  # dosya commit sonrası silinir
     db.delete(e)
     db.commit()
+
+
+def notify_cancelled(db: Session, e: Event) -> None:
+    """Silinen/reddedilen etkinliğin kayıtlı ve bekleyenlerine haber verir (commit çağırana ait)."""
+    _notify_participants(
+        db,
+        e,
+        "event_cancelled",
+        f"Etkinlik iptal edildi: {e.title}",
+        f"{e.event_date:%d.%m.%Y} {e.event_time:%H:%M} tarihli etkinlik kaldırıldı.",
+        "/events",
+    )
 
 
 def approve(db: Session, admin: User, event_id: int, request: Request) -> Event:
@@ -227,6 +309,5 @@ def approve(db: Session, admin: User, event_id: int, request: Request) -> Event:
 
 def get_manageable(db: Session, user: User, event_id: int) -> Event:
     e = _get(db, event_id)
-    if not _can_manage(db, user, e):
-        raise AppError(403, "forbidden", "Başka kulübün etkinliğini düzenleyemezsiniz")
+    _authorize_write(db, user, e)
     return e

@@ -8,6 +8,7 @@ from app.core.errors import AppError, conflict
 from app.core.pagination import PageParams, paginate_rows, paginate_scalars
 from app.core.patch import changes_of
 from app.core.security import hash_password
+from app.core.validation import to_utc_naive
 from app.modules.admin import repository as repo
 from app.modules.admin.schemas import StudentCreate, StudentUpdate
 from app.modules.audit import service as audit
@@ -62,7 +63,9 @@ def reject_event(db: Session, admin: User, event_id: int, reason: str, request: 
             "/club-admin/events",
         )
     from app.core.images import schedule_delete
+    from app.modules.events.service import notify_cancelled
 
+    notify_cancelled(db, e)  # düzenleme sonrası yeniden onaya düşen etkinliğin kayıtlıları olabilir
     schedule_delete(db, e.image)  # dosya commit sonrası silinir
     db.delete(e)
     db.commit()
@@ -147,8 +150,8 @@ def list_audit(
         actor_id=actor_id,
         action=action,
         target_type=target_type,
-        date_from=date_from,
-        date_to=date_to,
+        date_from=to_utc_naive(date_from),  # saat dilimli girdi UTC naive'e (kayıtlar UTC naive)
+        date_to=to_utc_naive(date_to),
     )
     rows, total = paginate_rows(db, stmt, p)
     items = []
