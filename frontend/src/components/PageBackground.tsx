@@ -10,6 +10,9 @@ const SOURCES = [
 const POSTER = "/backgrounds/kampus.jpg";
 /** Giriş ve kayıt dışındaki sayfaların arkasındaki havadan kampüs fotoğrafı. */
 const CAMPUS_PHOTO = "/backgrounds/kampus-hava.jpg";
+/** Dikey ekranlar (telefon) için Beyza'nın hazırladığı dikey fotoğraf. */
+const CAMPUS_PHOTO_PORTRAIT = "/backgrounds/kampus-hava-telefon.jpg";
+const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
 const VIDEO_PAGES = ["/login", "/register"];
 
 /**
@@ -42,7 +45,10 @@ export default function PageBackground() {
   if (!isAuthPage) {
     return (
       <div className="page-bg page-bg--photo" aria-hidden="true">
-        <img className="page-bg__media" src={CAMPUS_PHOTO} alt="" />
+        <picture>
+          <source media={PORTRAIT_QUERY} srcSet={CAMPUS_PHOTO_PORTRAIT} />
+          <img className="page-bg__media" src={CAMPUS_PHOTO} alt="" />
+        </picture>
       </div>
     );
   }

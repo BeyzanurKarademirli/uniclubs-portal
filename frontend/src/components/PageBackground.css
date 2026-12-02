@@ -2,7 +2,13 @@
    body arka planı yerine sabit katman kullanılır (iOS'ta background-attachment: fixed çalışmaz). */
 .page-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Telefonda adres çubuğu gizlenip açılınca görünür alan değişir; arka plan en büyük
+     yüksekliğe sabitlenir ki kaydırırken yeniden boyutlanıp "zıplamasın". */
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   overflow: hidden;
   background: var(--brand-ink);
@@ -15,10 +21,13 @@
   max-width: none;
   object-fit: cover;
 }
-/* Havadan fotoğraf düşük çözünürlüklü; hafif bulanıklık büyük ekranda pikselleşmeyi gizler */
-.page-bg--photo .page-bg__media {
-  filter: blur(1.5px) saturate(115%);
-  transform: scale(1.04);
+/* Yatay fotoğraf düşük çözünürlüklü; hafif bulanıklık büyük ekranda pikselleşmeyi gizler.
+   Dikey (telefon) fotoğraf yüksek çözünürlüklü, ona dokunulmaz. */
+@media (min-aspect-ratio: 4/5) {
+  .page-bg--photo .page-bg__media {
+    filter: blur(1.5px) saturate(115%);
+    transform: scale(1.04);
+  }
 }
 /* Fotoğraflı sayfalarda örtü daha açık: kampüs seçilsin, yazılar yine okunur kalsın */
 .page-bg.page-bg--photo::after {

@@ -28,6 +28,9 @@ test("giriş ve kayıt dışındaki sayfalarda havadan kampüs fotoğrafı", () 
     const bg = renderAt(path);
     expect(bg).toHaveAttribute("aria-hidden", "true");
     expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus-hava.jpg");
+    const portrait = bg.querySelector("source")!;
+    expect(portrait).toHaveAttribute("srcset", "/backgrounds/kampus-hava-telefon.jpg");
+    expect(portrait).toHaveAttribute("media", "(max-aspect-ratio: 4/5)");
     expect(bg.querySelector("video")).toBeNull();
   }
 });
