@@ -74,7 +74,7 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
       const b = body as { email: string };
       if (b.email === "taken@x.edu") return { status: 409, body: { code: "duplicate_email", message: "x" } };
       email = b.email;
-      return { body: {} };
+      return { body: { id: 7, email, role: "student", full_name: "Ayşe", student_id: "123", department: "SE", faculty: "Tech", grade: 2 } };
     }
     return { status: 404 };
   });
@@ -99,6 +99,8 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
     student_id: "123",
     current_password: "Passw0rd!x",
   });
+  // kaydedilen e-posta yeni referans: mevcut parola alanı gizlenir (parola bellekte kalmaz)
+  expect(screen.queryByLabelText(/Current password \(required/)).not.toBeInTheDocument();
 });
 
 const PROFILE_ME = { id: 7, email: "a@x.edu", role: "student", full_name: "Ayşe", student_id: null, department: "", faculty: "", grade: null };

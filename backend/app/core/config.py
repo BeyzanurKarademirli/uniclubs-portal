@@ -64,7 +64,9 @@ class Settings(BaseSettings):
     # Süreç-içi IP bazlı sınırlayıcı (giriş, kayıt, parola sıfırlama); testlerde kapalı.
     # Çok işçili kurulumda paylaşımlı sınırlayıcı (ör. slowapi + Redis, M25) gerekir.
     RATE_LIMIT_ENABLED: bool = True
-    RATE_LIMIT_PER_MINUTE: int = 20
+    # 60: kampüs ağında öğrenciler aynı NAT IP'sini paylaşır (QR yoklamada toplu giriş);
+    # kaba kuvvete karşı asıl koruma e-posta + IP giriş kilididir.
+    RATE_LIMIT_PER_MINUTE: int = 60
 
     @field_validator("ENV", mode="before")
     @classmethod

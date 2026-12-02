@@ -27,7 +27,9 @@ def _send(to: str, subject: str, body: str) -> None:
                     c.login(s.SMTP_USER, s.SMTP_PASSWORD)
                 c.send_message(msg)
         else:
-            log.info("E-POSTA to=%s subject=%s", to, subject)
+            # console (yalnızca geliştirme; üretimde config reddeder): gövde de yazılır ki parola
+            # sıfırlama bağlantısı gibi içerikler SMTP olmadan denenebilsin.
+            log.info("E-POSTA to=%s subject=%s\n%s", to, subject, body)
     except Exception:  # noqa: BLE001 — işlem bozulmaz, hata günlüğe yazılır
         log.exception("E-posta gönderilemedi: %s", to)
 

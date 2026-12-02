@@ -70,8 +70,9 @@ export default function ProfilePage() {
     if (!form) return;
     setBusy(true);
     setMessage(null);
+    const emailChanging = form.email.trim().toLowerCase() !== originalEmail.toLowerCase();
     try {
-      unwrap(
+      const saved = unwrap(
         await api.PATCH("/api/v1/users/me", {
           body: {
             full_name: form.full_name.trim(),
@@ -80,12 +81,13 @@ export default function ProfilePage() {
             department: form.department.trim(),
             faculty: form.faculty.trim(),
             grade: form.grade ? Number(form.grade) : null,
-            ...(form.email.trim() !== originalEmail
-              ? { current_password: form.current_password }
-              : {}),
+            ...(emailChanging ? { current_password: form.current_password } : {}),
           },
         }),
       );
+      // Kaydedilen e-posta yeni referanstır; mevcut parola alanı gizlenir ve bellekte tutulmaz.
+      setOriginalEmail(saved.email);
+      setForm((f) => (f ? { ...f, email: saved.email, current_password: "" } : f));
       await refresh();
       setMessage({ kind: "success", text: t("profile.saved") });
     } catch (err) {
@@ -166,7 +168,7 @@ export default function ProfilePage() {
           <span>{t("auth.email")}</span>
           <input type="email" required value={form.email} onChange={set("email")} />
         </label>
-        {form.email.trim() !== originalEmail && (
+        {form.email.trim().toLowerCase() !== originalEmail.toLowerCase() && (
           <label className="field">
             <span>{t("profile.currentPassword")}</span>
             <input
