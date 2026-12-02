@@ -1,7 +1,18 @@
+from typing import Annotated
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, JsonValue, WithJsonSchema
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+class ErrorResponse(BaseModel):
+    """İstek doğrulama ve uygulama hatalarının ortak HTTP gövdesi."""
+
+    code: str
+    message: str
+    details: Annotated[JsonValue, WithJsonSchema({})]
 
 
 class AppError(Exception):
