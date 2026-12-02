@@ -35,6 +35,7 @@ export default function RegisterPage() {
 
   return (
     <section className="auth-card">
+      <img className="auth-card__logo" src="/brand/firat-logo-320.png" alt={t("app.university")} width={96} height={96} />
       <h1>{t("pages.register")}</h1>
       <form className="form" onSubmit={onSubmit}>
         {error && (

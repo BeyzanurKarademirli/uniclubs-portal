@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import PageBackground, { shouldPlayVideo } from "./components/PageBackground";
 
 const fakeWin = (wide: boolean, reduce = false, saveData = false) =>
@@ -15,9 +16,26 @@ test("video yalnızca geniş ekranda, hareket azaltma ve veri tasarrufu kapalıy
   expect(shouldPlayVideo({ navigator: {} } as unknown as Window)).toBe(false);
 });
 
-test("arka plan ekran okuyucudan gizli; video yoksa kapak fotoğrafı gösterilir", () => {
-  const { container } = render(<PageBackground />);
-  const bg = container.querySelector(".page-bg")!;
-  expect(bg).toHaveAttribute("aria-hidden", "true");
-  expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus.jpg");
+const renderAt = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <PageBackground />
+    </MemoryRouter>,
+  ).container.querySelector(".page-bg")!;
+
+test("giriş ve kayıt dışındaki sayfalarda havadan kampüs fotoğrafı", () => {
+  for (const path of ["/", "/clubs", "/dashboard"]) {
+    const bg = renderAt(path);
+    expect(bg).toHaveAttribute("aria-hidden", "true");
+    expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus-hava.jpg");
+    expect(bg.querySelector("video")).toBeNull();
+  }
+});
+
+test("giriş ve kayıtta kapı videosu; oynatılamıyorsa (telefon, test ortamı) kapak fotoğrafı", () => {
+  for (const path of ["/login", "/register"]) {
+    const bg = renderAt(path);
+    expect(bg).toHaveAttribute("aria-hidden", "true");
+    expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus.jpg");
+  }
 });

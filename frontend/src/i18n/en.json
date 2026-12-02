@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "UniClubs",
+    "university": "Fırat University",
     "skipToContent": "Skip to content",
     "footer": "Fırat University · UniClubs Portal"
   },

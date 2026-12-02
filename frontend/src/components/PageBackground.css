@@ -15,6 +15,17 @@
   max-width: none;
   object-fit: cover;
 }
+/* Havadan fotoğraf düşük çözünürlüklü; hafif bulanıklık büyük ekranda pikselleşmeyi gizler */
+.page-bg--photo .page-bg__media {
+  filter: blur(1.5px) saturate(115%);
+  transform: scale(1.04);
+}
+/* Fotoğraflı sayfalarda örtü daha açık: kampüs seçilsin, yazılar yine okunur kalsın */
+.page-bg.page-bg--photo::after {
+  background:
+    linear-gradient(180deg, rgba(74, 0, 18, 0.58) 0%, rgba(40, 0, 11, 0.8) 100%),
+    radial-gradient(circle at 50% 0%, rgba(128, 0, 32, 0.25), transparent 60%);
+}
 .page-bg::after {
   content: "";
   position: absolute;
