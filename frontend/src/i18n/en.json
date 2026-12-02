@@ -689,6 +689,11 @@
   },
   "profile": {
     "currentPassword": "Current password (required to change your email)",
+    "passwordTitle": "Change password",
+    "passwordText": "Changing your password signs out all your other devices.",
+    "currentPasswordPlain": "Current password",
+    "passwordButton": "Change password",
+    "passwordChanged": "Your password was changed. Your other devices were signed out.",
     "department": "Department",
     "faculty": "Faculty",
     "grade": "Year",

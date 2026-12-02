@@ -200,4 +200,6 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
   değiştirme şemalarındadır. Eski sürümde daha uzun bayt dizisiyle oluşturulmuş parolalar girebilsin diye.
 - **Ön yüz**: `/forgot-password` ve `/reset-password` sayfaları (e-postadaki bağlantı), girişte "Forgot your password?".
   `apiErrors` çevirileri backend hata kodlarıyla bir testle (`apiErrors.test.ts`) eşleştirilir. Profil sayfasında
-  parola DEĞİŞTİRME formu yoktur (`POST /users/me/password` hazır; ön yüz işi).
+  parola DEĞİŞTİRME formu vardır (`POST /users/me/password`): başarıda alanlar temizlenir, bilgi mesajı gösterilir ve
+  backend'in yenilediği çerezle oturum `refresh()` ile doğrulanır (doğrulanamazsa `/login`'e yönlendirilir; diğer
+  cihazlar `token_version` artışıyla düşer).

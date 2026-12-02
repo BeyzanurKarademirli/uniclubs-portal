@@ -28,6 +28,11 @@ export default function ProfilePage() {
   );
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pw, setPw] = useState({ current: "", next: "", again: "" });
+  const [pwMessage, setPwMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
+    null,
+  );
+  const [pwBusy, setPwBusy] = useState(false);
 
   useEffect(() => {
     api
@@ -87,6 +92,41 @@ export default function ProfilePage() {
       setMessage({ kind: "error", text: errorText(err) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function changePassword(e: FormEvent) {
+    e.preventDefault();
+    setPwMessage(null);
+    if (pw.next !== pw.again) {
+      setPwMessage({ kind: "error", text: t("auth.passwordMismatch") });
+      return;
+    }
+    setPwBusy(true);
+    try {
+      unwrap(
+        await api.POST("/api/v1/users/me/password", {
+          body: { current_password: pw.current, new_password: pw.next },
+        }),
+      );
+    } catch (err) {
+      // invalid_current_password, same_password, validation_error, rate_limited
+      setPwMessage({ kind: "error", text: errorText(err) });
+      setPwBusy(false);
+      return;
+    }
+    setPw({ current: "", next: "", again: "" });
+    setPwBusy(false);
+    setPwMessage({ kind: "success", text: t("profile.passwordChanged") });
+    try {
+      // token_version arttı: backend bu oturumun çerezini yeniler, diğer cihazlar düşer.
+      await refresh();
+    } catch {
+      // Yenilenen oturum doğrulanamadıysa yeniden giriş istenir.
+      startTransition(() => {
+        navigate("/login", { replace: true });
+        clear();
+      });
     }
   }
 
@@ -165,6 +205,60 @@ export default function ProfilePage() {
         </label>
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
           {busy ? t("common.loading") : t("profile.save")}
+        </button>
+      </form>
+
+      <form className="form panel" onSubmit={changePassword} aria-labelledby="change-password-title">
+        <h2 id="change-password-title">{t("profile.passwordTitle")}</h2>
+        <p className="field-hint">{t("profile.passwordText")}</p>
+        {pwMessage && (
+          <p
+            className={`alert alert--${pwMessage.kind}`}
+            role={pwMessage.kind === "error" ? "alert" : "status"}
+          >
+            {pwMessage.text}
+          </p>
+        )}
+        <label className="field">
+          <span>{t("profile.currentPasswordPlain")}</span>
+          <input
+            type="password"
+            required
+            maxLength={72}
+            autoComplete="current-password"
+            value={pw.current}
+            onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
+          />
+        </label>
+        <div className="field">
+          <label htmlFor="profile-new-password">{t("auth.newPassword")}</label>
+          <input
+            id="profile-new-password"
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            aria-describedby="profile-new-password-hint"
+            value={pw.next}
+            onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
+          />
+          <small id="profile-new-password-hint">{t("auth.passwordHint")}</small>
+        </div>
+        <label className="field">
+          <span>{t("auth.newPasswordAgain")}</span>
+          <input
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            value={pw.again}
+            onChange={(e) => setPw((p) => ({ ...p, again: e.target.value }))}
+          />
+        </label>
+        <button type="submit" className="btn btn--primary btn--block" disabled={pwBusy}>
+          {pwBusy ? t("common.loading") : t("profile.passwordButton")}
         </button>
       </form>
 
