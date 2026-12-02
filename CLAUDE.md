@@ -65,7 +65,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 
 ## Durum (son güncelleme: sistem paneli + kulüp paneli PR'ı)
 **Bitti (main'de):**
-- giriş, kayıt, profil ve hesap silme
+- giriş, kayıt, profil ve hesap silme, parola sıfırlama (`/forgot-password`, `/reset-password`)
 - ana sayfa ve duyurular
 - kulüp listesi ve detayı (katıl/ayrıl, çekirdek ekip başvurusu)
 - etkinlik listesi, arşiv ve detayı (kayıt, iptal, bekleme listesi)

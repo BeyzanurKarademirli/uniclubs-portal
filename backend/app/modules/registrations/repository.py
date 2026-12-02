@@ -1,9 +1,21 @@
 """Kayıt ve bekleme listesi veri erişimi (ADR-005)."""
 
-from sqlalchemy import Integer, Select, and_, false, func, literal, null, or_, select, union_all
+from sqlalchemy import (
+    Integer,
+    Select,
+    and_,
+    false,
+    func,
+    literal,
+    null,
+    or_,
+    select,
+    union_all,
+    update,
+)
 from sqlalchemy.orm import Session, aliased
 
-from app.core.database import count
+from app.core.database import count, rows_affected
 from app.core.pagination import AnySelect
 from app.modules.auth.models import Student
 from app.modules.events.models import Event, EventRegistration, EventWaitlist
@@ -55,14 +67,83 @@ def waiting_row(db: Session, event_id: int, student_id: int) -> EventWaitlist | 
 
 
 def first_waiting(db: Session, event_id: int, limit: int) -> list[EventWaitlist]:
-    return list(
+    """Sıradaki bekleyenler (FIFO); yalnızca ETKİN hesaplar (kapanmış hesap koltuğu kapmaz).
+
+    PostgreSQL'de adayların kullanıcı satırları PAYLAŞIMLI + SKIP LOCKED ile kilitlenir: çağrı
+    etkinlik kilidi altındadır ve kilit sırası kullanıcı -> etkinliktir; hesabı o an kapanan
+    (kullanıcı satırı FOR UPDATE) bekleyeni BEKLEMEYİZ, aksi halde kilit çevrimi (deadlock) olurdu.
+
+    Sıra bozulmaz (B3): kullanıcı satırı alakasız bir yazıcıda (çıkış, parola vb.) kilitliyse o
+    bekleyen atlanır ve ondan SONRAKİ adaylar da bu turda alınmaz; koltuk geçici boş kalır ve
+    bakım işi (`jobs.promote_open_seats`) bir sonraki turda atlananı ÖNCE yükseltir.
+    """
+    from app.modules.auth.models import User
+
+    rows = db.execute(
+        select(EventWaitlist, Student.user_id)
+        .join(Student, Student.id == EventWaitlist.student_id)
+        .join(User, User.id == Student.user_id)
+        .where(
+            EventWaitlist.event_id == event_id,
+            EventWaitlist.status == "waiting",
+            User.is_active.is_(True),
+        )
+        .order_by(EventWaitlist.joined_at, EventWaitlist.id)
+        .limit(limit)
+    ).all()
+    if not rows or db.get_bind().dialect.name != "postgresql":
+        return [w for w, _ in rows]  # SQLite: tek yazıcı, satır kilidi yok
+    locked = set(
         db.scalars(
-            select(EventWaitlist)
-            .where(EventWaitlist.event_id == event_id, EventWaitlist.status == "waiting")
-            .order_by(EventWaitlist.joined_at, EventWaitlist.id)
-            .limit(limit)
+            select(User.id)
+            .where(User.id.in_([uid for _, uid in rows]), User.is_active.is_(True))
+            .with_for_update(read=True, skip_locked=True)
         )
     )
+    out: list[EventWaitlist] = []
+    for w, uid in rows:
+        if uid not in locked:
+            break  # FIFO: atlanan bekleyenin önüne geçilmez
+        out.append(w)
+    return out
+
+
+def events_with_open_seats(db: Session, now) -> list[int]:
+    """Başlamamış, bekleyeni olan ve kontenjanı dolmamış etkinlikler (bakım işi koltuk arar)."""
+    registered = (
+        select(func.count())
+        .select_from(EventRegistration)
+        .where(EventRegistration.event_id == Event.id, EventRegistration.status == "registered")
+        .correlate(Event)
+        .scalar_subquery()
+    )
+    has_waiter = (
+        select(EventWaitlist.id)
+        .where(EventWaitlist.event_id == Event.id, EventWaitlist.status == "waiting")
+        .correlate(Event)
+        .exists()
+    )
+    return list(
+        db.scalars(
+            select(Event.id)
+            .where(Event.starts_at > now, has_waiter, registered < Event.max_participants)
+            .order_by(Event.id)
+        )
+    )
+
+
+def leave_waiting(db: Session, event_id: int, student_id: int) -> int:
+    """Yalnızca hâlâ `waiting` olan satır `left` olur; etkilenen satır sayısı döner."""
+    r = db.execute(
+        update(EventWaitlist)
+        .where(
+            EventWaitlist.event_id == event_id,
+            EventWaitlist.student_id == student_id,
+            EventWaitlist.status == "waiting",
+        )
+        .values(status="left")
+    )
+    return rows_affected(r)
 
 
 def ahead_of(db: Session, me: EventWaitlist) -> int:
@@ -133,9 +214,9 @@ def attendees_stmt(event_id: int, q: str | None = None) -> Select[EventRegistrat
     if q:
         like = q.lower()
         stmt = stmt.where(
-            func.lower(Student.full_name).contains(like)
-            | func.lower(func.coalesce(Student.student_id, "")).contains(like)
-            | func.lower(Student.department).contains(like)
+            func.lower(Student.full_name).contains(like, autoescape=True)
+            | func.lower(func.coalesce(Student.student_id, "")).contains(like, autoescape=True)
+            | func.lower(Student.department).contains(like, autoescape=True)
         )
     return stmt.order_by(Student.full_name, Student.id)
 
@@ -206,12 +287,82 @@ def upcoming_registrations(db: Session, student_id: int, now) -> list[EventRegis
     )
 
 
+def upcoming_registration_event_ids(db: Session, student_id: int, now) -> list[int]:
+    return list(
+        db.scalars(
+            select(EventRegistration.event_id)
+            .join(Event, Event.id == EventRegistration.event_id)
+            .where(
+                EventRegistration.student_id == student_id,
+                EventRegistration.status == "registered",
+                Event.starts_at > now,
+            )
+        )
+    )
+
+
+def waiting_event_ids(db: Session, student_id: int) -> list[int]:
+    return list(
+        db.scalars(
+            select(EventWaitlist.event_id).where(
+                EventWaitlist.student_id == student_id, EventWaitlist.status == "waiting"
+            )
+        )
+    )
+
+
+def inactive_students_with_presence(db: Session, now) -> list[int]:
+    """Hesabı kapalı ama başlamamış etkinlikte kaydı ya da bekleme sırası kalmış öğrenciler
+    (yarış ya da eski veri artığı; bakım işi temizler)."""
+    from app.modules.auth.models import User
+
+    reg = (
+        select(EventRegistration.student_id)
+        .join(Event, Event.id == EventRegistration.event_id)
+        .where(EventRegistration.status == "registered", Event.starts_at > now)
+    )
+    wait = select(EventWaitlist.student_id).where(EventWaitlist.status == "waiting")
+    ids = union_all(reg, wait).subquery()
+    return list(
+        db.scalars(
+            select(Student.id)
+            .join(User, User.id == Student.user_id)
+            .where(User.is_active.is_(False), Student.id.in_(select(ids.c.student_id)))
+            .order_by(Student.id)
+        )
+    )
+
+
 def waiting_rows(db: Session, student_id: int) -> list[EventWaitlist]:
     return list(
         db.scalars(
             select(EventWaitlist).where(
                 EventWaitlist.student_id == student_id, EventWaitlist.status == "waiting"
             )
+        )
+    )
+
+
+def participant_user_ids(db: Session, event_id: int) -> list[int]:
+    """Etkinliğe kayıtlı ve bekleyen (etkin hesaplı) kullanıcıların kimlikleri; bildirim için."""
+    from app.modules.auth.models import User
+
+    reg = (
+        select(Student.user_id)
+        .join(EventRegistration, EventRegistration.student_id == Student.id)
+        .where(EventRegistration.event_id == event_id, EventRegistration.status == "registered")
+    )
+    wait = (
+        select(Student.user_id)
+        .join(EventWaitlist, EventWaitlist.student_id == Student.id)
+        .where(EventWaitlist.event_id == event_id, EventWaitlist.status == "waiting")
+    )
+    ids = union_all(reg, wait).subquery()
+    return list(
+        db.scalars(
+            select(User.id)
+            .where(User.id.in_(select(ids.c.user_id)), User.is_active.is_(True))
+            .order_by(User.id)
         )
     )
 

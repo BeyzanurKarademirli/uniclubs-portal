@@ -12,6 +12,7 @@ type Form = {
   department: string;
   faculty: string;
   grade: string;
+  current_password: string;
 };
 
 /** Profil (M01, FR-02): bilgileri düzenleme ve hesabı silme (KVKK). */
@@ -21,17 +22,24 @@ export default function ProfilePage() {
   const { refresh, clear } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState<Form | null>(null);
+  const [originalEmail, setOriginalEmail] = useState("");
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [pw, setPw] = useState({ current: "", next: "", again: "" });
+  const [pwMessage, setPwMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
+    null,
+  );
+  const [pwBusy, setPwBusy] = useState(false);
 
   useEffect(() => {
     api
       .GET("/api/v1/users/me")
       .then(unwrap)
-      .then((me) =>
+      .then((me) => {
+        setOriginalEmail(me.email);
         setForm({
           full_name: me.full_name ?? "",
           email: me.email,
@@ -39,8 +47,9 @@ export default function ProfilePage() {
           department: me.department ?? "",
           faculty: me.faculty ?? "",
           grade: me.grade ? String(me.grade) : "",
-        }),
-      )
+          current_password: "",
+        });
+      })
       .catch((e) => setMessage({ kind: "error", text: errorText(e) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -61,8 +70,9 @@ export default function ProfilePage() {
     if (!form) return;
     setBusy(true);
     setMessage(null);
+    const emailChanging = form.email.trim().toLowerCase() !== originalEmail.toLowerCase();
     try {
-      unwrap(
+      const saved = unwrap(
         await api.PATCH("/api/v1/users/me", {
           body: {
             full_name: form.full_name.trim(),
@@ -71,15 +81,54 @@ export default function ProfilePage() {
             department: form.department.trim(),
             faculty: form.faculty.trim(),
             grade: form.grade ? Number(form.grade) : null,
+            ...(emailChanging ? { current_password: form.current_password } : {}),
           },
         }),
       );
+      // Kaydedilen e-posta yeni referanstır; mevcut parola alanı gizlenir ve bellekte tutulmaz.
+      setOriginalEmail(saved.email);
+      setForm((f) => (f ? { ...f, email: saved.email, current_password: "" } : f));
       await refresh();
       setMessage({ kind: "success", text: t("profile.saved") });
     } catch (err) {
       setMessage({ kind: "error", text: errorText(err) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function changePassword(e: FormEvent) {
+    e.preventDefault();
+    setPwMessage(null);
+    if (pw.next !== pw.again) {
+      setPwMessage({ kind: "error", text: t("auth.passwordMismatch") });
+      return;
+    }
+    setPwBusy(true);
+    try {
+      unwrap(
+        await api.POST("/api/v1/users/me/password", {
+          body: { current_password: pw.current, new_password: pw.next },
+        }),
+      );
+    } catch (err) {
+      // invalid_current_password, same_password, validation_error, rate_limit_exceeded
+      setPwMessage({ kind: "error", text: errorText(err) });
+      setPwBusy(false);
+      return;
+    }
+    setPw({ current: "", next: "", again: "" });
+    setPwBusy(false);
+    setPwMessage({ kind: "success", text: t("profile.passwordChanged") });
+    try {
+      // token_version arttı: backend bu oturumun çerezini yeniler, diğer cihazlar düşer.
+      await refresh();
+    } catch {
+      // Yenilenen oturum doğrulanamadıysa yeniden giriş istenir.
+      startTransition(() => {
+        navigate("/login", { replace: true });
+        clear();
+      });
     }
   }
 
@@ -119,6 +168,18 @@ export default function ProfilePage() {
           <span>{t("auth.email")}</span>
           <input type="email" required value={form.email} onChange={set("email")} />
         </label>
+        {form.email.trim().toLowerCase() !== originalEmail.toLowerCase() && (
+          <label className="field">
+            <span>{t("profile.currentPassword")}</span>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={form.current_password}
+              onChange={set("current_password")}
+            />
+          </label>
+        )}
         <label className="field">
           <span>
             {t("auth.studentId")} <small>({t("common.optional")})</small>
@@ -146,6 +207,60 @@ export default function ProfilePage() {
         </label>
         <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
           {busy ? t("common.loading") : t("profile.save")}
+        </button>
+      </form>
+
+      <form className="form panel" onSubmit={changePassword} aria-labelledby="change-password-title">
+        <h2 id="change-password-title">{t("profile.passwordTitle")}</h2>
+        <p className="field-hint">{t("profile.passwordText")}</p>
+        {pwMessage && (
+          <p
+            className={`alert alert--${pwMessage.kind}`}
+            role={pwMessage.kind === "error" ? "alert" : "status"}
+          >
+            {pwMessage.text}
+          </p>
+        )}
+        <label className="field">
+          <span>{t("profile.currentPasswordPlain")}</span>
+          <input
+            type="password"
+            required
+            maxLength={72}
+            autoComplete="current-password"
+            value={pw.current}
+            onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
+          />
+        </label>
+        <div className="field">
+          <label htmlFor="profile-new-password">{t("auth.newPassword")}</label>
+          <input
+            id="profile-new-password"
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            aria-describedby="profile-new-password-hint"
+            value={pw.next}
+            onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
+          />
+          <small id="profile-new-password-hint">{t("auth.passwordHint")}</small>
+        </div>
+        <label className="field">
+          <span>{t("auth.newPasswordAgain")}</span>
+          <input
+            type="password"
+            required
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            value={pw.again}
+            onChange={(e) => setPw((p) => ({ ...p, again: e.target.value }))}
+          />
+        </label>
+        <button type="submit" className="btn btn--primary btn--block" disabled={pwBusy}>
+          {pwBusy ? t("common.loading") : t("profile.passwordButton")}
         </button>
       </form>
 

@@ -49,3 +49,8 @@ def get_db() -> Iterator[Session]:
 def count(db: Session, stmt: Any) -> int:
     """SELECT COUNT(...) sonucunu int olarak döndürür (boş sonuçta 0)."""
     return int(db.scalar(stmt) or 0)
+
+
+def rows_affected(result: Any) -> int:
+    """UPDATE/DELETE sonucunun etkilediği satır sayısı (mypy `Result.rowcount` bilmez)."""
+    return int(getattr(result, "rowcount", 0) or 0)

@@ -26,4 +26,5 @@ testpaths = ["tests"]
 filterwarnings = ["ignore::DeprecationWarning:fastapi"]
 markers = [
     "concurrency: çok bağlantılı yarış testleri; TEST_POSTGRES_URL ile PostgreSQL'de de koşar",
+    "postgres: yalnızca PostgreSQL'de anlamlı (TEST_ALL_ON_POSTGRES=1); SQLite'ta atlanır",
 ]

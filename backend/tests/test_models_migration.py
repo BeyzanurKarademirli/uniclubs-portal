@@ -10,8 +10,8 @@ from app.modules.audit.models import AuditLog
 
 
 def test_table_count_matches_doc():
-    # 20 tablo (bölüm 10) + login_attempts (FR-47)
-    assert len(Base.metadata.tables) == 21
+    # 20 tablo (bölüm 10) + login_attempts (FR-47) + password_reset_tokens (parola sıfırlama)
+    assert len(Base.metadata.tables) == 22
 
 
 def test_audit_log_is_append_only(db_session):

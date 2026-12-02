@@ -34,6 +34,11 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
+Üretimde (`ENV=production`) uygulama ters vekil arkasında çalıştırılır:
+`uvicorn app.main:app --proxy-headers --forwarded-allow-ips=<vekil-ip>`. Bu bayraklar olmadan tüm istemciler
+vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
+(çok işçili kurulumda işçi başına sayılır).
+
 Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
 
 ```bash
@@ -76,7 +81,7 @@ cd ../frontend && npm run gen:api
 - `main` korumalıdır. Doğrudan push yapılmaz, her değişiklik PR ile gelir.
 - Her iş için ayrı dal açılır: `feature/<kısa-ad>` veya `fix/<kısa-ad>`.
 - PR açıklamasına ilgili FR/NFR numarası yazılır.
-- PR, CI kontrolleri (backend, frontend, security) yeşil olunca birleştirilir. Onay zorunlu değildir; PR'ı açan kişi kendisi birleştirebilir.
+- PR, CI kontrolleri (backend, backend-postgres, frontend, security) yeşil olunca birleştirilir. Onay zorunlu değildir; PR'ı açan kişi kendisi birleştirebilir.
 - Her PR doğrudan `main`'e açılır, başka bir PR'ın dalına açılmaz.
 - PR açınca ekibe haber verilir; isteyen göz atıp yorum bırakabilir.
 

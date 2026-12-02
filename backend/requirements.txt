@@ -14,6 +14,8 @@ python-multipart==0.0.34
 qrcode[pil]==8.2
 reportlab==5.1.2
 Pillow==13.0.0
+# PostgreSQL sürücüsü (DATABASE_URL=postgresql+psycopg://...); CI'daki eşzamanlılık testleri de bunu kullanır
+psycopg[binary]==3.3.9
 slowapi==0.1.10
 # SlowAPI sayaç motorunun kota tanımı ve pencere API'si doğrudan kullanılır.
 limits==5.8.0

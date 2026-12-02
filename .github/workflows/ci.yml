@@ -72,6 +72,11 @@ jobs:
           alembic downgrade base
       - name: Eşzamanlılık testleri (PostgreSQL)
         run: pytest -m concurrency -v
+      - name: Tüm test paketi PostgreSQL'de (DB saat dilimi UTC dışında)
+        env:
+          TEST_ALL_ON_POSTGRES: "1"
+          PGOPTIONS: "-c timezone=America/New_York"
+        run: pytest -q
 
   frontend:
     runs-on: ubuntu-latest

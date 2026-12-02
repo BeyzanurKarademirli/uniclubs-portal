@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.validation import InputModel
+
 AnnType = Literal["school", "club", "general", "core_team"]
 
 
@@ -19,7 +21,7 @@ class AnnouncementOut(BaseModel):
     published_at: datetime
 
 
-class AnnouncementCreate(BaseModel):
+class AnnouncementCreate(InputModel):
     title: str = Field(min_length=2, max_length=200)
     content: str = Field(min_length=1, max_length=5000)
     announcement_type: AnnType = "club"
@@ -27,7 +29,7 @@ class AnnouncementCreate(BaseModel):
     is_published: bool = True
 
 
-class AnnouncementUpdate(BaseModel):
+class AnnouncementUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     content: str | None = Field(default=None, min_length=1, max_length=5000)
     is_published: bool | None = None

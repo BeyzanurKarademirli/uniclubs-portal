@@ -1,8 +1,9 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.validation import InputModel
 from app.modules.clubs.models import CORE_TEAM_DEPARTMENTS  # noqa: F401
 
 
@@ -17,8 +18,8 @@ class MemberOut(BaseModel):
     status: str
 
 
-class CoreApplyIn(BaseModel):
-    department: str
+class CoreApplyIn(InputModel):
+    department: str = Field(max_length=50)
 
 
 class CoreApplicationOut(BaseModel):

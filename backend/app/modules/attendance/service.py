@@ -1,5 +1,6 @@
 import time
 from datetime import datetime, timedelta
+from functools import lru_cache
 from io import BytesIO
 
 import qrcode
@@ -10,10 +11,12 @@ from sqlalchemy.orm import Session
 from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.permissions import authorize_club_manager
 from app.modules.attendance import repository as repo
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.events.models import Event, EventRegistration
+from app.modules.events.repository import club_is_public, has_participants
 from app.modules.events.service import now_tr, start_of
 
 CLOSE_GRACE_MIN = 60  # Q3: en geç bitişten 60 dk sonra kapanır
@@ -24,6 +27,12 @@ def _signer() -> URLSafeSerializer:
 
 
 def make_token(event_id: int, now: float | None = None) -> str:
+    """İmzalı, tek etkinliğe bağlı, kısa ömürlü (ATTENDANCE_TOKEN_TTL, varsayılan 120 sn) jeton.
+
+    Jeton bir öğrenciye bağlı DEĞİLDİR (tasarım, FR-19): QR'ı gören biri TTL içinde başkasına
+    iletebilir. Bilinçli kabul (NOTES.md): kayıtsız öğrenci yoklama veremez, jeton yalnız bu
+    etkinlik için ve en fazla 2 dakika geçerlidir.
+    """
     return _signer().dumps({"e": event_id, "t": int(now if now is not None else time.time())})
 
 
@@ -38,24 +47,35 @@ def verify_token(token: str, event_id: int, now: float | None = None) -> bool:
     return 0 <= age <= get_settings().ATTENDANCE_TOKEN_TTL
 
 
-def registration_qr_png(event_id: int) -> bytes:
-    url = f"{get_settings().FRONTEND_URL.rstrip('/')}/events/{event_id}/register"
+@lru_cache(maxsize=512)
+def _qr_png(event_id: int, frontend_url: str) -> bytes:
+    url = f"{frontend_url.rstrip('/')}/events/{event_id}/register"
     buf = BytesIO()
     qrcode.make(url).save(buf, format="PNG")
     return buf.getvalue()
 
 
-def _event(db: Session, event_id: int) -> Event:
+def registration_qr_png(db: Session, event_id: int) -> bytes:
+    """Kimliksiz uç: yalnızca var olan, onaylı ve herkese açık (aktif kulüp) etkinlik için üretilir
+    (rastgele kimliklerle CPU harcatılamaz); üretilen PNG önbelleğe alınır."""
     e = repo.get_event(db, event_id)
-    if not e or not e.is_approved:
+    if not e or not e.is_approved or not club_is_public(e):
+        raise AppError(404, "not_found", "Etkinlik bulunamadı")
+    return _qr_png(event_id, get_settings().FRONTEND_URL)
+
+
+def _event(db: Session, event_id: int) -> Event:
+    """Yoklama uçları için etkinlik: onaylı olmalı YA DA yeniden onaya düşmüş ama kayıtlısı/
+    yoklaması/sertifikası olan etkinlik olmalı (B2); aksi halde yoklama yarıda kesilirdi."""
+    e = repo.get_event(db, event_id)
+    if not e or not (e.is_approved or has_participants(db, e.id)):
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
 
 
 def authorize(db: Session, user: User, e: Event) -> None:
-    club = repo.get_club(db, e.club_id)
-    if user.role != "admin" and not (club and club.manager_id == user.id):
-        raise AppError(403, "forbidden", "Başka kulübün etkinliğini yönetemezsiniz")
+    """Yoklama yönetimi yazma işlemidir: admin ya da kendi AKTİF kulübünün yöneticisi (#26)."""
+    authorize_club_manager(user, repo.get_club(db, e.club_id))
 
 
 def is_open(e: Event, now: datetime | None = None) -> bool:
@@ -72,6 +92,10 @@ def open_attendance(db: Session, user: User, event_id: int, request: Request) ->
             409, "attendance_window", "Yoklama yalnızca etkinlik sırasında/sonrası 60 dk açılır"
         )
     e.attendance_open_until = end + timedelta(minutes=CLOSE_GRACE_MIN)
+    audit.log(
+        db, user, "attendance.open", "event", e.id, e.title, request,
+        {"open_until": e.attendance_open_until.isoformat()},
+    )  # fmt: skip
     db.commit()
     return e
 
@@ -119,6 +143,9 @@ def manual_mark(
 
     e = _event(db, event_id)
     authorize(db, user, e)
+    if now_tr() < start_of(e):
+        # başlamamış etkinlikte işaretleme sahte katılım ve erken sertifika üretirdi
+        raise AppError(409, "event_not_started", "Etkinlik başlamadan yoklama işaretlenemez")
     reg = repo.active_registration(db, event_id, student_id)
     if not reg:
         raise AppError(404, "not_found", "Kayıt bulunamadı")

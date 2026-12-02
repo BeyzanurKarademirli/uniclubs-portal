@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import BaseModel
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import current_student, require_role
+from app.core.validation import IdPath, InputModel
 from app.modules.attendance import service
 from app.modules.attendance.schemas import (
     AttendanceCloseOut,
@@ -17,22 +18,22 @@ router = APIRouter(prefix="/events/{event_id}", tags=["attendance"])
 MGR = require_role("club_manager", "admin")
 
 
-class CheckInIn(BaseModel):
-    token: str
+class CheckInIn(InputModel):
+    token: str = Field(max_length=500)
 
 
-class MarkIn(BaseModel):
+class MarkIn(InputModel):
     attended: bool
 
 
 @router.get("/qr.png", response_class=Response, responses={200: {"content": {"image/png": {}}}})
-def registration_qr(event_id: int):
-    return Response(service.registration_qr_png(event_id), media_type="image/png")
+def registration_qr(event_id: IdPath, db: Session = Depends(get_db)):
+    return Response(service.registration_qr_png(db, event_id), media_type="image/png")
 
 
 @router.post("/attendance/open", responses={200: {"model": AttendanceOpenOut}})
 def open_(
-    event_id: int, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
+    event_id: IdPath, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
     e = service.open_attendance(db, user, event_id, request)
     return {"open_until": e.attendance_open_until}
@@ -40,13 +41,13 @@ def open_(
 
 @router.post("/attendance/close", responses={200: {"model": AttendanceCloseOut}})
 def close(
-    event_id: int, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
+    event_id: IdPath, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
     return {"certificates_issued": service.close_attendance(db, user, event_id, request)}
 
 
 @router.get("/attendance/token", responses={200: {"model": AttendanceTokenOut}})
-def token(event_id: int, user: User = Depends(MGR), db: Session = Depends(get_db)):
+def token(event_id: IdPath, user: User = Depends(MGR), db: Session = Depends(get_db)):
     from app.core.config import get_settings
 
     return {
@@ -58,7 +59,7 @@ def token(event_id: int, user: User = Depends(MGR), db: Session = Depends(get_db
 
 @router.post("/check-in", responses={200: {"model": AttendanceMarkOut}})
 def check_in(
-    event_id: int,
+    event_id: IdPath,
     data: CheckInIn,
     st: Student = Depends(current_student),
     db: Session = Depends(get_db),
@@ -69,8 +70,8 @@ def check_in(
 
 @router.patch("/attendance/{student_id}", responses={200: {"model": AttendanceMarkOut}})
 def mark(
-    event_id: int,
-    student_id: int,
+    event_id: IdPath,
+    student_id: IdPath,
     data: MarkIn,
     request: Request,
     user: User = Depends(MGR),

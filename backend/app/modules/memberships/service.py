@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
 from app.core.pagination import PageParams, paginate_rows
+from app.core.permissions import authorize_club_manager
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
 from app.modules.clubs.models import (
@@ -23,14 +24,10 @@ def _public_club(db: Session, club_id: int) -> Club:
     return club
 
 
-def authorize_club(db: Session, user: User, club_id: int) -> Club:
-    """Admin tüm kulüplere, kulüp yöneticisi yalnızca kendi kulübüne erişir."""
-    club = repo.get_club(db, club_id)
-    if not club:
-        raise AppError(404, "not_found", "Kulüp bulunamadı")
-    if user.role != "admin" and club.manager_id != user.id:
-        raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
-    return club
+def authorize_club(db: Session, user: User, club_id: int, *, write: bool = False) -> Club:
+    """Admin tüm kulüplere, kulüp yöneticisi yalnızca kendi kulübüne erişir; yazma (üye çıkarma,
+    başvuru kararı) için kulüp ayrıca aktif olmalıdır (#26)."""
+    return authorize_club_manager(user, repo.get_club(db, club_id), require_active=write)
 
 
 def join(db: Session, student: Student, club_id: int) -> MembershipRequest:
@@ -64,7 +61,7 @@ def list_members(db: Session, user: User, club_id: int, p: PageParams):
 
 
 def remove_member(db: Session, user: User, club_id: int, student_id: int, request: Request) -> None:
-    authorize_club(db, user, club_id)
+    authorize_club(db, user, club_id, write=True)
     m = repo.get_membership(db, club_id, student_id)
     if not m:
         raise AppError(404, "not_found", "Üye bulunamadı")
@@ -133,7 +130,7 @@ def decide(db: Session, user: User, app_id: int, approve: bool, request: Request
     app = repo.get_application(db, app_id)
     if not app:
         raise AppError(404, "not_found", "Başvuru bulunamadı")
-    club = authorize_club(db, user, app.club_id)
+    club = authorize_club(db, user, app.club_id, write=True)
     if app.status != "pending":
         raise conflict("Başvuru zaten karara bağlandı", "already_decided")
     app.status = "approved" if approve else "rejected"

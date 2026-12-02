@@ -27,12 +27,20 @@ def _send(to: str, subject: str, body: str) -> None:
                     c.login(s.SMTP_USER, s.SMTP_PASSWORD)
                 c.send_message(msg)
         else:
-            log.info("E-POSTA to=%s subject=%s", to, subject)
+            # console (yalnızca geliştirme; üretimde config reddeder): gövde de yazılır ki parola
+            # sıfırlama bağlantısı gibi içerikler SMTP olmadan denenebilsin.
+            log.info("E-POSTA to=%s subject=%s\n%s", to, subject, body)
     except Exception:  # noqa: BLE001 — işlem bozulmaz, hata günlüğe yazılır
         log.exception("E-posta gönderilemedi: %s", to)
 
 
+def clean_subject(subject: str) -> str:
+    """Konu satırında CR/LF olamaz (başlık enjeksiyonu; EmailMessage de ValueError verirdi)."""
+    return " ".join(subject.replace("\r", " ").replace("\n", " ").split())
+
+
 def send_async(to: str, subject: str, body: str) -> None:
+    subject = clean_subject(subject)
     if get_settings().EMAIL_BACKEND == "memory":
         _send(to, subject, body)  # testlerde deterministik
     else:

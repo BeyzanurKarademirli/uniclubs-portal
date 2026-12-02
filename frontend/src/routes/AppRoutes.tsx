@@ -20,6 +20,8 @@ import EventArchivePage from "../pages/EventArchivePage";
 import EventDetailPage from "../pages/EventDetailPage";
 import EventListPage from "../pages/EventListPage";
 import ClubListPage from "../pages/ClubListPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import AnnouncementsPage from "../pages/AnnouncementsPage";
@@ -58,6 +60,10 @@ export default function AppRoutes() {
         <Route path="teams/:id" element={<TeamDetailPage />} />
         <Route path="certificates/verify" element={<CertificateVerifyPage />} />
         <Route path="certificates/verify/:code" element={<CertificateVerifyPage />} />
+
+        {/* Parola sıfırlama: herkese açık (e-postadaki bağlantı oturum açıkken de çalışır) */}
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
 
         {/* Kimlik: yalnızca ziyaretçi */}
         <Route element={<GuestOnlyRoute />}>

@@ -116,7 +116,9 @@
     "systemAdminEvents": "All Events",
     "systemAdminStudents": "Students",
     "systemAdminAudit": "Audit Log",
-    "eventRegister": "Event Registration"
+    "eventRegister": "Event Registration",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "Reset password"
   },
   "placeholder": {
     "title": "Coming soon",
@@ -147,7 +149,19 @@
     "studentId": "Student ID",
     "passwordHint": "At least 8 characters.",
     "noAccount": "Don't have an account?",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "forgotPassword": "Forgot your password?",
+    "forgotIntro": "Enter your account email and we'll send you a link to set a new password.",
+    "sendResetLink": "Send reset link",
+    "resetSent": "If an account uses this email, a reset link is on its way. The link is valid for a limited time.",
+    "backToLogin": "Back to log in",
+    "newPassword": "New password",
+    "newPasswordAgain": "New password (again)",
+    "passwordMismatch": "The two passwords don't match.",
+    "resetPasswordButton": "Set new password",
+    "resetDone": "Your password was changed and all other sessions were signed out. You can log in with your new password.",
+    "resetLinkMissing": "This reset link is incomplete. Request a new one.",
+    "requestNewLink": "Request a new reset link"
   },
   "eventRegister": {
     "eyebrow": "Event registration",
@@ -437,6 +451,8 @@
     "event_not_finished": "You can rate this event after it ends.",
     "not_attended": "Only participants whose attendance was recorded can rate this event.",
     "duplicate_email": "This email is already registered.",
+    "current_password_required": "Enter your current password to change your email.",
+    "invalid_current_password": "The current password is incorrect.",
     "duplicate_student_id": "This student ID is already registered.",
     "admin_delete": "A system admin account can't be deleted here.",
     "has_certificates": "This has recorded attendance or certificates, so it can't be deleted. Deactivate it instead.",
@@ -451,7 +467,15 @@
     "team_full": "The team is already full.",
     "already_decided": "This request has already been answered.",
     "duplicate_club": "A club with this name or manager email already exists.",
-    "already_approved": "Approved events can't be rejected."
+    "already_approved": "Approved events can't be rejected.",
+    "club_inactive": "This club is inactive, so only a system admin can make this change.",
+    "event_locked": "This event has attendance or certificates, so its title, date, time and duration can't be changed.",
+    "event_not_started": "Attendance can't be marked before the event starts.",
+    "invalid_reset_token": "This reset link is invalid or has expired. Please request a new one.",
+    "rate_limit_exceeded": "Too many requests. Please wait a minute and try again.",
+    "rate_limiter_unavailable": "The service is busy right now. Please try again shortly.",
+    "same_password": "The new password must be different from the current one.",
+    "invalid_value": "One of the values is invalid or too large."
   },
   "clubs": {
     "search": "Search clubs by name",
@@ -665,6 +689,12 @@
     "publish": "Publish listing"
   },
   "profile": {
+    "currentPassword": "Current password (required to change your email)",
+    "passwordTitle": "Change password",
+    "passwordText": "Changing your password signs out all your other devices.",
+    "currentPasswordPlain": "Current password",
+    "passwordButton": "Change password",
+    "passwordChanged": "Your password was changed. Your other devices were signed out.",
     "department": "Department",
     "faculty": "Faculty",
     "grade": "Year",

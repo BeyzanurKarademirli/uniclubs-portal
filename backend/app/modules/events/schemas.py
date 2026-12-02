@@ -2,6 +2,8 @@ from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
+from app.core.validation import InputModel, naive_time, url_len
+
 
 def _drive_only(v):
     if v is None:
@@ -10,6 +12,10 @@ def _drive_only(v):
     if not s.startswith(("http://", "https://")) or HttpUrl(s).host != "drive.google.com":
         raise ValueError("Yalnızca drive.google.com bağlantısı")
     return v
+
+
+# makul tarih aralığı: başlangıç + süre hesabı ve yıl sınırı taşmaları (OverflowError) 500 vermesin
+MIN_DATE, MAX_DATE = date(2000, 1, 1), date(2100, 12, 31)
 
 
 class EventOut(BaseModel):
@@ -36,12 +42,12 @@ class EventOut(BaseModel):
     my_attended: bool | None = None  # my_status=registered iken yoklaması işaretli mi
 
 
-class EventCreate(BaseModel):
+class EventCreate(InputModel):
     club_id: int | None = None  # kulüp yöneticisi için yok sayılır
     title: str = Field(min_length=2, max_length=200)
     description: str = ""
     location: str = Field(default="", max_length=200)
-    event_date: date
+    event_date: date = Field(ge=MIN_DATE, le=MAX_DATE)
     event_time: time
     duration_minutes: int = Field(default=120, ge=15, le=1440)
     max_participants: int = Field(default=50, ge=1, le=100000)
@@ -49,13 +55,15 @@ class EventCreate(BaseModel):
     confirm_conflict: bool = False  # M28: uyarıyı onaylayıp kaydet
 
     _chk = field_validator("gallery_url")(_drive_only)
+    _len = field_validator("gallery_url")(url_len(500))
+    _tz = field_validator("event_time")(naive_time)
 
 
-class EventUpdate(BaseModel):
+class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     description: str | None = None
     location: str | None = Field(default=None, max_length=200)
-    event_date: date | None = None
+    event_date: date | None = Field(default=None, ge=MIN_DATE, le=MAX_DATE)
     event_time: time | None = None
     duration_minutes: int | None = Field(default=None, ge=15, le=1440)
     max_participants: int | None = Field(default=None, ge=1, le=100000)
@@ -63,6 +71,8 @@ class EventUpdate(BaseModel):
     confirm_conflict: bool = False
 
     _chk = field_validator("gallery_url")(_drive_only)
+    _len = field_validator("gallery_url")(url_len(500))
+    _tz = field_validator("event_time")(naive_time)
 
 
 class EventPage(BaseModel):

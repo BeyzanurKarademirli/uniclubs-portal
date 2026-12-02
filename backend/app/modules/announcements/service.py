@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -6,23 +6,29 @@ from app.core.clock import utcnow
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.core.patch import changes_of
+from app.core.permissions import authorize_club_manager, can_manage_club
 from app.modules.announcements import repository as repo
 from app.modules.announcements.models import Announcement
 from app.modules.announcements.schemas import AnnouncementCreate, AnnouncementUpdate
 from app.modules.auth.models import User
 from app.modules.clubs.models import Club
 
+AUTO_ANNOUNCE_COOLDOWN = timedelta(hours=24)  # aynı kulüp + aynı duyuru için bekleme
+
 
 def _now() -> datetime:
     return utcnow()
 
 
-def _manages(db: Session, user: User | None, club_id: int | None) -> bool:
+def _manages(
+    db: Session, user: User | None, club_id: int | None, require_active: bool = False
+) -> bool:
     if not user:
         return False
     if user.role == "admin":
         return True
-    return bool(club_id and repo.manages(db, user.id, club_id))
+    club = db.get(Club, club_id) if club_id else None
+    return can_manage_club(user, club, require_active=require_active)
 
 
 def list_(
@@ -59,9 +65,11 @@ def create(db: Session, user: User, data: AnnouncementCreate) -> Announcement:
             raise AppError(
                 403, "forbidden", "Okul/genel duyuruyu yalnızca sistem yöneticisi yayınlar"
             )
-        club_id = repo.managed_club_id(db, user.id)
-        if not club_id:
+        club = repo.managed_club(db, user.id)
+        if not club:
             raise AppError(404, "not_found", "Kulüp bulunamadı")
+        authorize_club_manager(user, club)  # pasif kulüp yöneticisi duyuru yazamaz (#26)
+        club_id = club.id
     elif t in ("club", "core_team"):
         if not club_id or not repo.club_exists(db, club_id):
             raise AppError(422, "club_required", "Bu tür duyuru için geçerli club_id gerekli")
@@ -87,6 +95,8 @@ def _editable(db: Session, user: User, ann_id: int) -> Announcement:
         raise AppError(404, "not_found", "Duyuru bulunamadı")
     if not _manages(db, user, a.club_id) or (user.role != "admin" and a.club_id is None):
         raise AppError(403, "forbidden", "Bu duyuruyu düzenleyemezsiniz")
+    if user.role != "admin":
+        authorize_club_manager(user, db.get(Club, a.club_id))  # pasif kulüp: ortak club_inactive
     return a
 
 
@@ -102,10 +112,10 @@ def update(db: Session, user: User, ann_id: int, data: AnnouncementUpdate) -> An
 
 
 def delete(db: Session, user: User, ann_id: int) -> None:
-    from app.core.images import delete_image
+    from app.core.images import schedule_delete
 
     a = _editable(db, user, ann_id)
-    delete_image(a.image)
+    schedule_delete(db, a.image)  # dosya commit sonrası silinir
     db.delete(a)
     db.commit()
 
@@ -113,10 +123,13 @@ def delete(db: Session, user: User, ann_id: int) -> None:
 def auto_announce(db: Session, club: Club, core_team: bool) -> None:
     """FR-08: üye/çekirdek ekip alımı açılınca otomatik duyuru."""
     what = "çekirdek ekip alımı" if core_team else "üye alımı"
+    title = f"{club.name}: {what} başladı!"
+    if repo.recent_exists(db, club.id, title, _now() - AUTO_ANNOUNCE_COOLDOWN):
+        return  # alım düğmesi tekrar tekrar açılıp kapatılınca duyuru seli oluşmaz (#16)
     db.add(
         Announcement(
             club_id=club.id,
-            title=f"{club.name}: {what} başladı!",
+            title=title,
             content=f"{club.name} kulübü {what} yapıyor. Kulüp sayfasından katılabilirsiniz.",
             announcement_type="core_team" if core_team else "club",
             is_core_team=core_team,

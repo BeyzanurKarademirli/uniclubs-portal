@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import current_student, require_role
 from app.core.pagination import Page, Paging
+from app.core.validation import IdPath, SearchQ
 from app.modules.auth.models import Student, User
 from app.modules.events.service import compute_status
 from app.modules.registrations import service
@@ -13,14 +14,14 @@ router = APIRouter(tags=["registrations"])
 
 
 class RegOut(BaseModel):
-    event_id: int
+    event_id: IdPath
     status: str  # registered | waiting
     attended: bool = False
     position: int | None = None  # yalnızca status=waiting iken dolu
 
 
 class MyRegOut(BaseModel):
-    event_id: int
+    event_id: IdPath
     title: str
     event_date: str
     event_time: str
@@ -31,7 +32,7 @@ class MyRegOut(BaseModel):
 
 
 class AttendeeOut(BaseModel):
-    student_id: int
+    student_id: IdPath
     full_name: str
     department: str
     attended: bool
@@ -55,7 +56,7 @@ class WaitOut(BaseModel):
     responses={202: {"model": RegOut, "description": "Kontenjan dolu: bekleme listesine alındı"}},
 )
 def register(
-    event_id: int,
+    event_id: IdPath,
     response: Response,
     st: Student = Depends(current_student),
     db: Session = Depends(get_db),
@@ -67,14 +68,14 @@ def register(
 
 
 @router.delete("/events/{event_id}/registrations/me", status_code=204)
-def cancel(event_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)):
+def cancel(event_id: IdPath, st: Student = Depends(current_student), db: Session = Depends(get_db)):
     service.cancel(db, st, event_id)
 
 
 @router.get("/events/{event_id}/registrations", response_model=AttendeePage)
 def attendees(
-    event_id: int,
-    q: str | None = None,
+    event_id: IdPath,
+    q: SearchQ = None,
     *,
     p: Paging,
     user: User = Depends(require_role("club_manager", "admin")),
@@ -120,19 +121,21 @@ def mine(p: Paging, st: Student = Depends(current_student), db: Session = Depend
 
 
 @router.post("/events/{event_id}/waitlist", response_model=WaitOut, status_code=201)
-def join_wait(event_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)):
+def join_wait(
+    event_id: IdPath, st: Student = Depends(current_student), db: Session = Depends(get_db)
+):
     return WaitOut(position=service.join_waitlist(db, st, event_id))
 
 
 @router.delete("/events/{event_id}/waitlist/me", status_code=204)
 def leave_wait(
-    event_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)
+    event_id: IdPath, st: Student = Depends(current_student), db: Session = Depends(get_db)
 ):
     service.leave_waitlist(db, st, event_id)
 
 
 @router.get("/events/{event_id}/waitlist/me", response_model=WaitOut)
 def my_position(
-    event_id: int, st: Student = Depends(current_student), db: Session = Depends(get_db)
+    event_id: IdPath, st: Student = Depends(current_student), db: Session = Depends(get_db)
 ):
     return WaitOut(position=service.position(db, event_id, st.id))

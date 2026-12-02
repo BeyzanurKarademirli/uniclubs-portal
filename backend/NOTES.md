@@ -11,13 +11,13 @@ M22 rozet, M23 dışa aktarma, M25 kotalarının M13/M15 uç noktalarına bağla
 ## Katmanlar (ADR-005)
 Her modül `router → service → repository`. Router yalnızca HTTP (doğrulama, yanıt şekli), service iş kuralları
 ve işlem sınırı (commit/rollback), repository yalnızca sorgular. Servis ve router'larda doğrudan sorgu yoktur.
-Liste uç noktaları ortak `app/core/pagination.py` (`page`, `size` ≤ 100; yanıt `{items, total, page, size}`) kullanır.
+Liste uç noktaları ortak `app/core/pagination.py` (`page` ≤ 100000, `size` ≤ 100; denetim günlüğü uç noktası istisna: `size` ≤ 200; yanıt `{items, total, page, size}`) kullanır.
 
 ## Dokümandan sapmalar / ek kararlar
 - **ADR-011** (ADR-007'nin yerine geçti): e-posta `BackgroundTasks` yerine `after_commit` kancası + küçük thread
   havuzu ile gönderilir. Rollback'te gitmez; CLI ve arka plan işinde de çalışır.
 - **ADR-012**: etkinlik durumu her okumada saatten hesaplanır (`events.starts_at/ends_at`, migration 0003);
-  **GET istekleri hiçbir şey yazmaz** (§4). Zamana bağlı yazmalar `app/jobs.py` bakım işinde:
+  **GET istekleri iş verisi yazmaz** (§4; tek istisna oturum çerezlerinin kayan yenilenmesidir, veritabanına yazmaz). Zamana bağlı yazmalar `app/jobs.py` bakım işinde:
   saklanan `status` sütunu, başlamış etkinliğin bekleme listesinin kapanması ve **penceresi kendiliğinden dolan
   yoklamanın sertifikaları** (FR-21; yönetici "kapat"a basmasa da üretilir, audit: `attendance.auto_close`).
 - **Dolu etkinliğe kayıt** (§11.3/1, TC-06): `POST /events/{id}/registrations` kontenjan doluysa öğrenciyi otomatik
@@ -151,7 +151,9 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
 ```
 
 ## Testler
-- `pytest` (SQLite). Eşzamanlılık testleri (`-m concurrency`) `TEST_POSTGRES_URL` tanımlıysa PostgreSQL'de koşar;
+- `pytest` (SQLite; bcrypt turu testte `BCRYPT_ROUNDS=4`, hız sınırı kapalı). `TEST_ALL_ON_POSTGRES=1` +
+  `TEST_POSTGRES_URL` tüm paketi PostgreSQL'de koşar (`@pytest.mark.postgres` testleri yalnızca orada çalışır);
+  CI bunu `PGOPTIONS=-c timezone=America/New_York` ile yapar. Eşzamanlılık testleri (`-m concurrency`) `TEST_POSTGRES_URL` tanımlıysa PostgreSQL'de koşar;
   CI'da `backend-postgres` işi bunu yapar (doküman §16 adım 3).
 - `tests/test_query_counts.py`: liste uç noktalarının sorgu sayısı kayıt sayısından bağımsız (NFR-06).
 - `tests/test_doc_compliance.py`: bu dosyadaki sapma/karar maddelerinin testleri.
@@ -161,7 +163,68 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
 - `requirements.txt` doğrudan bağımlılıkları tam sürümle sabitler; dolaylı bağımlılıklar `pip-audit` ile CI'da denetlenir
   (platforma özgü paketler — ör. Windows'ta olmayan `uvloop` — yüzünden tam kilit dosyası tutulmadı).
 - SQLite tek yazıcı; yoğun yazmada PostgreSQL'e geçiş: `pip install "psycopg[binary]"` ve
-  `DATABASE_URL=postgresql+psycopg://...` (sürücü geliştirme bağımlılıklarında zaten var).
+  `DATABASE_URL=postgresql+psycopg://...` (`psycopg[binary]` artık `requirements.txt` içindedir).
 - Yük testi (Locust) ve ölçülmüş performans değerleri yapılmadı (doküman bölüm 25'te "ölçülecek"; Dilara'nın 6. hafta işi).
 - Hesap silme: kişisel veri anonimleşir; yönetici/admin hesapları bu uç noktadan silinemez
   (yönetici önce `PATCH /clubs/{id}/manager` ile devredilir).
+
+## fix/backend-hatasiz: davranış değişiklikleri ve bilinçli kararlar
+- **Yapılandırma**: `ENV` yalnızca development/production/test. Production'da varsayılan `SECRET_KEY`, https olmayan
+  `FRONTEND_URL`/`ALLOWED_ORIGINS` ve `EMAIL_BACKEND=console` açılışı durdurur. Göreli `MEDIA_DIR` ve `.env`
+  artık çalışma dizinine değil `backend/` dizinine göre çözülür (cron/CLI nereden başlatılırsa başlatılsın aynı yer).
+  `seed` production'da çalışmaz. Yeni ayarlar: `SESSION_MAX_HOURS` (12, mutlak oturum sınırı), `PASSWORD_RESET_MINUTES`,
+  `BCRYPT_ROUNDS`, `RATE_LIMIT_*`, `LOGIN_MAX_ATTEMPTS_PER_EMAIL`.
+- **Oturum**: JWT'de `tv` (token_version) var; çıkış, parola/e-posta değişimi, sıfırlama ve hesap kapatma kullanıcının
+  TÜM oturumlarını düşürür. Çıkış yalnızca geçerli CSRF ile iptal eder. CSRF çerezi erişim çerezi ile birlikte yenilenir.
+- **Giriş kilidi** (e-posta, IP) çiftine göredir; ayrıca e-posta başına genel eşik vardır. Bilinmeyen/pasif hesapta da
+  sahte bcrypt doğrulaması yapılır (zamanlama sızıntısı yok). Hız sınırlayıcı süreç içidir (çok işçili dağıtımda
+  işçi başına sayılır); bilinçli olarak slowapi/Redis eklenmedi.
+- **Yeni uç noktalar**: `POST /users/me/password`, `POST /auth/password-reset/request|confirm` (jeton SHA-256 ile saklanır,
+  tek kullanımlık, 60 sn bekleme). E-posta değişimi `current_password` ister (yoksa 422 `current_password_required`); ön yüz profil sayfası
+  e-posta değişince parola alanını gösterir.
+- **Audit**: eklemeye açık, üç katman (ORM, toplu SQL, PostgreSQL tetikleyicisi); silme yalnızca bakım komutunda
+  (`uniclubs.audit_retention`). `target_repr` e-posta yerine `user=<id>` taşır (KVKK). Migration 0004; tablo sayısı 22.
+- **Yetki (#26)**: pasif kulübün yöneticisi hiçbir yazma yapamaz (403 `club_inactive`), okuma serbest, admin serbest.
+- **Etkinlik düzenleme**: katılım/yoklama/sertifika kaydı varsa başlık/tarih/saat/süre değişmez (409 `event_locked`);
+  onaylı etkinliği yönetici düzenlerse yeniden onaya düşer (admin'e `event_review`; onaya kadar herkese gizli),
+  admin düzenlemesi onayı korur. Yeniden onay yalnızca BAŞLAMAMIŞ ve yoklama/sertifika kaydı olmayan etkinlikte
+  uygulanır (aşağıdaki "Denetim turu"). Katılımcılara `event_updated`, silme/ret'te `event_cancelled` bildirimi gider.
+- **Kilit sırası**: kullanıcı -> etkinlik (artan kimlik). Bekleme listesi yükseltmesi kapanmakta olan hesabı atlar.
+- **Bilinçli değişmeyenler**: (#36) `is_recruiting=False` iken katılma açık kalır: doküman FR-09 katılımı üye alımına
+  bağlamaz. QR yoklama jetonu tek etkinliğe bağlı, 120 sn ömürlü ve öğrenciye bağlı değildir (kabul edilen risk).
+  Text sütunlarına uzunluk sınırı konmadı (yalnızca String sütunlar).
+
+## Denetim turu (B1-B7): davranış değişiklikleri ve bilinçli kararlar
+- **Yeniden onay kapsamı (B1)**: yönetici düzenlemesi etkinliği yalnızca henüz başlamamış ve yoklama/sertifika (katılım)
+  kaydı olmayan durumda yeniden onaya düşürür. Başlamış/bitmiş ya da sertifikalı etkinlik onaylı kalır: aksi halde
+  gizlenir, yoklama/sertifika akışı bozulur ve ret ile silinebilirdi. `POST /events/{id}/reject` da silme ile aynı
+  kuralı uygular: yoklaması/sertifikası olan etkinlik 409 `has_certificates`.
+- **Gizli (yeniden onay bekleyen) etkinliğe erişim (B2)**: kayıtlı/bekleyen öğrenci etkinliği görür (`GET /events/{id}`,
+  bildirim bağlantısı çalışır; kulüp aktif ve onaylı olmalı). Yoklama uçları (aç/kapat/jeton/check-in/manuel) etkinlik
+  onaylı YA DA kayıtlısı/bekleyeni/yoklaması/sertifikası varsa çalışır. Kaydı olmayan onaysız etkinlik 404 kalır.
+  Yeniden onaya düşmüş etkinlik, kayıtlıları olsa da, herkese açık listelerde ve yeni kayıtlara kapalıdır.
+- **`event_updated` bildirimi (B2/B7)**: başlık, açıklama, yer, tarih, saat, süre değişince kayıtlı ve bekleyenlere gider
+  (yeniden onay alanlarıyla aynı küme); BİTMİŞ etkinlikte gönderilmez. Yinelenme anahtarı saatlik kova yerine
+  eski+yeni içerik özeti ve dakikadır: aynı saatteki farklı düzenleme kaybolmaz, aynı düzenlemenin eşzamanlı tekrarı tek
+  bildirim üretir.
+- **Bekleme listesi koltuğu (B3)**: `first_waiting`, kullanıcı satırı başka işlemde kilitliyse (çıkış, parola vb.)
+  o bekleyeni atlar (kilit çevrimi olmasın diye BEKLEMEZ). Sıra bozulmaz: atlanan bekleyenden sonraki adaylar da o turda
+  alınmaz, koltuk geçici boş kalır. Bakım işinin yeni adımı (`registrations.service.promote_open_seats`) boş kontenjanlı,
+  bekleyenli başlamamış etkinlikleri her biri KENDİ işleminde ve etkinlik kilidi altında tarar; atlanan bekleyen önce
+  yükselir. Sonuç sayacı: `waiting_promoted`. Bekleyen en geç bir bakım aralığı (varsayılan 60 sn) sonra yükselir.
+- **Sıfırlama jetonları (B5)**: parola değişimi ve e-posta değişimi bekleyen tüm sıfırlama jetonlarını iptal eder.
+- **Hız sınırlayıcı (B6)**: süresi dolan kovalar pencere başına en fazla bir kez taranır; anahtar sayısı `MAX_KEYS`
+  (10000) üstüne çıkarsa en eskiler atılır (CPU/bellek sınırı). Süreç içidir; ters vekil arkasında uvicorn
+  `--proxy-headers --forwarded-allow-ips=<vekil-ip>` ile çalıştırılmalıdır, yoksa tüm istemciler vekilin IP'sini paylaşır
+  ve IP bazlı sınır/giriş kilidi herkesi birlikte etkiler.
+- **Audit tetikleyicisi istisnası (B7, bilinçli)**: PostgreSQL tetikleyicisi yalnızca `actor_id`'nin NULL'a düşmesine izin verir
+  (kullanıcı silinince FK `ON DELETE SET NULL`; diğer tüm sütunlar aynı kalmalı). Başka her UPDATE/DELETE reddedilir.
+  Hesap kapatma satırı silmez (anonimleştirir), bu yüzden istisna yalnızca `users` satırı gerçekten silinirse (CLI/elle
+  müdahale) işler; aksi halde audit kaydı kimliksiz kalmaz.
+- **`LoginIn` bayt sınırı yok (B7, bilinçli)**: giriş şeması yalnızca 72 KARAKTER sınırı koyar; bayt sınırı kayıt/parola
+  değiştirme şemalarındadır. Eski sürümde daha uzun bayt dizisiyle oluşturulmuş parolalar girebilsin diye.
+- **Ön yüz**: `/forgot-password` ve `/reset-password` sayfaları (e-postadaki bağlantı), girişte "Forgot your password?".
+  `apiErrors` çevirileri backend hata kodlarıyla bir testle (`apiErrors.test.ts`) eşleştirilir. Profil sayfasında
+  parola DEĞİŞTİRME formu vardır (`POST /users/me/password`): başarıda alanlar temizlenir, bilgi mesajı gösterilir ve
+  backend'in yenilediği çerezle oturum `refresh()` ile doğrulanır (doğrulanamazsa `/login`'e yönlendirilir; diğer
+  cihazlar `token_version` artışıyla düşer).
