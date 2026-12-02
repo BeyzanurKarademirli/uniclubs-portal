@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import "./PageBackground.css";
 
+/** Giriş/kayıt videosu: yatay (masaüstü) ve dikey (telefon) iki sürüm, her biri kapak fotoğrafıyla. */
+const VIDEOS = {
+  landscape: { name: "kampus", poster: "/backgrounds/kampus.jpg" },
+  portrait: { name: "kampus-telefon", poster: "/backgrounds/kampus-telefon.jpg" },
+} as const;
 // WebM (VP9) önce: açık kaynak Chromium ve Firefox; MP4 (H.264): Safari ve diğerleri
-const SOURCES = [
-  { src: "/backgrounds/kampus.webm", type: "video/webm" },
-  { src: "/backgrounds/kampus.mp4", type: "video/mp4" },
+const sources = (name: string) => [
+  { src: `/backgrounds/${name}.webm`, type: "video/webm" },
+  { src: `/backgrounds/${name}.mp4`, type: "video/mp4" },
 ];
-const POSTER = "/backgrounds/kampus.jpg";
 /** Giriş ve kayıt dışındaki sayfaların arkasındaki havadan kampüs fotoğrafı. */
 const CAMPUS_PHOTO = "/backgrounds/kampus-hava.jpg";
 /** Dikey ekranlar (telefon) için Beyza'nın hazırladığı dikey fotoğraf. */
@@ -16,17 +20,21 @@ const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
 const VIDEO_PAGES = ["/login", "/register"];
 
 /**
- * Video yalnızca geniş ekranda, hareket azaltma kapalıyken ve veri tasarrufu istenmediğinde oynar;
- * diğer durumlarda (telefon, eski tarayıcı) yalnızca kapak fotoğrafı görünür.
+ * Video "hareketi azalt" kapalıyken ve veri tasarrufu istenmediğinde oynar; aksi halde (veya
+ * eski tarayıcıda) yalnızca kapak fotoğrafı görünür.
  */
 export function shouldPlayVideo(win: Window = window): boolean {
   if (typeof win.matchMedia !== "function") return false;
   const nav = win.navigator as Navigator & { connection?: { saveData?: boolean } };
   if (nav.connection?.saveData) return false;
-  return (
-    win.matchMedia("(min-width: 700px)").matches &&
-    !win.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return !win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Dikey ekranda (telefon) dikey video, yatay ekranda yatay video. */
+export function videoOrientation(win: Window = window): "portrait" | "landscape" {
+  return typeof win.matchMedia === "function" && win.matchMedia(PORTRAIT_QUERY).matches
+    ? "portrait"
+    : "landscape";
 }
 
 /**
@@ -36,11 +44,20 @@ export function shouldPlayVideo(win: Window = window): boolean {
 export default function PageBackground() {
   const { pathname } = useLocation();
   const [canPlay, setCanPlay] = useState(false);
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">("landscape");
   const isAuthPage = VIDEO_PAGES.includes(pathname);
 
   useEffect(() => {
     setCanPlay(shouldPlayVideo());
+    setOrientation(videoOrientation());
+    // Telefon yan çevrilince doğru sürüme geç
+    if (typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(PORTRAIT_QUERY);
+    const onChange = () => setOrientation(mq.matches ? "portrait" : "landscape");
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
   }, []);
+  const video = VIDEOS[orientation];
 
   if (!isAuthPage) {
     return (
@@ -56,13 +73,22 @@ export default function PageBackground() {
   return (
     <div className="page-bg" aria-hidden="true">
       {canPlay ? (
-        <video className="page-bg__media" poster={POSTER} autoPlay muted loop playsInline preload="auto">
-          {SOURCES.map((v) => (
+        <video
+          key={video.name}
+          className="page-bg__media"
+          poster={video.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        >
+          {sources(video.name).map((v) => (
             <source key={v.type} src={v.src} type={v.type} />
           ))}
         </video>
       ) : (
-        <img className="page-bg__media" src={POSTER} alt="" />
+        <img className="page-bg__media" src={video.poster} alt="" />
       )}
     </div>
   );
