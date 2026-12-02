@@ -10,6 +10,7 @@ from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
 from app.core.openapi import ErrorContractFastAPI
+from app.core.rate_limit import register_rate_limits
 from app.core.security import set_access_cookie
 from app.modules.admin.router import router as admin_router
 from app.modules.announcements.router import router as announcements_router
@@ -80,6 +81,7 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type", "X-CSRF-Token"],
     )
     register_handlers(app)
+    register_rate_limits(app)
 
     @app.middleware("http")
     async def sliding_session(request: Request, call_next):

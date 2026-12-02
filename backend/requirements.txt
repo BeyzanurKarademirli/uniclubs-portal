@@ -14,3 +14,6 @@ python-multipart==0.0.34
 qrcode[pil]==8.2
 reportlab==5.1.2
 Pillow==13.0.0
+slowapi==0.1.10
+# SlowAPI sayaç motorunun kota tanımı ve pencere API'si doğrudan kullanılır.
+limits==5.8.0
