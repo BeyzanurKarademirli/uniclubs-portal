@@ -1,0 +1,150 @@
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from uuid import uuid4
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.core.pagination import PageParams, total_of
+from app.modules.auth.models import User
+from app.modules.auth.repository import get_student_by_user
+from app.modules.messages import repository as repo
+from app.modules.messages.models import Message
+from app.modules.messages.schemas import MessageOut, MessagePage, MessageScope
+from app.modules.notifications.service import notify
+
+log = logging.getLogger("uniclubs.messages")
+
+
+@contextmanager
+def _write_transaction(db: Session) -> Iterator[None]:
+    try:
+        yield
+        db.commit()
+    except SQLAlchemyError as error:
+        db.rollback()
+        # SQL hata metni INSERT parametrelerindeki özel mesajı içerebilir.
+        log.error("Mesaj işlemi tamamlanamadı (%s)", type(error).__name__)
+        raise AppError(500, "internal_error", "Beklenmeyen hata") from None
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _sender_name(db: Session, user: User) -> str:
+    profile = get_student_by_user(db, user.id)
+    return (profile.full_name.strip() if profile else "") or "Kullanıcı"
+
+
+def _missing_message() -> AppError:
+    return AppError(404, "not_found", "Mesaj bulunamadı")
+
+
+def send(
+    db: Session, evidence: repo.ConversationEvidence, user: User, club_id: int, content: str
+) -> MessageOut:
+    with _write_transaction(db):
+        club = repo.open_club(db, club_id)
+        if club is None:
+            raise AppError(404, "not_found", "Kulüp bulunamadı")
+        message = repo.add(
+            db,
+            evidence,
+            sender_id=user.id,
+            sender_name=_sender_name(db, user),
+            club_id=club.id,
+            content=content,
+            manager_id=club.manager_id,
+        )
+        return MessageOut.model_validate(message)
+
+
+def list_messages(
+    db: Session,
+    evidence: repo.ConversationEvidence,
+    user: User,
+    scope: MessageScope,
+    paging: PageParams,
+    thread_id: int | None,
+) -> MessagePage:
+    if scope == "inbox" and user.role != "club_manager":
+        if thread_id is not None:
+            raise _missing_message()
+        return MessagePage(
+            items=[], total=0, page=paging.page, size=paging.size, unread=0, thread=None
+        )
+    roots = repo.inbox(evidence, user.id) if scope == "inbox" else repo.sent(evidence, user.id)
+    root = None
+    statement = roots
+    if thread_id is not None:
+        root = db.scalar(roots.where(Message.id == thread_id))
+        if root is None:
+            raise _missing_message()
+        statement = repo.replies(evidence, root)
+    items, total = repo.page(db, statement, paging, oldest_first=root is not None)
+    unread = total_of(db, roots.where(Message.is_read.is_(False))) if scope == "inbox" else 0
+    return MessagePage(
+        items=[MessageOut.model_validate(item) for item in items],
+        total=total,
+        page=paging.page,
+        size=paging.size,
+        unread=unread,
+        thread=MessageOut.model_validate(root) if root is not None else None,
+    )
+
+
+def _managed_root(
+    db: Session,
+    evidence: repo.ConversationEvidence,
+    user: User,
+    message_id: int,
+    *,
+    require_open_club: bool = False,
+) -> Message:
+    if user.role != "club_manager":
+        raise _missing_message()
+    root = repo.locked_inbox_root(
+        db, evidence, user.id, message_id, require_open_club=require_open_club
+    )
+    if root is None:
+        raise _missing_message()
+    return root
+
+
+def reply(
+    db: Session, evidence: repo.ConversationEvidence, user: User, message_id: int, content: str
+) -> MessageOut:
+    with _write_transaction(db):
+        root = _managed_root(db, evidence, user, message_id, require_open_club=True)
+        message = repo.add(
+            db,
+            evidence,
+            sender_id=user.id,
+            sender_name=_sender_name(db, user),
+            club_id=root.receiver_club_id,
+            content=content,
+            parent_id=root.id,
+        )
+        recipient = repo.lock_active_recipient(db, root.sender_id)
+        if recipient is not None:
+            notify(
+                db,
+                recipient,
+                "message_reply",
+                "Kulübünüzden yeni yanıt",
+                "Kulübe gönderdiğiniz mesaja bir yanıt var.",
+                url=f"/messages?t={root.id}",
+                dedupe_key=f"message_reply:{message.id}:{uuid4().hex}",
+            )
+        return MessageOut.model_validate(message)
+
+
+def mark_read(
+    db: Session, evidence: repo.ConversationEvidence, user: User, message_id: int
+) -> MessageOut:
+    with _write_transaction(db):
+        root = _managed_root(db, evidence, user, message_id)
+        root.is_read = True
+        return MessageOut.model_validate(root)
