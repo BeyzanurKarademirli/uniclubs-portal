@@ -555,6 +555,7 @@
     "leftWaitlist": "You left the waitlist.",
     "checkInHint": "Scan the QR code at the event to check in.",
     "gallery": "Photo gallery",
+    "addToGoogleCalendar": "Add to Google Calendar",
     "seats": "{{registered}} / {{max}} registered",
     "joinWaitlist": "Join waitlist",
     "onWaitlist": "On the waitlist",

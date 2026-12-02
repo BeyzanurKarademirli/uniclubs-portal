@@ -64,3 +64,34 @@ export function istanbulDayToUtc(date: string, edge: "start" | "end"): string {
   const ms = edge === "start" ? startUtc : startUtc + 24 * 60 * 60 * 1000 - 1000;
   return new Date(ms).toISOString().slice(0, 19);
 }
+
+/**
+ * "Google Takvim'e ekle" bağlantısı (M18). Etkinlik tarihi/saati Türkiye yerel saatidir;
+ * Google'a yerel saat + ctz=Europe/Istanbul gönderilir, böylece her saat diliminde doğru görünür.
+ */
+export function googleCalendarUrl(e: {
+  title: string;
+  event_date: string;
+  event_time: string;
+  duration_minutes: number;
+  location?: string | null;
+  description?: string | null;
+  url?: string;
+}): string {
+  const [y, mo, d] = e.event_date.split("-").map(Number);
+  const [h, mi] = e.event_time.split(":").map(Number);
+  // Yalnızca takvim aritmetiği: UTC alanları "yerel saat" bileşenlerini taşır
+  const start = new Date(Date.UTC(y, mo - 1, d, h, mi));
+  const end = new Date(start.getTime() + e.duration_minutes * 60_000);
+  const stamp = (t: Date) => t.toISOString().slice(0, 19).replace(/[-:]/g, "");
+  const details = [e.description?.trim(), e.url].filter(Boolean).join("\n\n");
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.title,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    ctz: APP_TIME_ZONE,
+  });
+  if (e.location) params.set("location", e.location);
+  if (details) params.set("details", details);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
