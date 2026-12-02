@@ -80,9 +80,7 @@ def create(db: Session, student: Student, data: TeamCreate) -> ProjectTeam:
         competition=data.competition,
         description=data.description,
         # roller virgülle saklanır: rol adındaki virgül listeyi bölmesin
-        needed_roles=",".join(
-            r.replace(",", " ").strip() for r in data.needed_roles if r.replace(",", "").strip()
-        ),
+        needed_roles=",".join(data.needed_roles),
         needed_count=data.needed_count,
     )
     db.add(t)

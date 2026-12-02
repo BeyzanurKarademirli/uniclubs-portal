@@ -1,5 +1,6 @@
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
+from functools import lru_cache
 
 import bcrypt
 import jwt
@@ -13,7 +14,10 @@ CSRF_HEADER = "X-CSRF-Token"
 
 
 def hash_password(pw: str) -> str:
-    return bcrypt.hashpw(pw.encode()[:72], bcrypt.gensalt()).decode()
+    # bcrypt yalnızca ilk 72 bayta bakar; girişte >72 bayt reddedilir (schemas.Password),
+    # eski kayıtların özetleri bozulmasın diye doğrulama kırpmayı sürdürür.
+    rounds = get_settings().BCRYPT_ROUNDS
+    return bcrypt.hashpw(pw.encode()[:72], bcrypt.gensalt(rounds)).decode()
 
 
 def verify_password(pw: str, hashed: str) -> bool:
@@ -23,31 +27,86 @@ def verify_password(pw: str, hashed: str) -> bool:
         return False
 
 
-def create_access_token(user_id: int, role: str) -> str:
-    """`sub` = kullanıcı kimliği: e-posta değişse de oturum geçerli kalır (M01)."""
+@lru_cache
+def _dummy_hash(rounds: int) -> str:
+    return bcrypt.hashpw(b"uniclubs-dummy-password", bcrypt.gensalt(rounds)).decode()
+
+
+def verify_dummy(pw: str) -> None:
+    """Var olmayan/pasif hesapta da gerçek doğrulamayla aynı maliyeti öder (zamanlamayla
+    hesap varlığı sızmasın, FR-47)."""
+    verify_password(pw, _dummy_hash(get_settings().BCRYPT_ROUNDS))
+
+
+def create_access_token(
+    user_id: int, role: str, *, token_version: int = 0, orig_iat: float | None = None
+) -> str:
+    """`sub` = kullanıcı kimliği: e-posta değişse de oturum geçerli kalır (M01).
+
+    `orig_iat` oturumun ilk açıldığı an; kayan yenileme bunu korur ve jeton ömrü
+    `orig_iat + SESSION_MAX_HOURS`'u aşamaz (mutlak oturum ömrü). `tv` kullanıcının
+    `token_version` değeri: çıkış, parola değişimi ve hesap kapatmada artar, eski jetonlar düşer.
+    """
     s = get_settings()
-    exp = datetime.now(UTC) + timedelta(minutes=s.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": str(user_id), "role": role, "exp": exp}, s.SECRET_KEY, ALGO)
+    now = datetime.now(UTC)
+    start = orig_iat if orig_iat is not None else now.timestamp()
+    cap = start + s.SESSION_MAX_HOURS * 3600
+    exp = min(now.timestamp() + s.ACCESS_TOKEN_EXPIRE_MINUTES * 60, cap)
+    claims = {
+        "sub": str(user_id),
+        "role": role,
+        "iat": int(now.timestamp()),
+        "orig_iat": int(start),
+        "exp": int(exp),
+        "tv": token_version,
+    }
+    return jwt.encode(claims, s.SECRET_KEY, ALGO)
 
 
 def decode_access_token(token: str) -> dict | None:
     try:
-        return jwt.decode(token, get_settings().SECRET_KEY, algorithms=[ALGO])
+        return jwt.decode(
+            token,
+            get_settings().SECRET_KEY,
+            algorithms=[ALGO],
+            options={"require": ["exp", "sub"]},
+        )
     except jwt.PyJWTError:
         return None
+
+
+def session_start(payload: dict) -> float:
+    """Oturumun ilk açıldığı an (eski jetonlarda iat, o da yoksa exp - ömür)."""
+    for k in ("orig_iat", "iat"):
+        v = payload.get(k)
+        if isinstance(v, int | float):
+            return float(v)
+    exp = payload.get("exp")
+    ttl = get_settings().ACCESS_TOKEN_EXPIRE_MINUTES * 60
+    return float(exp) - ttl if isinstance(exp, int | float) else 0.0
+
+
+def session_expired(payload: dict) -> bool:
+    return datetime.now(UTC).timestamp() > session_start(payload) + (
+        get_settings().SESSION_MAX_HOURS * 3600
+    )
 
 
 def needs_renewal(payload: dict) -> bool:
     """Kayan oturum (B3): ömrünün yarısından azı kalan çerez jetonu yenilenir.
 
     Böylece etkin kullanıcının oturumu (ör. 3 saat açık kalabilen yoklama ekranı) düşmez;
-    `ACCESS_TOKEN_EXPIRE_MINUTES` boyunca hiç istek atmayan oturum ise sona erer.
+    `ACCESS_TOKEN_EXPIRE_MINUTES` boyunca hiç istek atmayan oturum ise sona erer. Mutlak oturum
+    ömrüne (`SESSION_MAX_HOURS`) ulaşan jeton uzatılamaz: kullanıcı yeniden giriş yapar.
     """
     exp = payload.get("exp")
     if not isinstance(exp, int | float):
         return False
+    s = get_settings()
     left = exp - datetime.now(UTC).timestamp()
-    return left < get_settings().ACCESS_TOKEN_EXPIRE_MINUTES * 60 / 2
+    if left >= s.ACCESS_TOKEN_EXPIRE_MINUTES * 60 / 2:
+        return False
+    return exp < session_start(payload) + s.SESSION_MAX_HOURS * 3600 - 1
 
 
 def set_access_cookie(response, token: str) -> None:
@@ -61,6 +120,23 @@ def set_access_cookie(response, token: str) -> None:
         samesite="lax",
         path="/",
     )
+
+
+def set_csrf_cookie(response, value: str | None = None) -> str:
+    """CSRF çerezi erişim çerezi ile aynı ömürdedir (yoksa oturum çerezi kalır, CSRF çerezi
+    tarayıcı kapanınca düşer ve yazma istekleri 403 verirdi)."""
+    s = get_settings()
+    value = value or new_csrf_token()
+    response.set_cookie(
+        CSRF_COOKIE,
+        value,
+        httponly=False,
+        max_age=s.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        secure=s.is_production,
+        samesite="lax",
+        path="/",
+    )
+    return value
 
 
 def new_csrf_token() -> str:

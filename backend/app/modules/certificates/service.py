@@ -1,5 +1,8 @@
 import hashlib
+import logging
 import os
+import tempfile
+import time
 from io import BytesIO
 from pathlib import Path
 
@@ -22,6 +25,7 @@ from app.modules.certificates.models import Certificate
 from app.modules.clubs.models import Club
 from app.modules.events.models import Event
 
+log = logging.getLogger("uniclubs.certificates")
 FONTS = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 BORDO = (0.45, 0.07, 0.15)
 
@@ -58,10 +62,32 @@ def _pdf_dir() -> Path:
     return Path(get_settings().MEDIA_DIR) / "certificates"
 
 
-def _drop_pdfs(code: str, keep: Path | None = None) -> None:
-    for f in _pdf_dir().glob(f"{code}*.pdf"):
-        if f != keep:
-            f.unlink(missing_ok=True)
+def _drop_pdfs(code: str, keep: Path | None = None, *, tmp: bool = False) -> None:
+    """`code`a ait PDF'leri siler (`keep` hariç). Eşzamanlı silmeye dayanıklıdır: dosya araya
+    başka bir istekle silinmişse hata verilmez. `tmp=True` yarım kalmış `.tmp` artıklarını da
+    siler (yalnızca hesap kapatma temizliği; yazan bir istekle çakışmamak için normal yolda yok)."""
+    patterns = [f"{code}*.pdf", *([f"{code}*.tmp"] if tmp else [])]
+    for pattern in patterns:
+        for f in _pdf_dir().glob(pattern):
+            if f != keep:
+                try:
+                    f.unlink(missing_ok=True)
+                except OSError:
+                    log.warning("Sertifika dosyası silinemedi: %s", f)
+
+
+def purge_stale_tmp(max_age_seconds: int = 3600) -> int:
+    """Çöken bir işlemden kalan eski `.tmp` dosyalarını siler (cli.prune_notifications)."""
+    n = 0
+    cutoff = time.time() - max_age_seconds
+    for f in _pdf_dir().glob("*.tmp"):
+        try:
+            if f.stat().st_mtime < cutoff:
+                f.unlink(missing_ok=True)
+                n += 1
+        except OSError:
+            continue
+    return n
 
 
 def _fingerprint(student: Student, e: Event, club: Club) -> str:
@@ -83,7 +109,7 @@ def _fingerprint(student: Student, e: Event, club: Club) -> str:
 def purge_student_pdfs(db: Session, student_id: int) -> None:
     """KVKK: hesap kapanınca diskteki adlı PDF'ler silinir; istenirse adsız yeniden üretilir."""
     for code in repo.codes_of_student(db, student_id):
-        _drop_pdfs(code)
+        _drop_pdfs(code, tmp=True)
 
 
 def _logo_reader(url: str | None) -> ImageReader | None:
@@ -174,6 +200,20 @@ def _render(c: Certificate, student: Student, e: Event, club: Club) -> bytes:
     return buf.getvalue()
 
 
+def _write_atomic(path: Path, data: bytes) -> None:
+    """Aynı dizinde BENZERSİZ geçici dosyaya yazıp `os.replace` ile yerine koyar: eşzamanlı iki
+    indirme aynı `.tmp` dosyasını ezmez, okuyan yarım dosya görmez."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f"{path.stem}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp_name, path)
+    except BaseException:
+        Path(tmp_name).unlink(missing_ok=True)
+        raise
+
+
 def get_pdf(db: Session, user: User, code: str) -> bytes:
     c = repo.by_code(db, code)
     if not c:
@@ -183,14 +223,14 @@ def get_pdf(db: Session, user: User, code: str) -> bytes:
         raise AppError(403, "forbidden", "Bu sertifika size ait değil")
     student, e, club = repo.render_context(db, c)
     path = _pdf_dir() / f"{code}-{_fingerprint(student, e, club)}.pdf"
-    if not path.exists():  # ilk indirmede üretilir, içerik değişmedikçe statik dosya
-        data = _render(c, student, e, club)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
-        _drop_pdfs(code, keep=path)  # eski içerikli kopyalar kalmaz
-    return path.read_bytes()
+    try:
+        return path.read_bytes()  # içerik değişmedikçe statik dosya
+    except FileNotFoundError:
+        pass  # ilk indirme ya da eşzamanlı temizlik: yeniden üretilir
+    data = _render(c, student, e, club)
+    _write_atomic(path, data)
+    _drop_pdfs(code, keep=path)  # eski içerikli kopyalar kalmaz
+    return data  # yazılan baytlar doğrudan döner: araya giren silme okuma hatasına yol açmaz
 
 
 def my_certificates(db: Session, user: User, p: PageParams) -> tuple[list[dict], int]:

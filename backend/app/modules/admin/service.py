@@ -8,6 +8,7 @@ from app.core.errors import AppError, conflict
 from app.core.pagination import PageParams, paginate_rows, paginate_scalars
 from app.core.patch import changes_of
 from app.core.security import hash_password
+from app.core.validation import to_utc_naive
 from app.modules.admin import repository as repo
 from app.modules.admin.schemas import StudentCreate, StudentUpdate
 from app.modules.audit import service as audit
@@ -50,6 +51,15 @@ def reject_event(db: Session, admin: User, event_id: int, reason: str, request: 
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     if e.is_approved:
         raise conflict("Onaylanmış etkinlik reddedilemez", "already_approved")
+    from app.modules.events.repository import has_participation_records
+
+    if has_participation_records(db, event_id=e.id):
+        # silme ile aynı kural (§13, FR-22): yoklaması/sertifikası olan etkinlik silinemez
+        raise AppError(
+            409,
+            "has_certificates",
+            "Yoklaması veya sertifikası olan etkinlik reddedilip silinemez; arşivde kalır",
+        )
     club = repo.get_club(db, e.club_id)
     audit.log(db, admin, "event.reject", "event", e.id, e.title, request, {"reason": reason})
     if club and club.manager_id:
@@ -61,6 +71,11 @@ def reject_event(db: Session, admin: User, event_id: int, reason: str, request: 
             reason,
             "/club-admin/events",
         )
+    from app.core.images import schedule_delete
+    from app.modules.events.service import notify_cancelled
+
+    notify_cancelled(db, e)  # düzenleme sonrası yeniden onaya düşen etkinliğin kayıtlıları olabilir
+    schedule_delete(db, e.image)  # dosya commit sonrası silinir
     db.delete(e)
     db.commit()
 
@@ -92,7 +107,9 @@ def create_student(db: Session, admin: User, data: StudentCreate, request: Reque
     try:
         db.flush()
         db.add(NotificationPreference(user_id=user.id))
-        audit.log(db, admin, "student.create", "student", user.student.id, email, request)
+        audit.log(
+            db, admin, "student.create", "student", user.student.id, f"user={user.id}", request
+        )
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -104,7 +121,7 @@ def update_student(db: Session, admin: User, student_id: int, data: StudentUpdat
     s = get_student(db, student_id)
     for k, v in changes_of(data, nullable=frozenset({"student_id", "grade"})).items():
         setattr(s, k, v)
-    audit.log(db, admin, "student.update", "student", s.id, s.email, request)
+    audit.log(db, admin, "student.update", "student", s.id, f"user={s.user_id}", request)
     try:
         db.commit()
     except IntegrityError:
@@ -120,7 +137,7 @@ def delete_student(db: Session, admin: User, student_id: int, request: Request) 
         raise AppError(409, "not_student", "Yalnızca öğrenci hesapları silinebilir")
     # öz-silmeyle aynı yol (N1): gelecek kayıtlar bırakılır, kişisel veri anonimleşir,
     # sertifika doğrulama kaydı adsız kalır (§13). Kalıcı silme yapılmaz.
-    audit.log(db, admin, "student.delete", "student", s.id, s.email, request)
+    audit.log(db, admin, "student.delete", "student", s.id, f"user={s.user_id}", request)
     from app.modules.auth.service import close_account
 
     close_account(db, user)
@@ -142,8 +159,8 @@ def list_audit(
         actor_id=actor_id,
         action=action,
         target_type=target_type,
-        date_from=date_from,
-        date_to=date_to,
+        date_from=to_utc_naive(date_from),  # saat dilimli girdi UTC naive'e (kayıtlar UTC naive)
+        date_to=to_utc_naive(date_to),
     )
     rows, total = paginate_rows(db, stmt, p)
     items = []

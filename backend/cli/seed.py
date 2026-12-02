@@ -1,6 +1,7 @@
 """Demo/örnek veri (yayın kontrol listesi: demo kullanıcıları ve örnek veri hazır).
 
     python -m cli.seed            # boş veritabanına yükler; doluysa reddeder
+    python -m cli.seed --force-demo   # ENV=production'da bile (bilinen parolalı demo hesaplar!)
 Sertifika doğrulama örneği: /api/v1/certificates/verify/DEMO-CERT-0004 (ogrenci1)
 Hesaplar (parola Demo1234!): admin@demo.edu, yonetici@demo.edu, ogrenci1..5@demo.edu
 """
@@ -10,6 +11,7 @@ from datetime import time, timedelta
 from sqlalchemy import select
 
 from app.core.clock import utcnow
+from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.modules.announcements.models import Announcement
@@ -32,7 +34,10 @@ def _user(db, email, role, name):
     return u
 
 
-def run(db) -> dict:
+def run(db, force_demo: bool = False) -> dict:
+    if get_settings().is_production and not force_demo:
+        # demo hesaplar herkesçe bilinen parolayla (Demo1234!) açılır: üretimde yüklenmez
+        raise SystemExit("ENV=production: demo verisi yüklenmez (zorlamak için --force-demo)")
     if db.scalar(select(User.id).limit(1)):
         raise SystemExit("Veritabanı boş değil; seed yalnızca boş veritabanına yüklenir")
     admin = _user(db, "admin@demo.edu", "admin", "Sistem Yöneticisi")
@@ -118,5 +123,7 @@ def run(db) -> dict:
 
 
 if __name__ == "__main__":
+    import sys
+
     with SessionLocal() as session:
-        print(run(session))
+        print(run(session, force_demo="--force-demo" in sys.argv))

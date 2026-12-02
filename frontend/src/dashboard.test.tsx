@@ -74,7 +74,7 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
       const b = body as { email: string };
       if (b.email === "taken@x.edu") return { status: 409, body: { code: "duplicate_email", message: "x" } };
       email = b.email;
-      return { body: {} };
+      return { body: { id: 7, email, role: "student", full_name: "Ayşe", student_id: "123", department: "SE", faculty: "Tech", grade: 2 } };
     }
     return { status: 404 };
   });
@@ -85,6 +85,7 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
 
   await userEvent.clear(emailInput);
   await userEvent.type(emailInput, "taken@x.edu");
+  await userEvent.type(screen.getByLabelText(/Current password \(required/), "Passw0rd!x");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("This email is already registered.");
 
@@ -92,7 +93,80 @@ test("profil: bilgiler yüklenir, kaydedilir; çakışan e-posta anlaşılır ha
   await userEvent.type(emailInput, "new@x.edu");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText("Your profile was updated.")).toBeInTheDocument();
-  expect(calls.filter((c) => c.method === "PATCH").at(-1)?.body).toMatchObject({ email: "new@x.edu", grade: 2, student_id: "123" });
+  expect(calls.filter((c) => c.method === "PATCH").at(-1)?.body).toMatchObject({
+    email: "new@x.edu",
+    grade: 2,
+    student_id: "123",
+    current_password: "Passw0rd!x",
+  });
+  // kaydedilen e-posta yeni referans: mevcut parola alanı gizlenir (parola bellekte kalmaz)
+  expect(screen.queryByLabelText(/Current password \(required/)).not.toBeInTheDocument();
+});
+
+const PROFILE_ME = { id: 7, email: "a@x.edu", role: "student", full_name: "Ayşe", student_id: null, department: "", faculty: "", grade: null };
+
+test("profil: parola değiştirilir, alanlar temizlenir, oturum yenilenir ve bilgi mesajı görünür", async () => {
+  const calls = mockApi(({ method, path }) => {
+    if (path === "/api/v1/users/me" && method === "GET") return { body: PROFILE_ME };
+    if (path === "/api/v1/users/me/password" && method === "POST") return { status: 204 };
+    return { status: 404 };
+  });
+  renderAt("/profile");
+  await userEvent.type(await screen.findByLabelText("Current password"), "Eski1234!");
+  await userEvent.type(screen.getByLabelText("New password"), "Yeni1234!");
+  await userEvent.type(screen.getByLabelText("New password (again)"), "Yeni1234!");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  expect(await screen.findByText(/Your password was changed/)).toBeInTheDocument();
+  expect(calls.find((c) => c.path === "/api/v1/users/me/password")?.body).toEqual({
+    current_password: "Eski1234!",
+    new_password: "Yeni1234!",
+  });
+  expect(screen.getByLabelText("Current password")).toHaveValue("");
+  expect(screen.getByLabelText("New password")).toHaveValue("");
+  // oturum yenilendi: kullanıcı bilgisi yeniden okundu ve sayfa açık kaldı
+  expect(calls.filter((c) => c.path === "/api/v1/users/me" && c.method === "GET").length).toBeGreaterThan(1);
+  expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
+});
+
+test("profil: parola tekrarı uyuşmazsa istek gitmez; yanlış mevcut parola anlaşılır hata verir", async () => {
+  const calls = mockApi(({ method, path }) => {
+    if (path === "/api/v1/users/me" && method === "GET") return { body: PROFILE_ME };
+    if (path === "/api/v1/users/me/password" && method === "POST")
+      return { status: 403, body: { code: "invalid_current_password", message: "x" } };
+    return { status: 404 };
+  });
+  renderAt("/profile");
+  await userEvent.type(await screen.findByLabelText("Current password"), "Yanlis123!");
+  await userEvent.type(screen.getByLabelText("New password"), "Yeni1234!");
+  await userEvent.type(screen.getByLabelText("New password (again)"), "Baska1234!");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("The two passwords don't match.");
+  expect(calls.some((c) => c.path === "/api/v1/users/me/password")).toBe(false);
+
+  const again = screen.getByLabelText("New password (again)");
+  await userEvent.clear(again);
+  await userEvent.type(again, "Yeni1234!");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("The current password is incorrect.");
+});
+
+test("profil: parola değişince oturum yenilenemezse giriş sayfasına yönlendirilir", async () => {
+  let changed = false;
+  mockApi(({ method, path }) => {
+    if (path === "/api/v1/users/me" && method === "GET")
+      return changed ? { status: 401, body: { code: "unauthenticated" } } : { body: PROFILE_ME };
+    if (path === "/api/v1/users/me/password" && method === "POST") {
+      changed = true;
+      return { status: 204 };
+    }
+    return { status: 404 };
+  });
+  renderAt("/profile");
+  await userEvent.type(await screen.findByLabelText("Current password"), "Eski1234!");
+  await userEvent.type(screen.getByLabelText("New password"), "Yeni1234!");
+  await userEvent.type(screen.getByLabelText("New password (again)"), "Yeni1234!");
+  await userEvent.click(screen.getByRole("button", { name: "Change password" }));
+  expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
 });
 
 test("profil: hesap silinince oturum kapanır ve ana sayfaya dönülür", async () => {

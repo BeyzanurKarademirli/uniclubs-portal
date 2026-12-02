@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import current_user
 from app.core.pagination import Paging
+from app.core.validation import IdPath
 from app.modules.auth.models import User
 from app.modules.notifications import service
 
@@ -50,7 +51,7 @@ def list_(
 
 
 @router.patch("/{notif_id}/read", response_model=NotifOut)
-def read(notif_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def read(notif_id: IdPath, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return service.mark_read(db, user.id, notif_id)
 
 

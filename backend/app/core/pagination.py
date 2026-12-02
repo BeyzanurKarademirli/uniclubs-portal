@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.database import count
 
 MAX_SIZE = 100
+MAX_PAGE = 100_000  # aşırı büyük OFFSET'i ve taşmayı önler
 T = TypeVar("T")
 # herhangi sayıda sütun seçen sorgu (SQLAlchemy 2.1 değişken uzunluklu Select tipi)
 AnySelect = Select[*tuple[Any, ...]]
@@ -25,7 +26,7 @@ class PageParams(BaseModel):
 
 
 def page_params(
-    page: int = Query(1, ge=1),
+    page: int = Query(1, ge=1, le=MAX_PAGE),
     size: int = Query(20, ge=1, le=MAX_SIZE),
 ) -> PageParams:
     return PageParams(page=page, size=size)

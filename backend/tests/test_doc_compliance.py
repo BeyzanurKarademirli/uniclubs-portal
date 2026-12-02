@@ -179,7 +179,9 @@ def test_profile_email_and_student_number_update(client, db_session):
     db_session.commit()
     h = login(client, "a@x.edu")
     r = client.patch(
-        "/api/v1/users/me", json={"email": "Yeni@X.edu", "student_id": "A-1"}, headers=h
+        "/api/v1/users/me",
+        json={"email": "Yeni@X.edu", "student_id": "A-1", "current_password": "Passw0rd!x"},
+        headers=h,
     )
     assert r.status_code == 200
     assert r.json()["email"] == "yeni@x.edu" and r.json()["student_id"] == "A-1"
@@ -195,7 +197,9 @@ def test_profile_email_and_student_number_update(client, db_session):
         == 401
     )
     h = login(client, "yeni@x.edu")
-    dup_mail = client.patch("/api/v1/users/me", json={"email": "b@x.edu"}, headers=h)
+    dup_mail = client.patch(
+        "/api/v1/users/me", json={"email": "b@x.edu", "current_password": "Passw0rd!x"}, headers=h
+    )
     assert dup_mail.status_code == 409 and dup_mail.json()["code"] == "duplicate_email"
     dup_no = client.patch("/api/v1/users/me", json={"student_id": "B-1"}, headers=h)
     assert dup_no.status_code == 409 and dup_no.json()["code"] == "duplicate_student_id"
@@ -383,13 +387,8 @@ def test_audit_log_bulk_update_and_delete_blocked(db_session):
 def test_audit_retention_prune_still_allowed(db_session):
     from cli import prune_notifications
 
-    old = AuditLog(action="eski")
-    db_session.add_all([old, AuditLog(action="yeni")])
-    db_session.commit()
-    db_session.connection().execute(
-        update(AuditLog.__table__)  # yalnızca test kurgusu: ORM dışı, tarihi geriye çeker
-        .where(AuditLog.__table__.c.action == "eski")
-        .values(created_at=datetime(2000, 1, 1))
+    db_session.add_all(
+        [AuditLog(action="eski", created_at=datetime(2000, 1, 1)), AuditLog(action="yeni")]
     )
     db_session.commit()
     out = prune_notifications.run(db_session, include_all=True)

@@ -3,6 +3,9 @@ import tempfile
 
 os.environ.setdefault("MEDIA_DIR", tempfile.mkdtemp(prefix="uc-media-"))
 os.environ["MAINTENANCE_INTERVAL_SECONDS"] = "0"  # testlerde arka plan bakım döngüsü kapalı
+os.environ["BCRYPT_ROUNDS"] = "4"  # testlerde hızlı parola özeti (üretim varsayılanı 12)
+os.environ["RATE_LIMIT_ENABLED"] = "false"  # süreç-içi sınırlayıcı testlerde kapalı
+os.environ.setdefault("ENV", "test")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -28,14 +31,38 @@ def _test_settings():
     cfg.EMAIL_BACKEND, cfg.STATS_CACHE_SECONDS = old
 
 
+def all_on_postgres() -> bool:
+    """`TEST_ALL_ON_POSTGRES=1` + `TEST_POSTGRES_URL`: tüm testler PostgreSQL'de koşar (CI)."""
+    return bool(os.environ.get("TEST_POSTGRES_URL")) and (
+        os.environ.get("TEST_ALL_ON_POSTGRES") == "1"
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    """`@pytest.mark.postgres` testleri yalnızca tüm testler PostgreSQL'de koşarken çalışır
+    (SQLite sütun uzunluğu, NUL, tamsayı taşması gibi kısıtları uygulamaz)."""
+    if all_on_postgres():
+        return
+    skip = pytest.mark.skip(reason="PostgreSQL gerekir (TEST_ALL_ON_POSTGRES=1)")
+    for item in items:
+        if "postgres" in item.keywords:
+            item.add_marker(skip)
+
+
 @pytest.fixture()
 def db_session():
-    engine = make_engine("sqlite://")
+    if all_on_postgres():
+        engine = make_engine(os.environ["TEST_POSTGRES_URL"])
+        Base.metadata.drop_all(engine)
+    else:
+        engine = make_engine("sqlite://")
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     s = Session()
     yield s
     s.close()
+    if all_on_postgres():
+        Base.metadata.drop_all(engine)
     engine.dispose()
 
 
@@ -106,3 +133,47 @@ def concurrent_db(tmp_path):
     yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     Base.metadata.drop_all(engine)
     engine.dispose()
+
+
+# ---------- ortak test yardımcıları ----------
+def student_of(db, user):
+    from sqlalchemy import select
+
+    from app.modules.auth.models import Student
+
+    return db.scalar(select(Student).where(Student.user_id == user.id))
+
+
+def mk_event(
+    db, club, *, start=None, minutes=60, cap=5, approved=True, title="Atölye", location="A1"
+):
+    """`start` Türkiye yerel saatidir (varsayılan: şimdi + 2 gün)."""
+    from datetime import timedelta
+
+    from app.core.clock import now_tr
+    from app.modules.events.models import Event
+
+    start = start or now_tr() + timedelta(days=2)
+    e = Event(
+        club_id=club.id,
+        title=title,
+        location=location,
+        event_date=start.date(),
+        event_time=start.time().replace(second=0, microsecond=0),
+        duration_minutes=minutes,
+        max_participants=cap,
+        is_approved=approved,
+    )
+    db.add(e)
+    db.commit()
+    return e
+
+
+def png_bytes(size=(50, 50), fmt="PNG", color="red") -> bytes:
+    from io import BytesIO
+
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.new("RGB", size, color).save(buf, format=fmt)
+    return buf.getvalue()

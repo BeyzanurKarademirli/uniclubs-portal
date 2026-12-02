@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import optional_user, require_role
 from app.core.pagination import Paging
+from app.core.validation import IdPath, IdQuery, SearchQ
 from app.modules.auth.models import User
 from app.modules.events import repository as repo
 from app.modules.events import service
@@ -42,9 +43,9 @@ MGR = require_role("club_manager", "admin")
 
 @router.get("", response_model=EventPage)
 def list_events(
-    club_id: int | None = None,
+    club_id: IdQuery = None,
     status: str | None = Query(None, pattern="^(upcoming|ongoing|past)$"),
-    q: str | None = None,
+    q: SearchQ = None,
     include_pending: bool = Query(
         False,
         description="Panel: onay bekleyenleri de getirir (admin ya da kendi kulübünün yöneticisi)",
@@ -62,8 +63,8 @@ def list_events(
 
 @router.get("/archive", response_model=EventPage)
 def archive(
-    club_id: int | None = None,
-    q: str | None = None,
+    club_id: IdQuery = None,
+    q: SearchQ = None,
     *,
     p: Paging,
     db: Session = Depends(get_db),
@@ -74,7 +75,7 @@ def archive(
 
 @router.get("/{event_id}", response_model=EventOut)
 def get_event(
-    event_id: int, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
+    event_id: IdPath, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
 ):
     return _with_ratings(db, [service.get_visible(db, event_id, user)], user)[0]
 
@@ -86,21 +87,21 @@ def create_event(data: EventCreate, user: User = Depends(MGR), db: Session = Dep
 
 @router.patch("/{event_id}", response_model=EventOut)
 def update_event(
-    event_id: int, data: EventUpdate, user: User = Depends(MGR), db: Session = Depends(get_db)
+    event_id: IdPath, data: EventUpdate, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
     return _with_ratings(db, [service.update(db, user, event_id, data)])[0]
 
 
 @router.delete("/{event_id}", status_code=204)
 def delete_event(
-    event_id: int, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
+    event_id: IdPath, request: Request, user: User = Depends(MGR), db: Session = Depends(get_db)
 ):
     service.delete(db, user, event_id, request)
 
 
 @router.post("/{event_id}/approve", response_model=EventOut)
 def approve_event(
-    event_id: int,
+    event_id: IdPath,
     request: Request,
     admin: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
@@ -110,16 +111,13 @@ def approve_event(
 
 @router.post("/{event_id}/image", response_model=EventOut)
 async def upload_image(
-    event_id: int,
+    event_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(MGR),
     db: Session = Depends(get_db),
 ):
-    from app.core.images import delete_image, save_image
+    from app.core.images import attach_image, save_image
 
     e = service.get_manageable(db, user, event_id)
-    url = await save_image(file, "events")
-    delete_image(e.image)
-    e.image = url
-    db.commit()
+    attach_image(db, e, "image", await save_image(file, "events"))
     return _with_ratings(db, [e])[0]

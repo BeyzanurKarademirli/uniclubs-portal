@@ -1,6 +1,7 @@
 from datetime import date
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Path, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -34,7 +35,7 @@ def mine(p: Paging, user: User = Depends(current_user), db: Session = Depends(ge
 
 
 @router.get("/verify/{code}", response_model=VerifyOut)
-def verify(code: str, db: Session = Depends(get_db)):
+def verify(code: Annotated[str, Path(max_length=64)], db: Session = Depends(get_db)):
     return service.verify(db, code)
 
 
@@ -54,7 +55,11 @@ def verify(code: str, db: Session = Depends(get_db)):
         }
     },
 )
-def pdf(code: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def pdf(
+    code: Annotated[str, Path(max_length=64)],
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
     return Response(
         service.get_pdf(db, user, code),
         media_type="application/pdf",

@@ -1,4 +1,5 @@
 from sqlalchemy import event
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import mailer
@@ -17,6 +18,9 @@ TYPES = {
     "team_request_result",
     "message_reply",
     "event_reminder",
+    "event_updated",  # kayıtlılara: ad/yer/zaman değişti
+    "event_cancelled",  # kayıtlılara: etkinlik silindi/reddedildi
+    "event_review",  # admin'e: onaylı etkinlik düzenlendi, yeniden onay bekliyor
 }
 
 
@@ -31,19 +35,38 @@ def notify(
 ) -> Notification | None:
     """Tek giriş noktası (ADR-007). Uygulama içi her zaman; e-posta commit SONRASI."""
     assert type in TYPES, type
+    # sütun sınırları (title 200, url 300, dedupe_key 120): uzun etkinlik başlığı + önek
+    # PostgreSQL'de "value too long" ile 500 verirdi
+    title, url = title[:200], url[:300]
+    dedupe_key = dedupe_key[:120] if dedupe_key else dedupe_key
     n = Notification(
         user_id=user_id, type=type, title=title, body=body, url=url, dedupe_key=dedupe_key
     )
     if dedupe_key and repo.dedupe_exists(db, user_id, dedupe_key):
         return None  # aynı olay iki kez bildirim üretmez (FR-40)
-    # SAVEPOINT kullanılmaz: pysqlite'ta işlem başlamadan açılan savepoint dış işlemden
-    # bağımsız commit olur. Yarış için benzersiz kısıt (user, dedupe_key) son güvencedir.
-    db.add(n)
+    if dedupe_key and db.get_bind().dialect.name == "postgresql":
+        # Eşzamanlı aynı olay: benzersiz kısıt (user, dedupe_key) ihlali SAVEPOINT içinde yakalanır,
+        # dış işlem bozulmaz ve ikinci bildirim/e-posta üretilmez (#20). SQLite'ta SAVEPOINT
+        # kullanılmaz: pysqlite'ta işlem başlamadan açılan savepoint dış işlemden bağımsız commit
+        # olur; orada yazıcı kilidi yarışı zaten engeller.
+        try:
+            with db.begin_nested():
+                db.add(n)
+        except IntegrityError:
+            return None
+    else:
+        db.add(n)
     if repo.email_enabled(db, user_id) is not False:
         email = repo.email_of(db, user_id)
         if email:
             db.info.setdefault("pending_emails", []).append((email, title, body))
     return n
+
+
+def queue_email(db: Session, to: str, subject: str, body: str) -> None:
+    """Uygulama içi bildirim olmadan e-posta (ör. parola sıfırlama); commit SONRASI gider,
+    rollback'te atılır (ADR-011). Bildirim tercihine bakmaz: güvenlik postasıdır."""
+    db.info.setdefault("pending_emails", []).append((to, subject, body))
 
 
 @event.listens_for(Session, "after_commit")

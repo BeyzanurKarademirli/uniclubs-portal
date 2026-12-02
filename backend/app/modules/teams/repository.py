@@ -4,7 +4,7 @@
 from collections import defaultdict
 from typing import Any
 
-from sqlalchemy import Select, func, select, update
+from sqlalchemy import Select, func, literal, select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import count
@@ -49,8 +49,11 @@ def list_stmt(*, competition: str | None, role: str | None, status: str | None) 
         stmt = stmt.where(ProjectTeam.competition == competition)
     if status:
         stmt = stmt.where(ProjectTeam.status == status)
-    if role:
-        stmt = stmt.where(func.lower(ProjectTeam.needed_roles).contains(role.lower()))
+    wanted = (role or "").replace(",", " ").strip().lower()  # roller virgülsüz saklanır
+    if wanted:
+        # tam öğe eşleşmesi: "back" "Backend"i getirmez; "%" ve "_" joker değildir
+        listed = func.lower(literal(",") + ProjectTeam.needed_roles + literal(","))
+        stmt = stmt.where(listed.contains("," + wanted + ",", autoescape=True))
     return stmt.order_by(ProjectTeam.created_at.desc(), ProjectTeam.id.desc())
 
 

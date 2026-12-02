@@ -4,17 +4,22 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import current_user, manager_club_id
+from app.core.deps import check_csrf, current_user, manager_club_id, oauth2
 from app.core.errors import AppError
-from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, new_csrf_token, set_access_cookie
+from app.core.ratelimit import limiter
+from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, set_access_cookie, set_csrf_cookie
 from app.modules.auth import repository as repo
 from app.modules.auth import service
 from app.modules.auth.models import User
 from app.modules.auth.schemas import (
     LoginIn,
+    PasswordChangeIn,
+    PasswordResetConfirmIn,
+    PasswordResetRequestIn,
     ProfileOut,
     ProfileUpdate,
     RegisterIn,
+    StatusOut,
     TokenOut,
     UserOut,
 )
@@ -37,45 +42,101 @@ def _profile(db: Session, user: User) -> ProfileOut:
     )
 
 
-@router.post("/auth/register", response_model=UserOut, status_code=201)
+def _client_ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
+def _start_session(request: Request, response: Response, user: User) -> None:
+    """Oturum çerezlerini yeniler (erişim + CSRF aynı ömürle); açık sekmelerdeki CSRF değeri
+    bozulmasın diye mevcut CSRF değeri korunur."""
+    set_access_cookie(response, service.issue_token(user))
+    set_csrf_cookie(response, request.cookies.get(CSRF_COOKIE))
+
+
+@router.post(
+    "/auth/register",
+    response_model=UserOut,
+    status_code=201,
+    dependencies=[Depends(limiter("register"))],
+)
 def register(data: RegisterIn, db: Session = Depends(get_db)):
     return service.register(db, data)
 
 
-@router.post("/auth/login", response_model=UserOut)
-def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
-    user, token = service.authenticate(db, data.email, data.password)
+@router.post("/auth/login", response_model=UserOut, dependencies=[Depends(limiter("login"))])
+def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    user, token = service.authenticate(db, data.email, data.password, _client_ip(request))
     set_access_cookie(response, token)
-    response.set_cookie(
-        CSRF_COOKIE,
-        new_csrf_token(),
-        httponly=False,
-        secure=get_settings().is_production,
-        samesite="lax",
-        path="/",
-    )
+    set_csrf_cookie(response)
     return user
 
 
 @router.post("/auth/logout", status_code=204)
-def logout(request: Request, response: Response):
-    """Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz)."""
+def logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    bearer: str | None = Depends(oauth2),
+):
+    """Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).
+
+    Geçerli jeton (çerezde CSRF doğrulanmışsa) iptal edilir: aynı kullanıcının tüm oturumları
+    düşer (`token_version`). Sahte bir siteden gelen çıkış isteği jetonu iptal edemez.
+    """
     request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
+    try:
+        check_csrf(request, bearer)
+        service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
+    except AppError:
+        pass  # CSRF doğrulanamadı: yalnızca bu tarayıcının çerezleri temizlenir
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
 
 
 @router.get("/users/me", response_model=ProfileOut)
-def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
+def me(
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    if request.cookies.get(ACCESS_COOKIE) and not request.cookies.get(CSRF_COOKIE):
+        set_csrf_cookie(response)  # CSRF çerezi düşmüşse oturum açıkken yeniden üretilir
     return _profile(db, user)
 
 
 @router.patch("/users/me", response_model=ProfileOut)
 def update_me(
-    data: ProfileUpdate, user: User = Depends(current_user), db: Session = Depends(get_db)
+    data: ProfileUpdate,
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
 ):
-    service.update_profile(db, user, data)
+    if service.update_profile(db, user, data, _client_ip(request)):
+        request.state.renew_token = None
+        _start_session(
+            request, response, user
+        )  # e-posta değişti: bu oturum yenilenir, diğerleri düşer
     return _profile(db, user)
+
+
+@router.post(
+    "/users/me/password",
+    status_code=204,
+    responses={403: {"description": "Mevcut parola hatalı"}},
+)
+def change_password(
+    data: PasswordChangeIn,
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Mevcut parolayı ister; diğer tüm oturumlar düşer, bu oturum yenilenir."""
+    service.change_password(db, user, data.current_password, data.new_password, _client_ip(request))
+    request.state.renew_token = None
+    _start_session(request, response, user)
 
 
 @router.delete("/users/me", status_code=204)
@@ -91,10 +152,44 @@ def delete_me(
     response.delete_cookie(CSRF_COOKIE, path="/")
 
 
-@router.post("/auth/token", include_in_schema=True, responses={200: {"model": TokenOut}})
-def token(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+@router.post(
+    "/auth/password-reset/request",
+    response_model=StatusOut,
+    status_code=202,
+    dependencies=[Depends(limiter("reset"))],
+)
+def password_reset_request(data: PasswordResetRequestIn, db: Session = Depends(get_db)):
+    """Hesap varsa e-postayla tek kullanımlık bağlantı gider. Yanıt her durumda aynıdır
+    (hesap varlığı sızmaz)."""
+    service.request_password_reset(db, data.email)
+    return StatusOut()
+
+
+@router.post(
+    "/auth/password-reset/confirm",
+    response_model=StatusOut,
+    dependencies=[Depends(limiter("reset"))],
+)
+def password_reset_confirm(data: PasswordResetConfirmIn, db: Session = Depends(get_db)):
+    service.confirm_password_reset(db, data.token, data.new_password)
+    return StatusOut()
+
+
+@router.post(
+    "/auth/token",
+    include_in_schema=True,
+    responses={200: {"model": TokenOut}},
+    dependencies=[Depends(limiter("login"))],
+)
+def token(
+    request: Request,
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
     """Yalnızca Swagger 'Authorize' ve API testleri için; üretimde kapalıdır (ADR-009)."""
     if get_settings().is_production:
         raise AppError(404, "not_found", "Bulunamadı")
-    _, access = service.authenticate(db, form.username, form.password)
+    _, access = service.authenticate(
+        db, form.username, form.password, request.client.host if request.client else None
+    )
     return {"access_token": access, "token_type": "bearer"}
