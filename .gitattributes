@@ -1,0 +1,3 @@
+# Windows betikleri CRLF ile çıkarılır (LF ile cmd etiket/goto atlamalarında hata verebilir)
+*.bat text eol=crlf
+*.cmd text eol=crlf
