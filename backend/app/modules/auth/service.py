@@ -107,8 +107,11 @@ def close_account(db: Session, user: User) -> None:
     anon = f"deleted-{user.id}@anon.invalid"
     st = repo.get_student_by_user(db, user.id)
     if st:
+        from app.modules.certificates.service import purge_student_pdfs
+
         release_all(db, st)
         repo.drop_club_ties(db, st.id)
+        purge_student_pdfs(db, st.id)
         st.full_name, st.student_id, st.email = "Silinmiş Kullanıcı", None, anon
         st.department, st.faculty, st.grade, st.year = "", "", None, None
     repo.anonymize_messages(db, user.id)

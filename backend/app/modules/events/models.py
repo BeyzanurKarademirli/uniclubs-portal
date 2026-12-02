@@ -16,6 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.clock import utcnow
 from app.core.database import Base
 
 
@@ -40,7 +41,9 @@ class Event(Base):
     # durum filtreleri bu iki sütunla SQL'de hesaplanır, GET isteği hiçbir şey yazmaz.
     starts_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)
     ends_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, server_default=func.now()
+    )
 
     club = relationship("Club")
 
@@ -73,7 +76,9 @@ class EventRegistration(Base):
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"))
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     status: Mapped[str] = mapped_column(String(20), default="registered")
-    registered_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    registered_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, server_default=func.now()
+    )
     attended: Mapped[bool] = mapped_column(default=False)
     attended_at: Mapped[datetime | None] = mapped_column(DateTime)
 
@@ -89,7 +94,7 @@ class EventWaitlist(Base):
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), index=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     status: Mapped[str] = mapped_column(String(20), default="waiting")
-    joined_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    joined_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=func.now())
     promoted_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
@@ -105,4 +110,4 @@ class EventRating(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     score: Mapped[int] = mapped_column(Integer)
     comment: Mapped[str] = mapped_column(Text, default="")
-    rated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    rated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=func.now())

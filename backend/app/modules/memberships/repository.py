@@ -45,13 +45,17 @@ def applications_stmt(
     return stmt.order_by(CoreTeamApplication.applied_at.desc(), CoreTeamApplication.id.desc())
 
 
-def my_applications_stmt(student_id: int) -> Select[CoreTeamApplication, str]:
-    return (
+def my_applications_stmt(
+    student_id: int, club_id: int | None = None
+) -> Select[CoreTeamApplication, str]:
+    stmt = (
         select(CoreTeamApplication, Club.name)
         .join(Club, Club.id == CoreTeamApplication.club_id)
         .where(CoreTeamApplication.student_id == student_id)
-        .order_by(CoreTeamApplication.applied_at.desc(), CoreTeamApplication.id.desc())
     )
+    if club_id:
+        stmt = stmt.where(CoreTeamApplication.club_id == club_id)
+    return stmt.order_by(CoreTeamApplication.applied_at.desc(), CoreTeamApplication.id.desc())
 
 
 def get_student(db: Session, student_id: int) -> Student:

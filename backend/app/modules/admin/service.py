@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
 from app.core.pagination import PageParams, paginate_rows, paginate_scalars
+from app.core.patch import changes_of
 from app.core.security import hash_password
 from app.modules.admin import repository as repo
 from app.modules.admin.schemas import StudentCreate, StudentUpdate
@@ -101,7 +102,7 @@ def create_student(db: Session, admin: User, data: StudentCreate, request: Reque
 
 def update_student(db: Session, admin: User, student_id: int, data: StudentUpdate, request):
     s = get_student(db, student_id)
-    for k, v in data.model_dump(exclude_unset=True).items():
+    for k, v in changes_of(data, nullable=frozenset({"student_id", "grade"})).items():
         setattr(s, k, v)
     audit.log(db, admin, "student.update", "student", s.id, s.email, request)
     try:

@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import JSON, DateTime, ForeignKey, String, event, func
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.core.clock import utcnow
 from app.core.database import Base
 
 
@@ -19,7 +20,9 @@ class AuditLog(Base):
     target_repr: Mapped[str] = mapped_column(String(255), default="")
     ip_address: Mapped[str | None] = mapped_column(String(64))
     extra: Mapped[dict | None] = mapped_column("metadata", JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=utcnow, server_default=func.now(), index=True
+    )
 
 
 # Saklama süresi (NFR-15) dolan kayıtları yalnızca `cli.prune_notifications --all` siler;

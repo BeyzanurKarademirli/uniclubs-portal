@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import utcnow
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
+from app.core.patch import changes_of
 from app.modules.announcements import repository as repo
 from app.modules.announcements.models import Announcement
 from app.modules.announcements.schemas import AnnouncementCreate, AnnouncementUpdate
@@ -91,7 +92,7 @@ def _editable(db: Session, user: User, ann_id: int) -> Announcement:
 
 def update(db: Session, user: User, ann_id: int, data: AnnouncementUpdate) -> Announcement:
     a = _editable(db, user, ann_id)
-    ch = data.model_dump(exclude_unset=True)
+    ch = changes_of(data)
     if ch.get("is_published") and not a.is_published:
         a.published_at = _now()
     for k, v in ch.items():

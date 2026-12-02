@@ -112,9 +112,9 @@ def list_applications(
     return items, total
 
 
-def my_applications(db: Session, student: Student, p: PageParams):
+def my_applications(db: Session, student: Student, p: PageParams, club_id: int | None = None):
     """FR-11: başvuran öğrenci başvurularının durumunu kendi panelinde görür."""
-    rows, total = paginate_rows(db, repo.my_applications_stmt(student.id), p)
+    rows, total = paginate_rows(db, repo.my_applications_stmt(student.id, club_id), p)
     items = [
         {
             "id": a.id,

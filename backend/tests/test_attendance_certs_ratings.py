@@ -217,7 +217,7 @@ def test_pdf_generated_cached_owner_only(client, db_session, cert):
     login(client, "ali@x.edu")
     r = client.get(f"/api/v1/certificates/{code}/pdf")
     assert r.status_code == 200 and r.content[:5] == b"%PDF-"
-    assert (media / "certificates" / f"{code}.pdf").exists()
+    assert len(list((media / "certificates").glob(f"{code}-*.pdf"))) == 1
     assert client.get(f"/api/v1/certificates/{code}/pdf").content == r.content  # statik dosya
 
 

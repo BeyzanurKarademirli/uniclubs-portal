@@ -68,7 +68,8 @@ function mockClubBackend(opts: { club?: Partial<typeof CLUB>; member?: boolean }
     if (path === "/api/v1/clubs/99") return { status: 404, body: { code: "not_found", message: "x" } };
     if (path === "/api/v1/events")
       return { body: page(query.get("club_id") === "4" ? [EVENT] : []) };
-    if (path === "/api/v1/students/me/core-team-applications") return { body: page(apps) };
+    if (path === "/api/v1/students/me/core-team-applications")
+      return { body: page(apps.filter((a) => String(a.club_id) === query.get("club_id"))) };
     if (method === "POST" && path === "/api/v1/clubs/4/join") {
       member = true;
       return { status: 201, body: { status: "approved" } };

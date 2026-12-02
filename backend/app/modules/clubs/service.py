@@ -3,6 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict
+from app.core.patch import changes_of
 from app.core.security import hash_password
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
@@ -72,7 +73,7 @@ def update(db: Session, user: User, club_id: int, data: ClubUpdate) -> Club:
         raise AppError(404, "not_found", "Kulüp bulunamadı")
     if user.role != "admin" and club.manager_id != user.id:
         raise AppError(403, "forbidden", "Başka kulübün verisine erişemezsiniz")
-    changes = data.model_dump(exclude_unset=True)
+    changes = changes_of(data, nullable=frozenset({"website_url"}))
     if user.role != "admin":
         changes.pop("is_active", None)  # yalnızca admin
     from app.modules.announcements.service import auto_announce

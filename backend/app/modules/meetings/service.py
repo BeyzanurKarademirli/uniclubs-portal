@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
+from app.core.patch import changes_of
 from app.modules.auth.models import User
 from app.modules.clubs.models import Club
 from app.modules.meetings import repository as repo
@@ -51,7 +52,7 @@ def _owned(db: Session, user: User, meeting_id: int) -> MeetingSummary:
 
 def update(db: Session, user: User, meeting_id: int, data: MeetingUpdate) -> MeetingSummary:
     m = _owned(db, user, meeting_id)
-    for k, v in data.model_dump(exclude_unset=True).items():
+    for k, v in changes_of(data).items():
         setattr(m, k, v)
     db.commit()
     return m

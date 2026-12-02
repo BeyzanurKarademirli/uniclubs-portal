@@ -93,11 +93,11 @@ export default function ClubDetailPage() {
     try {
       const apps = unwrap(
         await api.GET("/api/v1/students/me/core-team-applications", {
-          params: { query: { size: 100 } },
+          params: { query: { club_id: clubId, size: 100 } },
         }),
       );
       setHasProfile(true);
-      setApplications(apps.items.filter((a) => a.club_id === clubId));
+      setApplications(apps.items);
     } catch {
       // Öğrenci profili olmayan hesaplar için üyelik bölümü gösterilmez
       setHasProfile(false);

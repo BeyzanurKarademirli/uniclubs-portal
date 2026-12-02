@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 
 from fastapi import FastAPI, Request
@@ -5,6 +6,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, JsonValue, WithJsonSchema
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+log = logging.getLogger("uniclubs.errors")
 
 
 class ErrorResponse(BaseModel):
@@ -48,5 +51,7 @@ def register_handlers(app: FastAPI) -> None:
         return JSONResponse(_body("validation_error", "Geçersiz istek", details), 422)
 
     @app.exception_handler(Exception)
-    async def _any(_: Request, e: Exception):
+    async def _any(request: Request, e: Exception):
+        # NFR-13: ayrıntı istemciye gösterilmez ama günlüğe yığın iziyle yazılır
+        log.exception("Beklenmeyen hata: %s %s", request.method, request.url.path)
         return JSONResponse(_body("internal_error", "Beklenmeyen hata"), 500)

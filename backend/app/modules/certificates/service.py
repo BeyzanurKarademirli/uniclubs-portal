@@ -1,3 +1,4 @@
+import hashlib
 import os
 from io import BytesIO
 from pathlib import Path
@@ -49,12 +50,40 @@ def issue_for_event(db: Session, e: Event) -> int:
 def revoke_one(db: Session, e: Event, student_id: int) -> None:
     c = repo.get_for(db, student_id, e.id)
     if c:
-        _pdf_path(c.code).unlink(missing_ok=True)
+        _drop_pdfs(c.code)
         db.delete(c)
 
 
-def _pdf_path(code: str) -> Path:
-    return Path(get_settings().MEDIA_DIR) / "certificates" / f"{code}.pdf"
+def _pdf_dir() -> Path:
+    return Path(get_settings().MEDIA_DIR) / "certificates"
+
+
+def _drop_pdfs(code: str, keep: Path | None = None) -> None:
+    for f in _pdf_dir().glob(f"{code}*.pdf"):
+        if f != keep:
+            f.unlink(missing_ok=True)
+
+
+def _fingerprint(student: Student, e: Event, club: Club) -> str:
+    """PDF'e basılan her şeyin özeti: ad, etkinlik, tarih, kulüp veya logo değişirse PDF yeniden
+    üretilir (eski adla kalmış sertifika dağıtılmaz)."""
+    raw = "|".join(
+        [
+            student.full_name,
+            e.title,
+            e.event_date.isoformat(),
+            club.name,
+            club.logo or "",
+            get_settings().FRONTEND_URL,
+        ]
+    )
+    return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
+def purge_student_pdfs(db: Session, student_id: int) -> None:
+    """KVKK: hesap kapanınca diskteki adlı PDF'ler silinir; istenirse adsız yeniden üretilir."""
+    for code in repo.codes_of_student(db, student_id):
+        _drop_pdfs(code)
 
 
 def _logo_reader(url: str | None) -> ImageReader | None:
@@ -152,13 +181,15 @@ def get_pdf(db: Session, user: User, code: str) -> bytes:
     st = repo.owner_of(db, c)
     if user.role != "admin" and st.user_id != user.id:
         raise AppError(403, "forbidden", "Bu sertifika size ait değil")
-    path = _pdf_path(code)
-    if not path.exists():  # ilk indirmede üretilir, sonra statik dosya
-        data = _render(c, *repo.render_context(db, c))
+    student, e, club = repo.render_context(db, c)
+    path = _pdf_dir() / f"{code}-{_fingerprint(student, e, club)}.pdf"
+    if not path.exists():  # ilk indirmede üretilir, içerik değişmedikçe statik dosya
+        data = _render(c, student, e, club)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(data)
         os.replace(tmp, path)
+        _drop_pdfs(code, keep=path)  # eski içerikli kopyalar kalmaz
     return path.read_bytes()
 
 
