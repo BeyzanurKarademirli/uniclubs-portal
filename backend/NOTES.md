@@ -6,7 +6,7 @@ Bu dosya dokümandaki (UniClubs Portal Proje Dokümantasyonu v1.1) tasarımdan *
 ## Tamamlanan modüller
 M01–M12 (M13 hariç), M14, M16, M17, M20, M24, M27, M28 + M25'in brute-force/audit kısmı (audit log görüntüleme dahil).
 Dilara'da kalan: M13 mesajlaşma, M15 sohbet, M18 takvim/.ics, M19 galeri butonu (alan hazır), M21 analitik,
-M22 rozet, M23 dışa aktarma, M25 hız sınırı (slowapi).
+M22 rozet, M23 dışa aktarma, M25 kotalarının M13/M15 uç noktalarına bağlanması.
 
 ## Katmanlar (ADR-005)
 Her modül `router → service → repository`. Router yalnızca HTTP (doğrulama, yanıt şekli), service iş kuralları
@@ -114,6 +114,31 @@ göreli `MEDIA_DIR`. Bulunan ve düzeltilenler:
 - **Dilara / M22 rozet**: yoklama kapanışı (`attendance.service.close_attendance` / `manual_mark` ve bakım işi
   `app/jobs.run_maintenance`), puanlama (`ratings.service.rate`) ve ekip kabulü (`teams.service.decide`) sonrası
   çağrılacak yerler.
+
+## M25 hız sınırı
+
+- `app/core/rate_limit.py` her FastAPI uygulamasına ayrı bir SlowAPI bellek deposu açar.
+  M13 gönderme ve yanıt işlemleri doğrulanmış `User.id` başına 60 saniyede 5 ortak hak kullanır.
+  M15 doğrulanmış kullanıcı ve ziyaretçi IP'si için ayrı anahtar alanlarında 60 saniyede 10 hak verir.
+- Uç nokta, şema ve kimlik doğrulaması tamamlandıktan sonra `check_message_rate` veya
+  `check_chat_rate` çağırır. Geçersiz veri, oturum ve CSRF kotayı tüketmez. Denetimden geçen istek,
+  iş mantığı daha sonra hata verse de sayılır. Okuma uçları bu denetimi çağırmaz.
+- Kayan pencere monoton saatle her kabulün zamanını tutar. Tam 60 saniye önceki kabul pencereden
+  çıkar. Kota dolduğunda `429 rate_limit_exceeded` döner. `Retry-After` en eski kabulün kalan süresini
+  monoton saatle hesaplar ve bir sonraki tam saniyeye yuvarlar. `RATE_LIMIT_RESPONSES` kimlik/CSRF
+  hatalarını, kota aşımını ve `503 rate_limiter_unavailable` yanıtını ortak şemayla belgeler.
+- Her politika ayrı bir kilitle kapasite ve kota denetimini kabul kaydıyla birlikte yapar. Politika
+  başına 4096 etkin anahtar tutulur. Süresi dolan sayaçlar sıradaki denetimde temizlenir. Kapasite
+  dolduğunda yeni anahtarlar, depo hatasında ise etkilenen denetimler `503` alır. Mevcut anahtarların
+  kotası devam eder. Ziyaretçi kapasitesinin dolması yeni meşru ziyaretçileri de etkileyebilir.
+- Bu bellek deposu tek çalışan süreç içindir. Yeniden başlatmada sayaçlar sıfırlanır ve farklı
+  worker'lar veya sunucular kota paylaşmaz. Çok süreçli/sunuculu dağıtım paylaşımlı depo ve kapasite
+  politikasının yeniden doğrulanmasını gerektirir.
+- Ziyaretçi IP'si ASGI `request.client` alanından alınır. Adresi bulunamayan istekler ortak bir kota
+  kullanır. Vite ve Uvicorn dağıtımında vekil güven zinciri doğrulanmalıdır. Doğrudan çalıştırmada
+  `--no-proxy-headers`, vekilli dağıtımda başlıkları temizleyen ve yalnızca kendisi güvenilen bir
+  vekil gerekir. Anonim sohbet yayını öncesinde vekil güven zinciri, anonim CSRF ve çok sayıda
+  farklı IP'den gelen yük için giriş katmanındaki koruma ADR-014 kapsamında doğrulanmalıdır.
 
 ## Çalıştırma
 ```

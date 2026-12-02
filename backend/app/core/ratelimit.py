@@ -1,5 +1,8 @@
 """Basit süreç-içi IP bazlı hız sınırlayıcı (giriş, kayıt, parola sıfırlama).
 
+M13/M15 kotaları ayrıdır: `app/core/rate_limit.py` (SlowAPI). İkisi de aynı hata kodunu
+(`429 rate_limit_exceeded`) döner; ön yüz tek çeviri kullanır.
+
 Kayan pencere, bellekte, tek süreç içindir: çok işçili/çok sunuculu kurulumda her süreç kendi
 sayacını tutar; paylaşımlı sınırlayıcı (M25, slowapi + Redis) ayrı iştir. `RATE_LIMIT_ENABLED=false`
 ile kapatılır (testlerde kapalı). Ters vekil arkasında istemci IP'si için uvicorn'u
@@ -71,6 +74,8 @@ def limiter(bucket: str):
             return
         ip = request.client.host if request.client else "unknown"
         if not hit(bucket, ip, s.RATE_LIMIT_PER_MINUTE):
-            raise AppError(429, "rate_limited", "Çok fazla istek. Biraz sonra tekrar deneyin")
+            raise AppError(
+                429, "rate_limit_exceeded", "Çok fazla istek. Biraz sonra tekrar deneyin"
+            )
 
     return dep

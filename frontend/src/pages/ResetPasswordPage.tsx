@@ -32,7 +32,7 @@ export default function ResetPasswordPage() {
       );
       setDone(true);
     } catch (err) {
-      setError(errorText(err)); // invalid_reset_token, validation_error, rate_limited
+      setError(errorText(err)); // invalid_reset_token, validation_error, rate_limit_exceeded
     } finally {
       setBusy(false);
     }

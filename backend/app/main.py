@@ -11,6 +11,7 @@ from app.core.errors import register_handlers
 from app.core.images import images_root
 from app.core.middleware import ErrorGuard, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
+from app.core.rate_limit import register_rate_limits
 from app.modules.admin.router import router as admin_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(SessionAndHeaders)
     register_handlers(app)
+    register_rate_limits(app)
 
     api = APIRouter(prefix="/api/v1")
     api.include_router(auth_router)

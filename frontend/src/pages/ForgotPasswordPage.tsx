@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
       );
       setSent(true);
     } catch (err) {
-      setError(errorText(err)); // ör. 429 rate_limited
+      setError(errorText(err)); // ör. 429 rate_limit_exceeded
     } finally {
       setBusy(false);
     }

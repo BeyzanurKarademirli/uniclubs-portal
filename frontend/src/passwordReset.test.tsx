@@ -36,10 +36,10 @@ test("e-posta girilince sıfırlama isteği gider ve hesap sızdırmayan mesaj g
   });
 });
 
-test("429 rate_limited anlaşılır bir hata olarak gösterilir", async () => {
+test("429 rate_limit_exceeded anlaşılır bir hata olarak gösterilir", async () => {
   mockApi(({ path }) =>
     path === "/api/v1/auth/password-reset/request"
-      ? { status: 429, body: { code: "rate_limited", message: "Çok fazla istek" } }
+      ? { status: 429, body: { code: "rate_limit_exceeded", message: "Çok fazla istek" } }
       : GUEST,
   );
   renderAt("/forgot-password");

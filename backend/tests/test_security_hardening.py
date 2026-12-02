@@ -467,7 +467,7 @@ def test_rate_limiter_blocks_after_limit(client, monkeypatch):
             client.post("/api/v1/auth/login", json={"email": "yok@x.edu", "password": "x"}).json()[
                 "code"
             ]
-            == "rate_limited"
+            == "rate_limit_exceeded"
         )
         # başka kova (kayıt) ayrı sayılır
         assert (

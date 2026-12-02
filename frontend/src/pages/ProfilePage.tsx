@@ -112,7 +112,7 @@ export default function ProfilePage() {
         }),
       );
     } catch (err) {
-      // invalid_current_password, same_password, validation_error, rate_limited
+      // invalid_current_password, same_password, validation_error, rate_limit_exceeded
       setPwMessage({ kind: "error", text: errorText(err) });
       setPwBusy(false);
       return;
