@@ -10,7 +10,7 @@ import Stars from "../components/Stars";
 import StatusBadge from "../components/StatusBadge";
 import { useApiError } from "../hooks/useApiError";
 import { useEvent } from "../hooks/useEvent";
-import { safeUrl, shortTime } from "../utils/format";
+import { googleCalendarUrl, safeUrl, shortTime } from "../utils/format";
 
 /** Öğrencinin bu etkinlikteki durumu. null = giriş yapılmamış. */
 type MyStatus =
@@ -221,6 +221,17 @@ export default function EventDetailPage() {
             download={`event-${eventId}-qr.png`}
           >
             {t("eventDetail.downloadQr")}
+          </a>
+        )}
+        {event.status !== "past" && (
+          <a
+            className="btn btn--ghost"
+            href={googleCalendarUrl({ ...event, url: window.location.href })}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("eventDetail.addToGoogleCalendar")}
+            <span className="visually-hidden"> ({t("common.opensInNewTab")})</span>
           </a>
         )}
         {gallery && (

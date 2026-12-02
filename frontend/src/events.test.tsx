@@ -113,6 +113,10 @@ test("detay: ziyaretçi bilgileri ve kulübü görür, kayıt için girişe yön
   expect(screen.getByText("13:30 · 90 min")).toBeInTheDocument();
   expect(screen.getByText("Bring your laptop.")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Log in to register" })).toBeInTheDocument();
+  const cal = screen.getByRole("link", { name: /Add to Google Calendar/ });
+  expect(cal).toHaveAttribute("target", "_blank");
+  expect(cal.getAttribute("href")).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/render\?/);
+  expect(cal.getAttribute("href")).toContain("ctz=Europe%2FIstanbul");
 });
 
 test("detay: öğrenci kayıt olur ve kaydını iptal eder", async () => {
@@ -141,6 +145,7 @@ test("detay: geçmiş etkinlikte kayıt düğmesi yok, galeri bağlantısı yeni
   expect(screen.getByText("Ended")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Register" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Photo gallery/ })).toHaveAttribute("target", "_blank");
+  expect(screen.queryByRole("link", { name: /Add to Google Calendar/ })).not.toBeInTheDocument();
 });
 
 test("detay: dolu etkinlikte 'Full' rozeti, doluluk, bekleme listesi düğmesi ve kayıt QR'ı", async () => {

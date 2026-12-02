@@ -29,6 +29,7 @@ export default function LoginPage() {
 
   return (
     <section className="auth-card">
+      <img className="auth-card__logo" src="/brand/firat-logo-320.png" alt={t("app.university")} width={96} height={96} />
       <h1>{t("pages.login")}</h1>
       <form className="form" onSubmit={onSubmit} noValidate={false}>
         {error && (

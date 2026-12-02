@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import "./PageBackground.css";
 
 // WebM (VP9) önce: açık kaynak Chromium ve Firefox; MP4 (H.264): Safari ve diğerleri
@@ -7,6 +8,9 @@ const SOURCES = [
   { src: "/backgrounds/kampus.mp4", type: "video/mp4" },
 ];
 const POSTER = "/backgrounds/kampus.jpg";
+/** Giriş ve kayıt dışındaki sayfaların arkasındaki havadan kampüs fotoğrafı. */
+const CAMPUS_PHOTO = "/backgrounds/kampus-hava.jpg";
+const VIDEO_PAGES = ["/login", "/register"];
 
 /**
  * Video yalnızca geniş ekranda, hareket azaltma kapalıyken ve veri tasarrufu istenmediğinde oynar;
@@ -22,17 +26,30 @@ export function shouldPlayVideo(win: Window = window): boolean {
   );
 }
 
-/** Sayfaların arkasındaki kampüs görüntüsü (bordo katmanın altında). Süs amaçlıdır, ekran okuyucudan gizlidir. */
+/**
+ * Sayfaların arkasındaki kampüs görüntüsü (bordo katmanın altında). Giriş ve kayıtta gündüzden
+ * geceye kapı videosu, diğer sayfalarda havadan kampüs fotoğrafı. Süs amaçlıdır, ekran okuyucudan gizlidir.
+ */
 export default function PageBackground() {
-  const [video, setVideo] = useState(false);
+  const { pathname } = useLocation();
+  const [canPlay, setCanPlay] = useState(false);
+  const isAuthPage = VIDEO_PAGES.includes(pathname);
 
   useEffect(() => {
-    setVideo(shouldPlayVideo());
+    setCanPlay(shouldPlayVideo());
   }, []);
+
+  if (!isAuthPage) {
+    return (
+      <div className="page-bg page-bg--photo" aria-hidden="true">
+        <img className="page-bg__media" src={CAMPUS_PHOTO} alt="" />
+      </div>
+    );
+  }
 
   return (
     <div className="page-bg" aria-hidden="true">
-      {video ? (
+      {canPlay ? (
         <video className="page-bg__media" poster={POSTER} autoPlay muted loop playsInline preload="auto">
           {SOURCES.map((v) => (
             <source key={v.type} src={v.src} type={v.type} />

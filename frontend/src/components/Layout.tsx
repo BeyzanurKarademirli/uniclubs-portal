@@ -43,7 +43,7 @@ export default function Layout() {
       <header className={`site-header${links.length > 7 ? " site-header--long" : ""}`}>
         <div className="container site-header__bar">
           <Link to="/" className="brand" aria-label={t("app.name")}>
-            <img className="brand__mark" src="/icons/icon.svg" alt="" width={40} height={40} />
+            <img className="brand__mark" src="/brand/firat-logo-160.png" alt="" width={44} height={44} />
             <span className="brand__text">{t("app.name")}</span>
           </Link>
           <div className="site-header__tools">
