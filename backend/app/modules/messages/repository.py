@@ -1,5 +1,3 @@
-from typing import Protocol
-
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
@@ -9,14 +7,27 @@ from app.modules.clubs.models import Club
 from app.modules.messages.models import Message
 
 
-class ConversationEvidence(Protocol):
-    """Sunucu, ana mesaj ve yanıt bağını korunmuş bir kaynaktan doğrular."""
+def reserve_sqlite_writer(db: Session) -> None:
+    connection = db.connection()
+    if connection.dialect.name == "sqlite" and not getattr(
+        connection.connection.driver_connection, "in_transaction", False
+    ):
+        # SQLite FOR UPDATE uygulamaz. Yetki sorgularından önce yazıcı kilidini al.
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
 
-    def root_ids(self, *, manager_id: int | None = None) -> Select[int]: ...
 
-    def reply_ids(self, root_id: int) -> Select[int]: ...
-
-    def record(self, db: Session, message: Message, *, manager_id: int | None = None) -> None: ...
+def lock_active_users(db: Session, *user_ids: int | None) -> dict[int, User]:
+    ids = {user_id for user_id in user_ids if user_id is not None}
+    return {
+        user.id: user
+        for user in db.scalars(
+            select(User)
+            .where(User.id.in_(ids), User.is_active.is_(True))
+            .order_by(User.id)
+            .with_for_update(read=True)
+            .execution_options(populate_existing=True)
+        )
+    }
 
 
 def open_club(db: Session, club_id: int) -> Club | None:
@@ -28,34 +39,38 @@ def open_club(db: Session, club_id: int) -> Club | None:
     )
 
 
-def _roots(evidence: ConversationEvidence, *, manager_id: int | None = None) -> Select[Message]:
+def _roots() -> Select[Message]:
     # SET NULL sonrası parent_id tek başına ana mesajı doğrulayamaz.
-    return select(Message).where(
-        Message.parent_id.is_(None), Message.id.in_(evidence.root_ids(manager_id=manager_id))
+    return select(Message).where(Message.message_kind == "root", Message.parent_id.is_(None))
+
+
+def sent(user_id: int) -> Select[Message]:
+    return _roots().where(Message.sender_id == user_id)
+
+
+def inbox(manager_id: int) -> Select[Message]:
+    return (
+        _roots()
+        .join(Club, Club.id == Message.receiver_club_id)
+        .join(User, User.id == Club.manager_id)
+        .where(Club.manager_id == manager_id, User.role == "club_manager", User.is_active.is_(True))
     )
 
 
-def sent(evidence: ConversationEvidence, user_id: int) -> Select[Message]:
-    return _roots(evidence).where(Message.sender_id == user_id)
-
-
-def inbox(evidence: ConversationEvidence, manager_id: int) -> Select[Message]:
-    return (
-        _roots(evidence, manager_id=manager_id)
-        .join(Club, Club.id == Message.receiver_club_id)
-        .where(Club.manager_id == manager_id)
+def reply_recipient_hint(db: Session, manager_id: int, message_id: int) -> int | None:
+    return db.scalar(
+        inbox(manager_id).with_only_columns(Message.sender_id).where(Message.id == message_id)
     )
 
 
 def locked_inbox_root(
     db: Session,
-    evidence: ConversationEvidence,
     manager_id: int,
     message_id: int,
     *,
     require_open_club: bool = False,
 ) -> Message | None:
-    statement = inbox(evidence, manager_id).where(Message.id == message_id)
+    statement = inbox(manager_id).where(Message.id == message_id)
     if require_open_club:
         statement = statement.where(Club.is_active.is_(True), Club.is_approved.is_(True))
     return db.scalar(
@@ -63,10 +78,11 @@ def locked_inbox_root(
     )
 
 
-def replies(evidence: ConversationEvidence, root: Message) -> Select[Message]:
+def replies(eligible_roots: Select[Message], root: Message) -> Select[Message]:
+    root_ids = eligible_roots.with_only_columns(Message.id).where(Message.id == root.id)
     return select(Message).where(
-        Message.id.in_(evidence.reply_ids(root.id)),
-        Message.parent_id == root.id,
+        Message.message_kind == "reply",
+        Message.parent_id.in_(root_ids),
         Message.receiver_club_id == root.receiver_club_id,
     )
 
@@ -92,33 +108,23 @@ def page(
     )
 
 
-def lock_active_recipient(db: Session, sender_id: int | None) -> int | None:
-    if sender_id is None:
-        return None
-    return db.scalar(
-        select(User.id).where(User.id == sender_id, User.is_active.is_(True)).with_for_update()
-    )
-
-
 def add(
     db: Session,
-    evidence: ConversationEvidence,
     *,
     sender_id: int,
     sender_name: str,
     club_id: int,
     content: str,
     parent_id: int | None = None,
-    manager_id: int | None = None,
 ) -> Message:
     message = Message(
         sender_id=sender_id,
         receiver_club_id=club_id,
         parent_id=parent_id,
+        message_kind="root" if parent_id is None else "reply",
         sender_name=sender_name,
         content=content,
     )
     db.add(message)
     db.flush()
-    evidence.record(db, message, manager_id=manager_id)
     return message

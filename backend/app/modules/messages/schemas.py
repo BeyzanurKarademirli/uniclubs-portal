@@ -1,24 +1,24 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from app.core.errors import ErrorResponse
 from app.core.pagination import Page
+from app.core.validation import InputModel
 
 MessageScope = Literal["sent", "inbox"]
 
 
-class MessageWrite(BaseModel):
+class MessageErrorResponse(ErrorResponse):
+    # Açık yanıtlar, ortak 422 ile aynı gövdeyi ayrı bir OpenAPI bileşeniyle yayımlar.
+    pass
+
+
+class MessageWrite(InputModel):
     model_config = ConfigDict(extra="forbid")
 
     content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
-
-    @field_validator("content")
-    @classmethod
-    def plain_text(cls, content: str) -> str:
-        if "\x00" in content:
-            raise ValueError("Mesaj içeriğinde NUL karakteri olamaz")
-        return content
 
 
 class MessageOut(BaseModel):

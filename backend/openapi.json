@@ -4871,6 +4871,435 @@
     }
    }
   },
+  "/api/v1/clubs/{club_id}/messages": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Send Message",
+    "operationId": "send_message_api_v1_clubs__club_id__messages_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageWrite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages": {
+   "get": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "List Messages",
+    "operationId": "list_messages_api_v1_messages_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "sent",
+        "inbox"
+       ],
+       "type": "string",
+       "default": "sent",
+       "title": "Scope"
+      }
+     },
+     {
+      "name": "thread_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 2147483647,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Thread Id"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessagePage"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/{message_id}/reply": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Reply To Message",
+    "operationId": "reply_to_message_api_v1_messages__message_id__reply_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageWrite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/{message_id}/read": {
+   "patch": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Mark Message Read",
+    "operationId": "mark_message_read_api_v1_messages__message_id__read_patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -6406,6 +6835,7 @@
     ],
     "title": "JoinRequestOut"
    },
+   "JsonValue": {},
    "LoginIn": {
     "properties": {
      "email": {
@@ -6625,6 +7055,140 @@
      "status"
     ],
     "title": "MembershipJoinOut"
+   },
+   "MessageErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "MessageErrorResponse"
+   },
+   "MessageOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "receiver_club_id": {
+      "type": "integer",
+      "title": "Receiver Club Id"
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id"
+     },
+     "sender_name": {
+      "type": "string",
+      "title": "Sender Name"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sent At"
+     },
+     "is_read": {
+      "type": "boolean",
+      "title": "Is Read"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "receiver_club_id",
+     "parent_id",
+     "sender_name",
+     "content",
+     "sent_at",
+     "is_read"
+    ],
+    "title": "MessageOut"
+   },
+   "MessagePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "unread": {
+      "type": "integer",
+      "title": "Unread"
+     },
+     "thread": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MessageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size",
+     "unread",
+     "thread"
+    ],
+    "title": "MessagePage"
+   },
+   "MessageWrite": {
+    "properties": {
+     "content": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Content"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "MessageWrite"
    },
    "MyCoreApplicationOut": {
     "properties": {
