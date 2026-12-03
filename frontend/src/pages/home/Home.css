@@ -167,9 +167,9 @@ a.kpi:focus-visible {
 }
 /* Duyuru türü etiketleri (tasarımdaki sarı "KULÜP" etiketi gibi dolu renkler) */
 .tag--club {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--brand-ink);
+  background: #f5c04a;
+  border-color: #f5c04a;
+  color: #2a1116;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
