@@ -146,9 +146,9 @@ h3 {
   position: relative;
   display: block;
   height: var(--brand-h);
-  aspect-ratio: 497 / 168;
-  -webkit-mask: url("/brand/uniclubs-wordmark-112.webp") center / contain no-repeat;
-  mask: url("/brand/uniclubs-wordmark-112.webp") center / contain no-repeat;
+  aspect-ratio: 728 / 168;
+  -webkit-mask: url("/brand/uniclubs-logo-112.webp") center / contain no-repeat;
+  mask: url("/brand/uniclubs-logo-112.webp") center / contain no-repeat;
 }
 .brand__wordmark img {
   display: block;
@@ -378,8 +378,8 @@ h3 {
     order: 0;
   }
 }
-/* Giriş yapmış kullanıcının menüsü (7 bağlantı + isim + çıkış) 1100 px altında sığmaz; o aralıkta o da açılır menü kullanır */
-@media (min-width: 1024px) and (max-width: 1099px) {
+/* Giriş yapmış kullanıcının menüsü (7 bağlantı + isim + çıkış) 1180 px altında sığmaz; o aralıkta o da açılır menü kullanır */
+@media (min-width: 1024px) and (max-width: 1179px) {
   .site-header--auth .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -534,12 +534,57 @@ h1 {
   color: var(--color-primary);
 }
 
+/* Alt bilgi: afişin alt satırı. Platform adı gerçek metin (her ekranda keskin), imza görsel. */
 .site-footer {
   border-top: 1px solid var(--color-border);
-  background: rgba(36, 0, 10, 0.55);
-  padding: var(--space-3) 0;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
+  background: rgba(36, 0, 10, 0.6);
+  padding: var(--space-4) 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.site-footer__name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  line-height: 1.4;
+}
+.site-footer__line {
+  display: none;
+  flex: 1;
+  height: 1px;
+  align-self: flex-end;
+  margin-bottom: 0.45em;
+  background: linear-gradient(90deg, rgba(255, 226, 214, 0.7), rgba(255, 226, 214, 0.15));
+}
+.site-footer__motto {
+  height: 44px;
+  width: auto;
+  margin-left: auto;
+}
+@media (min-width: 700px) {
+  .site-footer__inner {
+    flex-wrap: nowrap;
+  }
+  .site-footer__name {
+    font-size: 0.8125rem;
+    letter-spacing: 0.38em;
+  }
+  .site-footer__line {
+    display: block;
+  }
+  .site-footer__motto {
+    height: 52px;
+    margin-left: 0;
+  }
 }
 
 /* Formlar */
