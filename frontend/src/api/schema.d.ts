@@ -479,6 +479,23 @@ export interface paths {
         patch: operations["update_event_api_v1_events__event_id__patch"];
         trace?: never;
     };
+    "/api/v1/events/{event_id}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Calendar */
+        get: operations["download_calendar_api_v1_events__event_id__calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{event_id}/approve": {
         parameters: {
             query?: never;
@@ -1521,6 +1538,17 @@ export interface components {
         Body_upload_logo_api_v1_clubs__club_id__logo_post: {
             /** File */
             file: string;
+        };
+        /**
+         * CalendarErrorResponse
+         * @description Takvim indirme ucunun açık hata sözleşmesi.
+         */
+        CalendarErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
         };
         /** CertOut */
         CertOut: {
@@ -3700,6 +3728,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_calendar_api_v1_events__event_id__calendar_ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Herkese açık etkinlik için iCalendar dosyası. */
+            200: {
+                headers: {
+                    /**
+                     * @description Etkinlik kimliğini içeren indirme adı.
+                     * @example attachment; filename="event-42.ics"
+                     */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            /** @description Herkese açık etkinlik bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarErrorResponse"];
                 };
             };
             /** @description Validation Error */

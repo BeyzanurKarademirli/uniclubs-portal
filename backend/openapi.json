@@ -1823,6 +1823,70 @@
     }
    }
   },
+  "/api/v1/events/{event_id}/calendar.ics": {
+   "get": {
+    "tags": [
+     "events"
+    ],
+    "summary": "Download Calendar",
+    "operationId": "download_calendar_api_v1_events__event_id__calendar_ics_get",
+    "parameters": [
+     {
+      "name": "event_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Event Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Herkese açık etkinlik için iCalendar dosyası.",
+      "content": {
+       "text/calendar": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      },
+      "headers": {
+       "Content-Disposition": {
+        "description": "Etkinlik kimliğini içeren indirme adı.",
+        "schema": {
+         "type": "string"
+        },
+        "example": "attachment; filename=\"event-42.ics\""
+       }
+      }
+     },
+     "404": {
+      "description": "Herkese açık etkinlik bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CalendarErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/events/{event_id}/approve": {
    "post": {
     "tags": [
@@ -5964,6 +6028,27 @@
      "file"
     ],
     "title": "Body_upload_logo_api_v1_clubs__club_id__logo_post"
+   },
+   "CalendarErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "CalendarErrorResponse",
+    "description": "Takvim indirme ucunun açık hata sözleşmesi."
    },
    "CertOut": {
     "properties": {
