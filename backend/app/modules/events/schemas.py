@@ -2,6 +2,7 @@ from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
+from app.core.errors import ErrorResponse
 from app.core.validation import InputModel, naive_time, url_len
 
 
@@ -16,6 +17,10 @@ def _drive_only(v):
 
 # makul tarih aralığı: başlangıç + süre hesabı ve yıl sınırı taşmaları (OverflowError) 500 vermesin
 MIN_DATE, MAX_DATE = date(2000, 1, 1), date(2100, 12, 31)
+
+
+class CalendarErrorResponse(ErrorResponse):
+    """Takvim indirme ucunun açık hata sözleşmesi."""
 
 
 class EventOut(BaseModel):
