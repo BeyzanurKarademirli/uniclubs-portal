@@ -8,6 +8,8 @@
   --brand-strong: #a8002b;
   --brand-deep: #3d000f;
   --brand-ink: #24000a;
+  /* Üst menü ve alt bilginin ortak, koyu bordo zemini (opak: arkadaki fotoğraf rengi değiştirmesin) */
+  --chrome-bg: linear-gradient(90deg, #4d0015 0%, #5c0019 50%, #470013 100%);
   /* Metin ve vurgu (koyu zemin üzerinde WCAG AA) */
   --color-primary: #ffd166;        /* altın vurgu: odak, aktif sekme, sayılar */
   --color-primary-dark: #ffe9b0;
@@ -116,9 +118,7 @@ h3 {
 
 /* Üst menü */
 .site-header {
-  background: linear-gradient(90deg, rgba(110, 0, 28, 0.96), rgba(128, 0, 32, 0.92) 50%, rgba(92, 0, 24, 0.96));
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--chrome-bg);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 6px 20px rgba(20, 0, 6, 0.35);
   color: #fff;
@@ -536,8 +536,8 @@ h1 {
 
 /* Alt bilgi: afişin alt satırı. Platform adı gerçek metin (her ekranda keskin), imza görsel. */
 .site-footer {
-  border-top: 1px solid var(--color-border);
-  background: rgba(36, 0, 10, 0.6);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--chrome-bg);
   padding: var(--space-4) 0;
   color: rgba(255, 255, 255, 0.86);
 }
