@@ -40,11 +40,21 @@ export default function Layout() {
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}
       </a>
-      <header className={`site-header${links.length > 7 ? " site-header--long" : ""}`}>
+      <header
+        className={`site-header${links.length > 7 ? " site-header--long" : ""}${user ? " site-header--auth" : ""}`}
+      >
         <div className="container site-header__bar">
           <Link to="/" className="brand" aria-label={t("app.name")}>
-            <img className="brand__mark" src="/brand/firat-logo-160.png" alt="" width={44} height={44} />
-            <span className="brand__text">{t("app.name")}</span>
+            {/* Beyza'nın afişinden: mühür | UniClubs (kırpılmadan); parlama CSS'te (.brand__wordmark::after) */}
+            <span className="brand__wordmark">
+              <img
+                src="/brand/uniclubs-logo-56.webp"
+                srcSet="/brand/uniclubs-logo-56.webp 1x, /brand/uniclubs-logo-112.webp 2x, /brand/uniclubs-logo-168.webp 3x"
+                alt=""
+                width={243}
+                height={56}
+              />
+            </span>
           </Link>
           <div className="site-header__tools">
             {user && <NotificationBell />}
@@ -105,7 +115,22 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <div className="container">{t("app.footer")}</div>
+        {/* Afişin alt satırı: platform adı + "Birlikte Daha Fazlası" imzası */}
+        <div className="container site-footer__inner">
+          <p className="site-footer__name">
+            <span>{t("app.footerUniversity")}</span>
+            <span>{t("app.footerPlatform")}</span>
+          </p>
+          <span className="site-footer__line" aria-hidden="true" />
+          <img
+            className="site-footer__motto"
+            src="/brand/birlikte-daha-fazlasi-48.webp"
+            srcSet="/brand/birlikte-daha-fazlasi-48.webp 1x, /brand/birlikte-daha-fazlasi-96.webp 2x, /brand/birlikte-daha-fazlasi-144.webp 3x"
+            alt={t("app.motto")}
+            width={148}
+            height={48}
+          />
+        </div>
       </footer>
     </>
   );

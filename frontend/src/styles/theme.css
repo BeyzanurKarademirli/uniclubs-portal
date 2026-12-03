@@ -8,6 +8,8 @@
   --brand-strong: #a8002b;
   --brand-deep: #3d000f;
   --brand-ink: #24000a;
+  /* Üst menü ve alt bilginin ortak, koyu bordo zemini (opak: arkadaki fotoğraf rengi değiştirmesin) */
+  --chrome-bg: linear-gradient(90deg, #4d0015 0%, #5c0019 50%, #470013 100%);
   /* Metin ve vurgu (koyu zemin üzerinde WCAG AA) */
   --color-primary: #ffd166;        /* altın vurgu: odak, aktif sekme, sayılar */
   --color-primary-dark: #ffe9b0;
@@ -116,9 +118,7 @@ h3 {
 
 /* Üst menü */
 .site-header {
-  background: linear-gradient(90deg, rgba(110, 0, 28, 0.96), rgba(128, 0, 32, 0.92) 50%, rgba(92, 0, 24, 0.96));
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: var(--chrome-bg);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 6px 20px rgba(20, 0, 6, 0.35);
   color: #fff;
@@ -136,36 +136,80 @@ h3 {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   min-height: 44px;
-  color: #fff;
-  font-weight: 800;
-  font-size: 1.25rem;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
-.brand:hover {
-  color: #fff;
+/* Marka görseli (afişten kesit, koyu zemini saydam). Kendi şekliyle maskelenir; böylece
+   üstünden geçen parlama yalnızca harflerde ve mühürde görünür. */
+.brand__wordmark {
+  --brand-h: 52px;
+  position: relative;
+  display: block;
+  height: var(--brand-h);
+  aspect-ratio: 728 / 168;
+  -webkit-mask: url("/brand/uniclubs-logo-112.webp") center / contain no-repeat;
+  mask: url("/brand/uniclubs-logo-112.webp") center / contain no-repeat;
 }
-.brand__mark {
-  width: 44px;
-  height: 44px;
-  padding: 2px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+.brand__wordmark img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-/* Çok dar telefonlar (320-374 px): marka, zil ve menü düğmesi tek satıra sığsın */
-@media (max-width: 374px) {
-  .brand {
-    font-size: 1.0625rem;
-    letter-spacing: 0.08em;
-    gap: 6px;
+.brand__wordmark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 236, 214, 0.25) 45%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 236, 214, 0.25) 55%,
+    transparent 62%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: brand-shine 6s ease-in-out 1s infinite;
+}
+/* Işık şeridi soldan sağa ~1,5 sn'de geçer, sonra birkaç saniye bekler */
+@keyframes brand-shine {
+  0% {
+    background-position: 120% 0;
   }
-  .brand__mark {
-    width: 34px;
-    height: 34px;
+  25% {
+    background-position: -20% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+.brand:hover .brand__wordmark::after,
+.brand:focus-visible .brand__wordmark::after {
+  animation-duration: 2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand__wordmark::after {
+    animation: none;
+    background: none;
+  }
+}
+/* Telefon: menü düğmesi ve zil ile tek satıra sığsın */
+@media (max-width: 1023px) {
+  .brand__wordmark {
+    --brand-h: 48px;
+  }
+}
+@media (max-width: 374px) {
+  .brand__wordmark {
+    --brand-h: 40px;
+  }
+}
+/* Dar masaüstü: menü bağlantılarına yer açmak için marka küçülür */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .brand__wordmark {
+    --brand-h: 42px;
   }
 }
 .menu-toggle {
@@ -295,13 +339,6 @@ h3 {
   }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .brand__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
   .site-nav__links a {
     letter-spacing: 0.02em;
   }
@@ -315,8 +352,8 @@ h3 {
     max-width: 8rem;
   }
 }
-/* Uzun menü (yönetici, admin) 1180 px altında telefondaki gibi açılır menü kullanır */
-@media (min-width: 1024px) and (max-width: 1179px) {
+/* Uzun menü (yönetici, admin) 1360 px altında telefondaki gibi açılır menü kullanır */
+@media (min-width: 1024px) and (max-width: 1359px) {
   .site-header--long .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -340,21 +377,31 @@ h3 {
   .site-header--long .site-header__tools {
     order: 0;
   }
-  .site-header--long .brand__text {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-  }
 }
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .site-header--long .brand__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+/* Giriş yapmış kullanıcının menüsü (7 bağlantı + isim + çıkış) 1180 px altında sığmaz; o aralıkta o da açılır menü kullanır */
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .site-header--auth .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+  .site-header--auth .site-nav {
+    display: none;
+    width: 100%;
+    flex: none;
+    margin-left: 0;
+    padding-bottom: var(--space-3);
+  }
+  .site-header--auth .site-nav--open {
+    display: block;
+  }
+  .site-header--auth .site-nav__links {
+    display: block;
+  }
+  .site-header--auth .site-nav__auth {
+    margin-top: var(--space-2);
+  }
+  .site-header--auth .site-header__tools {
+    order: 0;
   }
 }
 
@@ -487,12 +534,57 @@ h1 {
   color: var(--color-primary);
 }
 
+/* Alt bilgi: afişin alt satırı. Platform adı gerçek metin (her ekranda keskin), imza görsel. */
 .site-footer {
-  border-top: 1px solid var(--color-border);
-  background: rgba(36, 0, 10, 0.55);
-  padding: var(--space-3) 0;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--chrome-bg);
+  padding: var(--space-4) 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.site-footer__name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  line-height: 1.4;
+}
+.site-footer__line {
+  display: none;
+  flex: 1;
+  height: 1px;
+  align-self: flex-end;
+  margin-bottom: 0.45em;
+  background: linear-gradient(90deg, rgba(255, 226, 214, 0.7), rgba(255, 226, 214, 0.15));
+}
+.site-footer__motto {
+  height: 44px;
+  width: auto;
+  margin-left: auto;
+}
+@media (min-width: 700px) {
+  .site-footer__inner {
+    flex-wrap: nowrap;
+  }
+  .site-footer__name {
+    font-size: 0.8125rem;
+    letter-spacing: 0.38em;
+  }
+  .site-footer__line {
+    display: block;
+  }
+  .site-footer__motto {
+    height: 52px;
+    margin-left: 0;
+  }
 }
 
 /* Formlar */

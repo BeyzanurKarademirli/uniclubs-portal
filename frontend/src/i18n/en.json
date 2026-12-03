@@ -3,7 +3,9 @@
     "name": "UniClubs",
     "university": "Fırat University",
     "skipToContent": "Skip to content",
-    "footer": "Fırat University · UniClubs Portal"
+    "footerUniversity": "FIRAT ÜNİVERSİTESİ",
+    "footerPlatform": "ÖĞRENCİ TOPLULUKLARI PLATFORMU",
+    "motto": "Birlikte Daha Fazlası"
   },
   "notifications": {
     "bell": "Notifications",
