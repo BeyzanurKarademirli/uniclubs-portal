@@ -136,36 +136,80 @@ h3 {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   min-height: 44px;
-  color: #fff;
-  font-weight: 800;
-  font-size: 1.25rem;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
 }
-.brand:hover {
-  color: #fff;
+/* Marka görseli (afişten kesit, koyu zemini saydam). Kendi şekliyle maskelenir; böylece
+   üstünden geçen parlama yalnızca harflerde ve mühürde görünür. */
+.brand__wordmark {
+  --brand-h: 52px;
+  position: relative;
+  display: block;
+  height: var(--brand-h);
+  aspect-ratio: 497 / 168;
+  -webkit-mask: url("/brand/uniclubs-wordmark-112.webp") center / contain no-repeat;
+  mask: url("/brand/uniclubs-wordmark-112.webp") center / contain no-repeat;
 }
-.brand__mark {
-  width: 44px;
-  height: 44px;
-  padding: 2px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+.brand__wordmark img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
-/* Çok dar telefonlar (320-374 px): marka, zil ve menü düğmesi tek satıra sığsın */
-@media (max-width: 374px) {
-  .brand {
-    font-size: 1.0625rem;
-    letter-spacing: 0.08em;
-    gap: 6px;
+.brand__wordmark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 236, 214, 0.25) 45%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 236, 214, 0.25) 55%,
+    transparent 62%
+  );
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: brand-shine 6s ease-in-out 1s infinite;
+}
+/* Işık şeridi soldan sağa ~1,5 sn'de geçer, sonra birkaç saniye bekler */
+@keyframes brand-shine {
+  0% {
+    background-position: 120% 0;
   }
-  .brand__mark {
-    width: 34px;
-    height: 34px;
+  25% {
+    background-position: -20% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+.brand:hover .brand__wordmark::after,
+.brand:focus-visible .brand__wordmark::after {
+  animation-duration: 2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand__wordmark::after {
+    animation: none;
+    background: none;
+  }
+}
+/* Telefon: menü düğmesi ve zil ile tek satıra sığsın */
+@media (max-width: 1023px) {
+  .brand__wordmark {
+    --brand-h: 48px;
+  }
+}
+@media (max-width: 374px) {
+  .brand__wordmark {
+    --brand-h: 40px;
+  }
+}
+/* Dar masaüstü: menü bağlantılarına yer açmak için marka küçülür */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .brand__wordmark {
+    --brand-h: 42px;
   }
 }
 .menu-toggle {
@@ -295,13 +339,6 @@ h3 {
   }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .brand__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-  }
   .site-nav__links a {
     letter-spacing: 0.02em;
   }
@@ -315,8 +352,8 @@ h3 {
     max-width: 8rem;
   }
 }
-/* Uzun menü (yönetici, admin) 1180 px altında telefondaki gibi açılır menü kullanır */
-@media (min-width: 1024px) and (max-width: 1179px) {
+/* Uzun menü (yönetici, admin) 1360 px altında telefondaki gibi açılır menü kullanır */
+@media (min-width: 1024px) and (max-width: 1359px) {
   .site-header--long .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -340,21 +377,31 @@ h3 {
   .site-header--long .site-header__tools {
     order: 0;
   }
-  .site-header--long .brand__text {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-  }
 }
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .site-header--long .brand__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+/* Giriş yapmış kullanıcının menüsü (7 bağlantı + isim + çıkış) 1100 px altında sığmaz; o aralıkta o da açılır menü kullanır */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .site-header--auth .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+  .site-header--auth .site-nav {
+    display: none;
+    width: 100%;
+    flex: none;
+    margin-left: 0;
+    padding-bottom: var(--space-3);
+  }
+  .site-header--auth .site-nav--open {
+    display: block;
+  }
+  .site-header--auth .site-nav__links {
+    display: block;
+  }
+  .site-header--auth .site-nav__auth {
+    margin-top: var(--space-2);
+  }
+  .site-header--auth .site-header__tools {
+    order: 0;
   }
 }
 

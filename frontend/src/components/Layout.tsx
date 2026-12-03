@@ -40,11 +40,21 @@ export default function Layout() {
       <a className="skip-link" href="#main">
         {t("app.skipToContent")}
       </a>
-      <header className={`site-header${links.length > 7 ? " site-header--long" : ""}`}>
+      <header
+        className={`site-header${links.length > 7 ? " site-header--long" : ""}${user ? " site-header--auth" : ""}`}
+      >
         <div className="container site-header__bar">
           <Link to="/" className="brand" aria-label={t("app.name")}>
-            <img className="brand__mark" src="/brand/firat-logo-160.png" alt="" width={44} height={44} />
-            <span className="brand__text">{t("app.name")}</span>
+            {/* Beyza'nın UniClubs afişinden kesilen marka görseli; parlama efekti CSS'te (.brand__wordmark::after) */}
+            <span className="brand__wordmark">
+              <img
+                src="/brand/uniclubs-wordmark-56.webp"
+                srcSet="/brand/uniclubs-wordmark-56.webp 1x, /brand/uniclubs-wordmark-112.webp 2x, /brand/uniclubs-wordmark-168.webp 3x"
+                alt=""
+                width={166}
+                height={56}
+              />
+            </span>
           </Link>
           <div className="site-header__tools">
             {user && <NotificationBell />}
