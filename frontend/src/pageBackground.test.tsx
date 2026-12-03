@@ -1,19 +1,24 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import PageBackground, { shouldPlayVideo } from "./components/PageBackground";
+import PageBackground, { shouldPlayVideo, videoOrientation } from "./components/PageBackground";
 
-const fakeWin = (wide: boolean, reduce = false, saveData = false) =>
+const fakeWin = (reduce = false, saveData = false, portrait = false) =>
   ({
-    matchMedia: (q: string) => ({ matches: q.includes("min-width") ? wide : reduce }),
+    matchMedia: (q: string) => ({ matches: q.includes("aspect-ratio") ? portrait : reduce }),
     navigator: { connection: { saveData } },
   }) as unknown as Window;
 
-test("video yalnızca geniş ekranda, hareket azaltma ve veri tasarrufu kapalıyken oynar", () => {
-  expect(shouldPlayVideo(fakeWin(true))).toBe(true);
-  expect(shouldPlayVideo(fakeWin(false))).toBe(false);
-  expect(shouldPlayVideo(fakeWin(true, true))).toBe(false);
-  expect(shouldPlayVideo(fakeWin(true, false, true))).toBe(false);
+test("video telefonda da oynar; hareket azaltma veya veri tasarrufu açıksa oynamaz", () => {
+  expect(shouldPlayVideo(fakeWin())).toBe(true);
+  expect(shouldPlayVideo(fakeWin(true))).toBe(false);
+  expect(shouldPlayVideo(fakeWin(false, true))).toBe(false);
   expect(shouldPlayVideo({ navigator: {} } as unknown as Window)).toBe(false);
+});
+
+test("dikey ekranda telefon videosu, yatay ekranda masaüstü videosu seçilir", () => {
+  expect(videoOrientation(fakeWin(false, false, true))).toBe("portrait");
+  expect(videoOrientation(fakeWin(false, false, false))).toBe("landscape");
+  expect(videoOrientation({} as Window)).toBe("landscape");
 });
 
 const renderAt = (path: string) =>
@@ -28,6 +33,9 @@ test("giriş ve kayıt dışındaki sayfalarda havadan kampüs fotoğrafı", () 
     const bg = renderAt(path);
     expect(bg).toHaveAttribute("aria-hidden", "true");
     expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus-hava.jpg");
+    const portrait = bg.querySelector("source")!;
+    expect(portrait).toHaveAttribute("srcset", "/backgrounds/kampus-hava-telefon.jpg");
+    expect(portrait).toHaveAttribute("media", "(max-aspect-ratio: 4/5)");
     expect(bg.querySelector("video")).toBeNull();
   }
 });
