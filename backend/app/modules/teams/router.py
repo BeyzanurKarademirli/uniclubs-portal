@@ -64,7 +64,11 @@ def join(
     return {"status": "pending"}
 
 
-@router.get("/{team_id}/requests", response_model=Page[JoinRequestOut])
+@router.get(
+    "/{team_id}/requests",
+    response_model=Page[JoinRequestOut],
+    responses={403: {"description": "Başvurulara yalnızca ekip sahibi erişebilir."}},
+)
 def requests_(
     team_id: IdPath, p: Paging, user: User = Depends(current_user), db: Session = Depends(get_db)
 ):
