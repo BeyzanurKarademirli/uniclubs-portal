@@ -39,6 +39,11 @@ uvicorn app.main:app --reload
 vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
 (çok işçili kurulumda işçi başına sayılır).
 
+PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler. Aktif ve bekleyen isteklerin
+toplamı 128'e ulaştığında veya kuyrukta 5 saniye dolduğunda API `503` ve `Retry-After` döner.
+Sağlık uçları, statik dosyalar ve CORS ön kontrolü API kuyruğunun dışındadır. İşçi sayısını
+planlarken PostgreSQL bağlantı bütçesini ve bakım işlerini birlikte değerlendirin.
+
 Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
 
 ```bash

@@ -5,11 +5,12 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.engine import make_url
 
 from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
-from app.core.middleware import ErrorGuard, SessionAndHeaders
+from app.core.middleware import ErrorGuard, PostgreSQLAdmission, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
 from app.core.rate_limit import register_rate_limits
 from app.modules.admin.router import router as admin_router
@@ -31,6 +32,8 @@ from app.modules.ratings.router import router as ratings_router
 from app.modules.registrations.router import router as registrations_router
 from app.modules.stats.router import router as stats_router
 from app.modules.teams.router import router as teams_router
+
+API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
@@ -71,8 +74,10 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if s.is_production else "/openapi.json",
     )
-    # add_middleware sonradan ekleneni DIŞA koyar: ErrorGuard en içte, CORS ortada, başlıklar dışta;
-    # 500 yanıtları da CORS ve güvenlik başlıklarıyla döner.
+    # CORS ve güvenlik başlıkları hata yanıtlarını da kapsar.
+    if make_url(s.DATABASE_URL).get_backend_name() == "postgresql":
+        # Varsayılan havuzun 15 bağlantısından bakım işleri için pay bırak.
+        app.add_middleware(PostgreSQLAdmission, prefix=API_PREFIX)
     app.add_middleware(ErrorGuard)
     app.add_middleware(
         CORSMiddleware,
@@ -85,7 +90,20 @@ def create_app() -> FastAPI:
     register_handlers(app)
     register_rate_limits(app)
 
-    api = APIRouter(prefix="/api/v1")
+    api = APIRouter(
+        prefix=API_PREFIX,
+        responses={
+            503: {
+                "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+                "headers": {
+                    "Retry-After": {
+                        "description": "Yeniden denemeden önce beklenecek saniye.",
+                        "schema": {"type": "integer", "minimum": 1},
+                    }
+                },
+            }
+        },
+    )
     api.include_router(auth_router)
     api.include_router(clubs_router)
     api.include_router(memberships_router)
