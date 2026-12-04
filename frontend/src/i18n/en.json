@@ -427,6 +427,20 @@
       "deleted": "\"{{title}}\" was deleted."
     }
   },
+  "chat": {
+    "open": "Chat assistant",
+    "close": "Close chat",
+    "title": "UniClubs assistant",
+    "notice": "Ask about clubs, events and announcements. Please don't share personal information; messages are sent to an AI service and aren't saved.",
+    "hello": "Hi! Ask me about clubs, upcoming events or announcements.",
+    "label": "Your question",
+    "placeholder": "e.g. Which events are this week?",
+    "send": "Send",
+    "you": "You",
+    "bot": "Assistant",
+    "thinking": "Thinking…",
+    "unavailable": "The chat assistant is unavailable right now. Please try again later."
+  },
   "badges": {
     "title": "My badges",
     "empty": "No badges yet. Attend events, rate them or join a project team to earn badges."
