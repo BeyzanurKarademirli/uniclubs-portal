@@ -1,4 +1,5 @@
-"""Saklama süreleri (NFR-15): okunmuş bildirimler 90 gün; --all ile mesajlar ve audit log 1 yıl.
+"""Saklama süreleri (NFR-15, KVKK envanteri): bildirimler okunma durumundan bağımsız 90 gün
+(ADR-015); --all ile mesajlar ve audit log 1 yıl.
 Her çalışmada ayrıca 24 saatten eski giriş denemeleri ile süresi dolmuş sıfırlama jetonları silinir.
 
 python -m cli.prune_notifications [--all]
@@ -20,11 +21,7 @@ from app.modules.notifications.models import Notification
 def run(db, include_all: bool = False, now: datetime | None = None) -> dict:
     now = now or datetime.now(UTC).replace(tzinfo=None)
     out = {}
-    r = db.execute(
-        delete(Notification).where(
-            Notification.is_read.is_(True), Notification.created_at < now - timedelta(days=90)
-        )
-    )
+    r = db.execute(delete(Notification).where(Notification.created_at <= now - timedelta(days=90)))
     out["notifications"] = r.rowcount
     out["login_attempts"] = auth_repo.prune_login_attempts(db, now - timedelta(hours=24))
     out["certificate_tmp"] = purge_stale_tmp()  # çöken indirmelerden kalan geçici dosyalar
