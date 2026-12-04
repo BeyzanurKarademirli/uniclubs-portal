@@ -111,6 +111,7 @@ def test_context_marks_past_events_and_today():
     assert "Join club" in system  # ürün rehberi ekrandaki düğme adlarıyla
     assert system.index("Eski Atölye") < system.index("Bugünkü") < system.index("Bahar Konseri")
     assert groq.FALLBACK_REPLY_TR in system
+    assert "no Markdown" in system  # pencere metni olduğu gibi gösterir (#60), ** görünmesin
 
 
 def test_non_reasoning_model_has_no_reasoning_parameter(settings, monkeypatch):
