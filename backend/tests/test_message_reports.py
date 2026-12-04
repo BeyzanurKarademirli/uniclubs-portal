@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import sleep
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import delete, event, func, select
 
 from app.modules.audit.models import AuditLog
 from app.modules.messages.models import Message, MessageReport
@@ -244,3 +244,69 @@ def test_concurrent_decisions_on_one_message_do_not_deadlock(concurrent_db, seco
         assert {row.resolved_by for row in reports} == {first_admin.id}
         assert db.get(Message, answer.id).is_hidden is True
         assert by_sender["id"] == ids[0]
+
+
+@pytest.mark.postgres
+@pytest.mark.concurrency
+def test_resolve_locks_message_before_reports(concurrent_db):
+    """Karar akışı önce mesajı, sonra şikâyetleri kilitler (PR #49 deadlock düzeltmesi).
+
+    Mesaj silme (saklama, hesap kapatma) mesajı kilitleyip şikâyetleri CASCADE ile siler.
+    Karar akışı şikâyeti önce kilitleseydi iki işlem birbirini bekler ve biri 500 alırdı.
+    """
+    sessions = concurrent_db
+    engine = sessions.kw["bind"]
+    with sessions() as db:
+        sender = mk_student(db, "sender@x.edu")
+        manager = mk_student(db, "manager@x.edu", "club_manager")
+        admin = mk_student(db, "admin@x.edu", "admin")
+        club = mk_club(db, manager=manager)
+
+    def database():
+        with sessions() as db:
+            yield db
+
+    with _messaging_app(database) as (client, _):
+        root = _out(_send(client, club, sender, SECRET))
+        answer = _out(_reply(client, root.id, manager, "Yanıt " + SECRET))
+        report = _report(client, answer.id, sender).json()
+        resolve_waits_for_message = threading.Event()
+
+        def before_execute(_conn, _cursor, statement, _params, _context, _many):
+            sql = " ".join(statement.upper().split())
+            if (
+                threading.current_thread() is not threading.main_thread()
+                and "FROM MESSAGES" in sql
+                and "FOR UPDATE" in sql
+            ):
+                resolve_waits_for_message.set()
+
+        holder = sessions()
+        event.listen(engine, "before_cursor_execute", before_execute)
+        try:
+            # Saklama temizliği gibi: önce mesaj kilitlenir.
+            holder.execute(select(Message.id).where(Message.id == answer.id).with_for_update())
+            with ThreadPoolExecutor(max_workers=1) as workers:
+                decision = workers.submit(
+                    client.post,
+                    f"{REPORTS}/{report['id']}/resolve",
+                    headers=_headers(admin),
+                    json={"action": "hide"},
+                )
+                assert resolve_waits_for_message.wait(5)
+                # Karar akışı şikâyeti tutmuyor olmalı: NOWAIT beklemeden kilitler.
+                holder.execute(
+                    select(MessageReport.id)
+                    .where(MessageReport.message_id == answer.id)
+                    .with_for_update(nowait=True)
+                )
+                holder.execute(delete(Message).where(Message.id == answer.id))
+                holder.commit()
+                response = decision.result(timeout=10)
+        finally:
+            event.remove(engine, "before_cursor_execute", before_execute)
+            holder.close()
+
+    assert (response.status_code, response.json()["code"]) == (404, "not_found")
+    with sessions() as db:
+        assert db.scalar(select(func.count()).select_from(MessageReport)) == 0
