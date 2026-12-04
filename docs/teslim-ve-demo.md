@@ -56,7 +56,7 @@ Karar önerisi (4 Aralık 2026): sunum tek bilgisayardan, yerel kurulumla yapıl
 2. Temiz veritabanı: backend sunucusunu kapat, `backend\uniclubs.db` ve `backend\media\` klasörünü sil (yalnız demo verisi içerir), sonra `backend` klasöründe `alembic upgrade head` ve `python -m cli.seed`. Seed tarihleri yüklendiği güne göre kurulur: bu adımı demo gününe en yakın zamanda yap.
 3. Backend: `calistir_windows.bat` (veya `uvicorn app.main:app`), ön yüz: `frontend` klasöründe `npm ci` ve `npm run dev`. Sağlık: `http://localhost:8000/healthz` 200, `http://localhost:5173` açılıyor.
 4. Hesapları dene: `admin@demo.edu`, `yonetici@demo.edu`, `ogrenci1@demo.edu`, `ogrenci3@demo.edu` (parola `Demo1234!`). Üç ayrı tarayıcı profili (veya bir normal + bir gizli pencere) aç: öğrenci, ikinci öğrenci, kulüp yöneticisi.
-5. UC-03 için yönetici panelinden demo saatinde başlayan, 1 saatlik bir etkinlik oluştur ve admin olarak onayla (yoklama etkinlik başında açılır).
+5. UC-03 için yönetici panelinden demo saatinde başlayan, 1 saatlik bir etkinlik oluştur ve admin olarak onayla (yoklama etkinlik başında açılır). Öğrenci bu etkinliğe **başlamadan önce** kayıt olmalı: başlamış etkinliğe kayıt `409 event_started` ("Etkinlik başladı; bu işlem kapalı") döner ve bu tasarım gereğidir. Sıra: kayıt → başlangıç saati → yoklamayı aç → QR ile katılım → kapat → PDF. Etkinliği demo anından birkaç dakika sonrası için açmak yeterli.
 6. Sohbet: `GROQ_API_KEY` yalnız yerel `backend\.env` içinde (depoya ve sohbete asla girmez). Anahtar yoksa ekran "şu anda kullanılamıyor" gösterir; provada hangisinin geçerli olduğunu kaydet.
 7. Bir tam prova (UC-01…05); süre, sonuç ve takılan yer `uniclubs-worklog\PROGRESS.md`'ye.
 
