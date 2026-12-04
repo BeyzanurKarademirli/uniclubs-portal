@@ -1,0 +1,69 @@
+# Ön yüz entegrasyon rehberi (M13.1, M15, M18, M21, M22, M23)
+
+Bu uçların backend'i `main`'de hazır, ekranları bekliyor. Tipler `frontend/src/api/schema.d.ts` içinde üretilmiş durumda; istekler mevcut `api/client.ts` (`openapi-fetch` + `unwrap()`) ile yapılır. Çerezli yazma isteklerine istemci `X-CSRF-Token`'ı zaten ekler. Tüm hatalar ortak `{code, message, details}` gövdesiyle gelir ve mevcut `apiErrors` çevirileri yeterlidir. Zaman damgaları saat dilimsiz UTC'dir: `utils/format.ts > parseUtc / formatDateTime / formatDate`.
+
+Kaynak: Codex'in modül teslim notları (`Beyza-*-API.md`), `backend/openapi.json` ile karşılaştırılarak derlendi.
+
+| Modül | Uç | Rota / ekran | PR |
+|---|---|---|---|
+| M13.1 mesajlar | `POST /clubs/{club_id}/messages`, `GET /messages`, `POST /messages/{id}/reply`, `PATCH /messages/{id}/read` | `/messages`, `/club-admin/messages` | #34 |
+| M15 sohbet | `POST /chat/csrf`, `POST /chat` | yüzen pencere | #39 |
+| M18 takvim | `GET /events/{event_id}/calendar.ics` | etkinlik detayı | #36 |
+| M21 analitik | `GET /clubs/{club_id}/analytics` | `/club-admin/analytics` | #37 |
+| M22 rozetler | `GET /students/me/badges` | profil | #40 |
+| M23 dışa aktarma | `GET /clubs/{club_id}/export/{kind}.{format}` | `/club-admin/analytics` | #38 |
+
+Tüm yollar `/api/v1` önekiyle.
+
+## M13.1 mesajlar
+
+- Gönderim ve yanıt gövdesi `{"content": "..."}`; kırpıldıktan sonra 1–1000 karakter. Yanıt 201 `MessageOut`: `id, receiver_club_id, parent_id (ana mesajda null), sender_name, content, sent_at, is_read`.
+- `GET /messages`: `scope=sent` (varsayılan, kendi başlattığı konuşmalar) veya `scope=inbox` (kulüp yöneticisinin gelen kutusu; sistem yöneticisi rolü tek başına açmaz). `page` (1), `size` (20, en çok 100). `thread_id={ana_id}` verilince `thread` ana mesajı, `items` yanıtları döner. `unread` sayfadan bağımsız okunmamış sayısıdır; GET okundu yapmaz.
+- Boş kutu: `{"items":[],"total":0,"page":1,"size":20,"unread":0,"thread":null}`.
+- Bildirim bağlantısı `/messages?t={ana_id}` → `scope=sent&thread_id=...` ile iste.
+- `PATCH .../read` gövdesiz, tekrarlanabilir. Yeni mesaj/yanıt için kulüp etkin ve onaylı olmalı; geçmişe erişim sürer.
+- Yönetici devrinde gelen kutusu yeni yöneticiye geçer.
+- Hatalar: 401 oturum akışı · 403 `csrf_failed` · 404 `not_found` (erişilemeyen konuşma için de; önceki metni temizle) · 422 alan hatası · 429 `rate_limit_exceeded` (5/dk, `Retry-After` kadar beklet) · 503 `rate_limiter_unavailable` (taslağı koru).
+- Ekran: etiketli textarea + karakter sayacı, istek sürerken gönder düğmesi kapalı, metin React metin düğümü olarak (HTML değil).
+
+## M15 sohbet
+
+- **`GROQ_API_KEY` tanımlı değilse (varsayılan) her sohbet isteği 503 `internal_error` döner.** Ekran bunu "Sohbet asistanı şu anda kullanılamıyor" olarak göstermeli. Groq sağlayıcısı #44 ile geliyor; canlıya alma ayrı ürün kararıdır (ADR-014, Proposed). Groq hatası veya 3 sn'yi aşan yanıt da aynı 503'ü verir.
+- Ziyaretçi: önce `POST /chat/csrf` (aynı köken) → `{csrf_token, expires_in: 900}` ve `chat_csrf` HttpOnly çerezi. Sonra `POST /chat` `{"message": "..."}`, `X-CSRF-Token: <csrf_token>`, `credentials: "include"`. Jetonu bellekte tut, süresi bitince yeniden al.
+- Oturumlu kullanıcı: mevcut oturum CSRF'i kullanılır; ziyaretçi jetonu kabul edilmez.
+- Başarı `{"reply": "..."}` (düz metin). 422 boş veya 500 karakterden uzun · 403 Origin/CSRF · 429 `Retry-After` · 503 kapalı/kota. Sohbet metni saklanmaz.
+
+## M18 .ics indirme
+
+- Aynı kökenli `<a href="/api/v1/events/{id}/calendar.ics">`; JSON çözümleme yok, tarayıcı indirir (`text/calendar`, `event-{id}.ics`).
+- Onaylı, herkese açık etkinlikte oturumsuz çalışır. Taslak, pasif kulüp veya bulunmayan etkinlikte 404, bu yüzden taslakta bağlantı gösterme.
+- Saatler dosyada UTC (`14:00` İstanbul, 90 dk → `110000Z–123000Z`). Mevcut Google Takvim bağlantısı değişmez.
+
+## M21 analitik
+
+- Kulüp yöneticisi kendi kulübünü, sistem yöneticisi herhangi birini okur. `date_from`, `date_to` isteğe bağlı `YYYY-MM-DD`, iki uç dahil, etkinliğin Türkiye günü. Ters/geçersiz aralık 422 · 401 · 403 · 404.
+- Alanlar: `event_count`, `registered_count`, `attended_count`, `completed_registered_count`, `no_show_count`, `no_show_rate` (0–1, payda yoksa `null`), `monthly_trend` (yalnız etkinlik olan aylar, `YYYY-MM` artan; boş ayları grafik doldurur), `rating_distribution` (her zaman 1–5 beş kutu), `rating_count`, `average_rating` (puan yoksa `null`), `waitlist` (`waiting_count`, `promoted_count`, `left_count`, `promotion_rate`).
+- Bekleme rakamları "yaşam boyu işlem" diye etiketlenmemeli.
+
+## M22 rozetler
+
+```ts
+const badges = await api
+  .GET("/api/v1/students/me/badges", { params: { query: { page: 1, size: 20 } } })
+  .then(unwrap);
+```
+
+- `{items, total, page, size}`, en yeni önce. Öğe: `code, name, description, icon (katalog anahtarı, simge eşlemesi ekranda), awarded_at (UTC)`.
+- Kodlar: `first_step` (1 katılım), `regular` (5), `campus_star` (10), `critic` (ilk puan), `team_spirit` (proje ekibine kabul).
+- 401 · 403 `no_student_profile` · 422 sayfalama. Yönetici rolündeki hesap kendi öğrenci profili varsa kendi rozetlerini görür.
+
+## M23 dışa aktarma
+
+- `GET /clubs/{club_id}/export/{kind}.{format}`; `kind`: `members | registrations | attendance`, `format`: `csv | xlsx`. İsteğe bağlı `date_from`, `date_to` (Türkiye günü, iki uç dahil).
+- Aynı kökenli bağlantı yeterli (dosya adı `club-{id}-{kind}.{format}`). Fetch kullanılırsa başarı Blob, 4xx ortak JSON hata gövdesi.
+- Boş aralıkta başlıklı boş dosya döner. Dosyalarda e-posta ve öğrenci numarası yoktur. 401 · 403 (başka kulüp) · 404 · 422.
+
+## Genel
+
+- PostgreSQL kurulumunda sunucu yoğunsa herhangi bir API ucu 503 + `Retry-After` dönebilir (#42). Mevcut hata çevirisi yeterli; kullanıcıya "tekrar deneyin" göstermek yeterli.
+- Her ekran için 320–375 px önce, 44 px dokunma alanı, `role="alert"` / `status` kuralları (CLAUDE.md) geçerli.
