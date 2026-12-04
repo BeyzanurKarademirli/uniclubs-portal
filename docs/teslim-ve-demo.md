@@ -1,6 +1,6 @@
 # Teknik teslim ve demo akışı (WP14)
 
-Son güncelleme: 4 Aralık 2026, main `3b1bba1` (#43 sonrası). Kaynak: proje dokümanı §8 (UC-01–05), §16, §17, §19 (teslim) ve §25 (performans).
+Son güncelleme: 4 Aralık 2026, main `215fe5b` (#49 sonrası). Kaynak: proje dokümanı §8 (UC-01–05), §16, §17, §19 (teslim) ve §25 (performans).
 
 Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14-DEMO.md`) depoya taşındı ve güncel main ile karşılaştırılarak düzeltildi. Codex'in yerel kanıtları (prova çıktıları, Windows kurulum kaydı, geri yükleme sonucu) depoda yok. "Codex kanıtı" diye işaretli satırlar yeniden doğrulanmadı.
 
@@ -18,7 +18,7 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 
 | Kapı | Durum | Kapatmak için gereken |
 |---|---|---|
-| CI (backend, backend-postgres, frontend, security) ve OpenAPI drift | Main `3b1bba1` üzerinde dördü de yeşil. | Yayına aday SHA'da yeniden yeşil. |
+| CI (backend, backend-postgres, frontend, security) ve OpenAPI drift | Main `215fe5b` üzerinde dördü de yeşil. | Yayına aday SHA'da yeniden yeşil. |
 | Yetki, CSRF, mesaj gizliliği (§13 T1–T3) | Backend testlerinde (auth, admin, messages, chat). | Nihai ekranlarla kabul. |
 | Gizli bilgi ve depo hijyeni (T4/T7) | security işinde gitleaks yeşil; `.env`, veritabanı ve `backend/media/` gitignore'da. | Demo ortamının gizli değerleri yalnızca barındırma panelinde. |
 | Üretim ayarları (T5/T6) | `ENV=production`'da `/docs` ve `/openapi.json` kapalı (`app/main.py`). Codex kanıtı: yerel HTTPS provasında CORS, güvenli çerez, CSRF ve PWA doğrulandı. | Gerçek demo ortamında TLS, köken ve çerez kontrolü. Canlı Groq ayrı karar (ADR-014). |
@@ -27,11 +27,11 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 | Yük (§25: 100 kullanıcı, p95 < 3 sn, hata < %1) | `backend/tools/load_test.py` ile 4 Aralık'ta PostgreSQL 16'da: en yavaş senaryo kayıt, p95 1,0 sn, tüm senaryolarda hata %0 (README, "Yük testi" bölümü). SQLite bu yükü kaldırmadı. | Demo barındırmasında (uyku sonrası açılış dahil) **doğrulanmadı**. |
 | Bakım ve hatırlatma | `tests/test_periodic.py`; gerçek Uvicorn açılışında 100 günlük bildirimin silindiği görüldü (#46). | Demo ortamında tek worker ile döngünün çalıştığını gözle. |
 | UC-01–05, cihaz, erişilebilirlik | Codex kanıtı: iki PostgreSQL API provası ve 360/1280 px tarayıcı provası (UC-05 ekranı "Coming soon"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, Beyza'nın ekranları, nihai ekrandan iki tam prova (§19). |
-| Ekip ve teslim | Main güncel; açık iş Beyza'nın ekranları (PR #35 dahil). | Demo ortamı onayı, son sunum ve teslim. |
+| Ekip ve teslim | Main güncel; açık iş Beyza'nın ekranları (PR #35 dahil). | Son sunum, iki prova ve teslim. Demo yerel yapılır (aşağıda); internet ortamı yalnız istenirse. |
 
 ## Bilinen sınırlar ve sıra
 
-- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed). Ekip kararı (4 Aralık 2026): önce Beyza mesaj ekranını (M13.1) yapar; zaman kalırsa moderasyon backend'i Dilara tarafından küçük ve testli bir PR ile eklenir, kalmazsa teslimde bilinen sınır olarak kalır. Temel mesaj gizliliği (M13.1) main'de çalışıyor.
+- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Ekranı mesaj ekranından (M13.1) sonra gelir; teslime yetişmezse bilinen sınırdır. Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
 - **Aydınlatma metni:** ders projesi; veri sorumlusu proje ekibi ([kvkk-veri-envanteri.md](kvkk-veri-envanteri.md)).
 
 ## Demo akışı (UC-01–05)
@@ -45,6 +45,32 @@ Demoda sentetik hesaplar (`python -m cli.seed`, parola `Demo1234!`), tek koltukl
 | UC-03 | Kulüp yöneticisi yoklamayı açar, öğrenci QR ile katılır, yönetici kapatır, öğrenci PDF sertifikayı açar. | Yoklama etkinlik başlangıcında açılır: demo etkinliğinin saati buna göre ayarlanmalı. |
 | UC-04 | Katılan öğrenci bitmiş etkinliğe puan ve yorum verir; ortalamayı etkinlik ve ana sayfada göster. | |
 | UC-05 | Kulüp yöneticisi analitik filtresini değiştirir, üye/yoklama raporunu CSV ve XLSX indirir. | Analitik ve indirme ekranı Beyza'da bekliyor; uçlar hazır. Ekran gelene kadar API çıktısı ayrıca gösterilir. |
+
+## Yerel demo kontrol listesi
+
+Karar önerisi (4 Aralık 2026): sunum tek bilgisayardan, yerel kurulumla yapılır. İnternet, hesap veya barındırma gerekmez; demo parolaları dışarı açılmaz. İnternet adresi istenirse Render/Neon kurulumu sonradan eklenir.
+
+**Bir gün önce**
+
+1. `main`'i çek; GitHub'da main'in dört CI işinin yeşil olduğunu ve teslim SHA'sını not et.
+2. Temiz veritabanı: backend sunucusunu kapat, `backend\uniclubs.db` ve `backend\media\` klasörünü sil (yalnız demo verisi içerir), sonra `backend` klasöründe `alembic upgrade head` ve `python -m cli.seed`. Seed tarihleri yüklendiği güne göre kurulur: bu adımı demo gününe en yakın zamanda yap.
+3. Backend: `calistir_windows.bat` (veya `uvicorn app.main:app`), ön yüz: `frontend` klasöründe `npm ci` ve `npm run dev`. Sağlık: `http://localhost:8000/healthz` 200, `http://localhost:5173` açılıyor.
+4. Hesapları dene: `admin@demo.edu`, `yonetici@demo.edu`, `ogrenci1@demo.edu`, `ogrenci3@demo.edu` (parola `Demo1234!`). Üç ayrı tarayıcı profili (veya bir normal + bir gizli pencere) aç: öğrenci, ikinci öğrenci, kulüp yöneticisi.
+5. UC-03 için yönetici panelinden demo saatinde başlayan, 1 saatlik bir etkinlik oluştur ve admin olarak onayla (yoklama etkinlik başında açılır).
+6. Sohbet: `GROQ_API_KEY` yalnız yerel `backend\.env` içinde (depoya ve sohbete asla girmez). Anahtar yoksa ekran "şu anda kullanılamıyor" gösterir; provada hangisinin geçerli olduğunu kaydet.
+7. Bir tam prova (UC-01…05); süre, sonuç ve takılan yer `uniclubs-worklog\PROGRESS.md`'ye.
+
+**Demo günü**
+
+- Bilgisayar şarjda, uyku modu kapalı, bildirimler sessiz; tarayıcı yakınlaştırması %100–125.
+- İnternet gerekmez; Google Takvim bağlantısı internet ister, yoksa yalnız `.ics` indirmesi gösterilir.
+- Sunucu pencereleri açık kalır. `ERR_CONNECTION_REFUSED` görülürse ilgili pencere kapanmıştır: README "Sorun giderme".
+
+**Yedekler**
+
+- Aynı kurulum ikinci bir bilgisayarda (Beyza'nınki) hazır ve bir kez denenmiş.
+- UC-01…05'in 2–3 dakikalık ekran kaydı (son prova sırasında alınır).
+- Yük ve güvenlik kanıtı için README "Yük testi" sonuçları ve CI ekran görüntüsü sunuma eklenir; SQLite yerel demo tek kullanıcı içindir, yük iddiası PostgreSQL ölçümüne dayanır.
 
 ## Sunum sırası
 
