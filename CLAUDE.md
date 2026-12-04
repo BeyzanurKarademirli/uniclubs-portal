@@ -63,7 +63,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
 - Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
 
-## Durum (son güncelleme: 4 Aralık 2026, #42 sonrası main)
+## Durum (son güncelleme: 4 Aralık 2026, #46 sonrası main)
 **Bitti (main'de):**
 - giriş, kayıt, profil ve hesap silme, parola sıfırlama (`/forgot-password`, `/reset-password`)
 - ana sayfa ve duyurular
@@ -91,7 +91,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
 - M20 ek bildirim saklama politikası (ADR-015, Proposed, Meryem)
 
-**Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın.
+**Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın. Bakım döngüsü saatte bir hatırlatma ve günde bir saklama temizliği (bildirim 90 gün, mesaj/audit 1 yıl) çalıştırır (`app/periodic.py`, #46). KVKK envanteri: [docs/kvkk-veri-envanteri.md](docs/kvkk-veri-envanteri.md).
 
 **PWA:** manifest + ikonlar (`public/icons`, maskable dahil), `public/sw.js` (yalnızca üretimde, `src/pwa.ts`), `offline.html`. `/api` ve `/media` önbelleğe alınmaz; statik dosya stratejisi değişirse `sw.js` içindeki `CACHE` adını artır. Denemek için: `npm run build && npx vite preview` (backend'e proxy var).
 
