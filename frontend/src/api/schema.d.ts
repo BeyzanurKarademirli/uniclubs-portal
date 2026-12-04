@@ -1315,6 +1315,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/csrf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Visitor Csrf */
+        post: operations["visitor_csrf_api_v1_chat_csrf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat */
+        post: operations["chat_api_v1_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1608,6 +1642,27 @@ export interface components {
             event_date: string;
             /** Download Url */
             download_url: string;
+        };
+        /**
+         * ChatErrorResponse
+         * @description Sohbet uçlarının açık hata sözleşmesi.
+         */
+        ChatErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
+        };
+        /** ChatIn */
+        ChatIn: {
+            /** Message */
+            message: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Reply */
+            reply: string;
         };
         /** CheckInIn */
         CheckInIn: {
@@ -2759,6 +2814,13 @@ export interface components {
              * Format: date
              */
             event_date: string;
+        };
+        /** VisitorCsrfOut */
+        VisitorCsrfOut: {
+            /** Csrf Token */
+            csrf_token: string;
+            /** Expires In */
+            expires_in: number;
         };
         /** WaitOut */
         WaitOut: {
@@ -6047,6 +6109,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    visitor_csrf_api_v1_chat_csrf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitorCsrfOut"];
+                };
+            };
+            /** @description Köken veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+        };
+    };
+    chat_api_v1_chat_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Tarayıcı isteğinde gereklidir. */
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Sunulan oturum geçersiz. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Köken veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Sohbet veya kota geçici olarak kapalı. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
                 };
             };
         };

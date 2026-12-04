@@ -5641,6 +5641,153 @@
     }
    }
   },
+  "/api/v1/chat/csrf": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Visitor Csrf",
+    "operationId": "visitor_csrf_api_v1_chat_csrf_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VisitorCsrfOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Köken veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/chat": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Chat",
+    "operationId": "chat_api_v1_chat_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {}
+    ],
+    "parameters": [
+     {
+      "name": "X-CSRF-Token",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Tarayıcı isteğinde gereklidir.",
+       "title": "X-Csrf-Token"
+      },
+      "description": "Tarayıcı isteğinde gereklidir."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sunulan oturum geçersiz.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Köken veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Sohbet veya kota geçici olarak kapalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -6376,6 +6523,56 @@
      "download_url"
     ],
     "title": "CertOut"
+   },
+   "ChatErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "ChatErrorResponse",
+    "description": "Sohbet uçlarının açık hata sözleşmesi."
+   },
+   "ChatIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "ChatIn"
+   },
+   "ChatOut": {
+    "properties": {
+     "reply": {
+      "type": "string",
+      "title": "Reply"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reply"
+    ],
+    "title": "ChatOut"
    },
    "CheckInIn": {
     "properties": {
@@ -9537,6 +9734,24 @@
      "event_date"
     ],
     "title": "VerifyOut"
+   },
+   "VisitorCsrfOut": {
+    "properties": {
+     "csrf_token": {
+      "type": "string",
+      "title": "Csrf Token"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     }
+    },
+    "type": "object",
+    "required": [
+     "csrf_token",
+     "expires_in"
+    ],
+    "title": "VisitorCsrfOut"
    },
    "WaitOut": {
     "properties": {
