@@ -16,6 +16,7 @@ from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.modules.announcements.models import Announcement
 from app.modules.auth.models import Student, User
+from app.modules.badges.service import award_attendance, award_critic
 from app.modules.certificates.models import Certificate
 from app.modules.clubs.models import Club, MembershipRequest
 from app.modules.events.models import Event, EventRating, EventRegistration
@@ -104,6 +105,12 @@ def run(db, force_demo: bool = False) -> dict:
         )
     for s in studs[:2]:
         db.add(EventRegistration(event_id=soon.id, student_id=s.student.id))
+    db.flush()
+    # Rozetler (M22) normalde yoklama kapanışında ve puanlamada verilir; seed bu adımları
+    # atladığı için aynı kurallarla burada verilir (profilde "rozet yok" görünmesin).
+    award_attendance(db, {s.student.id for s in studs[:4]})
+    for s in studs[:3]:
+        award_critic(db, s.student.id)
     db.add(
         Announcement(
             title="Hoş geldiniz!",

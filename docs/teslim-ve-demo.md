@@ -1,6 +1,6 @@
 # Teknik teslim ve demo akışı (WP14)
 
-Son güncelleme: 4 Aralık 2026, main `215fe5b` (#49 sonrası). Kaynak: proje dokümanı §8 (UC-01–05), §16, §17, §19 (teslim) ve §25 (performans).
+Son güncelleme: 5 Aralık 2026, main `b54df82` (#59 sonrası, prova kaydı eklendi). Kaynak: proje dokümanı §8 (UC-01–05), §16, §17, §19 (teslim) ve §25 (performans).
 
 Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14-DEMO.md`) depoya taşındı ve güncel main ile karşılaştırılarak düzeltildi. Codex'in yerel kanıtları (prova çıktıları, Windows kurulum kaydı, geri yükleme sonucu) depoda yok. "Codex kanıtı" diye işaretli satırlar yeniden doğrulanmadı.
 
@@ -26,12 +26,12 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 | Migration, yedek, medya | CI'da PostgreSQL migration geçişi yeşil. Codex kanıtı: izole PostgreSQL geri yüklemesinde tablolar, medya, PDF ve görsel aynı çıktı. | Demo ortamı için yedek ve geri yükleme sorumlusu. Render Free'de kalıcı disk yok: yüklenen görseller yeniden başlatmada silinir. |
 | Yük (§25: 100 kullanıcı, p95 < 3 sn, hata < %1) | `backend/tools/load_test.py` ile 4 Aralık'ta PostgreSQL 16'da: en yavaş senaryo kayıt, p95 1,0 sn, tüm senaryolarda hata %0 (README, "Yük testi" bölümü). SQLite bu yükü kaldırmadı. | Demo barındırmasında (uyku sonrası açılış dahil) **doğrulanmadı**. |
 | Bakım ve hatırlatma | `tests/test_periodic.py`; gerçek Uvicorn açılışında 100 günlük bildirimin silindiği görüldü (#46). | Demo ortamında tek worker ile döngünün çalıştığını gözle. |
-| UC-01–05, cihaz, erişilebilirlik | Codex kanıtı: iki PostgreSQL API provası ve 360/1280 px tarayıcı provası (UC-05 ekranı "Coming soon"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, Beyza'nın ekranları, nihai ekrandan iki tam prova (§19). |
-| Ekip ve teslim | Main güncel; açık iş Beyza'nın ekranları (PR #35 dahil). | Son sunum, iki prova ve teslim. Demo yerel yapılır (aşağıda); internet ortamı yalnız istenirse. |
+| UC-01–05, cihaz, erişilebilirlik | 5 Aralık 2026, main `b54df82` (Beyza'nın #57–#59 ekranlarıyla): UC-01–05 ve M13 mesaj akışı nihai ekrandan, temiz seed ile 1280 px ve 360 px'te ikişer kez uçtan uca geçti (aşağıda "Prova kaydı"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, sunumu yapacak bilgisayarda bir el provası. |
+| Ekip ve teslim | Main güncel; Beyza'nın analitik, mesaj, rozet, `.ics` ve KVKK ekranları #57–#59 ile geldi. Açık ekranlar: sohbet penceresi (M15) ve admin şikâyet incelemesi (M13.2). | Son sunum, iki prova ve teslim. Demo yerel yapılır (aşağıda); internet ortamı yalnız istenirse. |
 
 ## Bilinen sınırlar ve sıra
 
-- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Ekranı mesaj ekranından (M13.1) sonra gelir; teslime yetişmezse bilinen sınırdır. Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
+- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Öğrencinin ve yöneticinin "Report" düğmesi #58 ile ekranda; admin inceleme ekranı yok, teslime yetişmezse bilinen sınırdır. Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
 - **Aydınlatma metni:** ders projesi; veri sorumlusu proje ekibi ([kvkk-veri-envanteri.md](kvkk-veri-envanteri.md)).
 
 ## Demo akışı (UC-01–05)
@@ -40,11 +40,12 @@ Demoda sentetik hesaplar (`python -m cli.seed`, parola `Demo1234!`), tek koltukl
 
 | Adım | Gösterilecek iş | Sınır |
 |---|---|---|
-| UC-01 | Afiş QR'ını aç, girişten sonra kayıt sayfasına dön, kaydı tamamla, takvim bağlantısını göster. | `.ics` düğmesi ekranda yok (Beyza); uç hazır. Gerçek takvime aktarım fiziksel testte. |
+| UC-01 | Afiş QR'ını aç, girişten sonra kayıt sayfasına dön, kaydı tamamla, takvim bağlantısını göster. | `.ics` indirme ve Google Takvim bağlantısı etkinlik detayında. Gerçek takvime aktarım fiziksel testte. |
 | UC-02 | İkinci öğrenci dolu etkinliğin bekleme listesine girer. İlk öğrenci iptal edince terfi bildirimini ve yeni kaydı göster. | Uygulama içi bildirim; e-posta teslimi ayrı (SMTP demo ortamında tanımlı değilse gösterilmez). |
-| UC-03 | Kulüp yöneticisi yoklamayı açar, öğrenci QR ile katılır, yönetici kapatır, öğrenci PDF sertifikayı açar. | Yoklama etkinlik başlangıcında açılır: demo etkinliğinin saati buna göre ayarlanmalı. |
-| UC-04 | Katılan öğrenci bitmiş etkinliğe puan ve yorum verir; ortalamayı etkinlik ve ana sayfada göster. | |
-| UC-05 | Kulüp yöneticisi analitik filtresini değiştirir, üye/yoklama raporunu CSV ve XLSX indirir. | Analitik ve indirme ekranı Beyza'da bekliyor; uçlar hazır. Ekran gelene kadar API çıktısı ayrıca gösterilir. |
+| UC-03 | Kulüp yöneticisi yoklamayı açar, öğrenci QR ile katılır, yönetici kapatır, öğrenci PDF sertifikayı açar. | Kayıt etkinlik **başlayınca kapanır**, yoklama başlangıçta açılır. Öğrenci etkinlik başlamadan kaydolmalı (kontrol listesi 5. adım). |
+| UC-04 | Katılan öğrenci bitmiş etkinliğe puan ve yorum verir; ortalamayı etkinlik ve ana sayfada göster. | Seed'de puan vermemiş katılımcı `ogrenci4` (ortalama 4,7 → 4,5 olur). |
+| UC-05 | Kulüp yöneticisi analitik filtresini değiştirir, üye/yoklama raporunu CSV ve XLSX indirir. | Kulüp paneli > Analytics. |
+| M13 | Öğrenci kulübe yazar, yönetici gelen kutusundan yanıtlar, öğrenci yanıtı görür (gerekirse "Report"). | Şikâyetin admin ekranı yok; uç hazır (ADR-013). |
 
 ## Yerel demo kontrol listesi
 
@@ -71,6 +72,29 @@ Karar önerisi (4 Aralık 2026): sunum tek bilgisayardan, yerel kurulumla yapıl
 - Aynı kurulum ikinci bir bilgisayarda (Beyza'nınki) hazır ve bir kez denenmiş.
 - UC-01…05'in 2–3 dakikalık ekran kaydı (son prova sırasında alınır).
 - Yük ve güvenlik kanıtı için README "Yük testi" sonuçları ve CI ekran görüntüsü sunuma eklenir; SQLite yerel demo tek kullanıcı içindir, yük iddiası PostgreSQL ölçümüne dayanır.
+
+## Prova kaydı
+
+**5 Aralık 2026, main `b54df82`, Windows 11, SQLite (temiz seed), Vite geliştirme sunucusu, Chromium (Playwright).** Her genişlik ayrı, temiz veritabanıyla; her kullanıcı ayrı tarayıcı oturumunda.
+
+| Adım | 1280 px | 360 px |
+|---|---|---|
+| UC-01 QR bağlantısı → giriş → kayıt sayfasına dönüş → kayıt → `.ics` indirme, Google Takvim bağlantısı | Geçti | Geçti |
+| UC-02 dolu etkinlikte bekleme listesi (#1) → kayıtlı öğrenci iptal → terfi bildirimi → kayıtlı görünüm | Geçti | Geçti |
+| UC-03 etkinlik oluştur → admin onayı → kayıt → yoklama aç (QR) → QR bağlantısıyla katılım → kapat (1 sertifika) → panelde PDF | Geçti | Geçti |
+| UC-04 puan + yorum → etkinlikte "4,5 / 4 kişi" → ana sayfada | Geçti | Geçti |
+| UC-05 analitik → tarih filtresi ekranı günceller → üye CSV (UTF-8 BOM, e-posta yok) ve yoklama XLSX | Geçti | Geçti |
+| M13 mesaj → yanıt → öğrencide yanıt → şikâyet | Geçti | Geçti |
+| Profil rozetleri, kayıt ekranından KVKK metni, sertifika doğrulama | Geçti | Geçti |
+
+Süre (UC-03'teki etkinlik başlangıcını bekleme dahil): 1280 px 195 sn, 360 px 154 sn. Hiçbir adımda 5xx, sayfa istisnası veya yatay kaydırma görülmedi.
+
+Bulgular ve sonuçları:
+
+- Seed verisindeki öğrencilerin profilinde rozet yoktu (rozetler yoklama kapanışında ve puanlamada verilir, seed bu adımları atlıyordu). Seed artık aynı kurallarla rozet veriyor.
+- Üst menüdeki ad büyük harfle "ÖĞRENCI" görünüyordu (CSS `uppercase`, `lang="en"`). Ad bağlantısı `lang="tr"` aldı: "ÖĞRENCİ".
+- Yoklama ekranı açılışta jetonu ister. Yoklama kapalıyken bu 409 döner ve konsolda görünür. Ekran doğru çalışıyor; yalnız konsol kaydı.
+- Prova aracındaki Chromium, PDF indirmelerini (uygulamadan bağımsız bir kontrol PDF'iyle de) iptal ediyor. Sertifika adresi aynı oturumla istendi: 200, `application/pdf`, `attachment`, `%PDF`. **Gerçek tarayıcıda "Download PDF" düğmesi sunum bilgisayarında bir kez elle denenmeli.**
 
 ## Sunum sırası
 

@@ -82,15 +82,14 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - kulüp analitiği ve dışa aktarma (`/club-admin/analytics`, M21/M23): tarih aralığı, sayılar, aylık kayıt/katılım grafiği (+ tablo), puan dağılımı, bekleme listesi, CSV/Excel indirme bağlantıları. Grafik renkleri doğrulandı: kayıt `#b0284f`, katılım `#b8810b`
 - denetim düzeltmeleri (`fix/denetim`): oturum düşünce (401) girişe yönlendirme (`api/client.ts > SESSION_EXPIRED_EVENT`), kayıt QR'ı indirme ve doluluk/"Full" rozeti, görüntüleyenin durumu etkinlik yanıtından, puan formu mevcut puanla açılır, panelde bekleme sıraları, ana sayfada dört sıralama, yoklama listesinde arama + sayfalama, kulüp logosu yükleme, kulüp detayında üye sayısı ve toplantı özetleri, sistem panelinde kulüp düzenleme/pasifleştirme/yönetici devri/kayıtlı hesapla kulüp ekleme, öğrenci listesinde rol rozeti
 
+**Demo provası (5 Aralık 2026, `b54df82`):** UC-01–05 + mesajlar temiz seed ile 360 ve 1280 px'te uçtan uca geçti; kayıt ve bulgular [docs/teslim-ve-demo.md](docs/teslim-ve-demo.md) "Prova kaydı".
+
 **Sıradaki ön yüz işleri:** aşağıdaki backend uçları `main`'de hazır; ekranları bekliyor (Beyza). Uç ayrıntıları, hata kodları ve örnekler: [docs/on-yuz-entegrasyon-rehberi.md](docs/on-yuz-entegrasyon-rehberi.md). Tipler `src/api/schema.d.ts` içinde zaten üretilmiş.
-- mesajlar (`/messages`, `/club-admin/messages`, M13.1, #34): şu an yer tutucu sayfa
-- kulüp analitiği (`/club-admin/analytics`, M21, #37) ve CSV/XLSX indirme (M23, #38): şu an yer tutucu sayfa
-- profil rozetleri (`GET /students/me/badges`, M22, #40)
-- etkinlik detayında .ics indirme bağlantısı (`/events/{id}/calendar.ics`, M18, #36); Google Takvim bağlantısı zaten var
+- admin şikâyet incelemesi (M13.2, ADR-013): öğrenci/yönetici "Report" düğmesi var; admin listesi ve gizleme kararı ekranı yok
 - sohbet penceresi (`/chat/csrf` + `/chat`, M15, #39): `GROQ_API_KEY` tanımlı değilse her istek **503 `internal_error`** döner (Groq sağlayıcısı #44). Canlıya alma ürün kararı bekliyor (ADR-014 Proposed); ekran 503'ü "şu anda kullanılamıyor" olarak göstermeli.
 
 **Backend'de karar bekleyenler (Dilara / Meryem):**
-- M13.2 mesaj moderasyonu (ADR-013, Proposed): backend `main`'de; ekranı mesaj ekranından sonra (Beyza), uçlar [rehberde](docs/on-yuz-entegrasyon-rehberi.md)
+- M13.2 mesaj moderasyonu (ADR-013, Proposed): backend `main`'de; şikâyet düğmesi ekranda, admin inceleme ekranı bekliyor (Beyza), uçlar [rehberde](docs/on-yuz-entegrasyon-rehberi.md)
 - M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
 
 **Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın. Bakım döngüsü saatte bir hatırlatma ve günde bir saklama temizliği (bildirim 90 gün, mesaj/audit 1 yıl) çalıştırır (`app/periodic.py`, #46). KVKK envanteri: [docs/kvkk-veri-envanteri.md](docs/kvkk-veri-envanteri.md).
