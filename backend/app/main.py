@@ -20,6 +20,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.certificates.router import router as certificates_router
 from app.modules.clubs.router import router as clubs_router
 from app.modules.events.router import router as events_router
+from app.modules.exports.router import router as exports_router
 from app.modules.meetings.router import router as meetings_router
 from app.modules.memberships.router import router as memberships_router
 from app.modules.messages.router import router as messages_router
@@ -99,6 +100,7 @@ def create_app() -> FastAPI:
     api.include_router(teams_router)
     api.include_router(messages_router)
     api.include_router(analytics_router)
+    api.include_router(exports_router)
     app.include_router(api)
     # yalnızca görseller sunulur; media/certificates dışarı açılmaz
     app.mount("/media/images", StaticFiles(directory=images_root()), name="images")
