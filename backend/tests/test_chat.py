@@ -279,7 +279,11 @@ def test_chat_openapi_documents_anonymous_access_and_shared_errors(chat_app):
     app, _ = chat_app
     paths = app.openapi()["paths"]
     post = paths[CHAT]["post"]
-    assert {} in post["security"]
+    assert post["security"] == [
+        {"OAuth2PasswordBearer": [], "SessionCsrfCookie": [], "CsrfHeader": []},
+        {"SessionCookie": [], "SessionCsrfCookie": [], "CsrfHeader": []},
+        {"VisitorChatCsrfCookie": [], "CsrfHeader": []},
+    ]
     assert post["responses"]["422"]["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/ErrorResponse"
     }

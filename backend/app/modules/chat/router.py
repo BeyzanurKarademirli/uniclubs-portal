@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Header, Request, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.openapi_security import BEARER, SESSION, SESSION_CSRF, VISITOR_CSRF
 from app.core.rate_limit import RATE_LIMIT_RESPONSES, chat_rate_user, check_chat_rate
 from app.core.security import CSRF_HEADER
 from app.modules.auth.models import User
@@ -17,13 +18,16 @@ FORBIDDEN = {"model": ChatErrorResponse, "description": "Köken veya CSRF doğru
 
 @router.post("/csrf", response_model=VisitorCsrfOut, responses={403: FORBIDDEN})
 def visitor_csrf(response: Response) -> VisitorCsrfOut:
+    """İzinli Origin başlığıyla sohbet ziyaretçisi için CSRF çerezi üretir."""
     return issue_visitor_token(response)
 
 
 @router.post(
     "",
     response_model=ChatOut,
-    openapi_extra={"security": [{}]},
+    openapi_extra={
+        "security": [{**BEARER, **SESSION_CSRF}, {**SESSION, **SESSION_CSRF}, VISITOR_CSRF]
+    },
     responses={
         401: {"model": ChatErrorResponse, "description": "Sunulan oturum geçersiz."},
         403: FORBIDDEN,
@@ -42,6 +46,7 @@ async def chat(
         str | None, Header(alias=CSRF_HEADER, description="Tarayıcı isteğinde gereklidir.")
     ] = None,
 ) -> ChatOut:
+    """İzinli Origin ve ilgili CSRF çerezi ile eşleşen başlığı ister."""
     verify_chat_csrf(request, user, csrf_token)
     check_chat_rate(request, user)
     answer = await service.reply(db, data.message, provider)

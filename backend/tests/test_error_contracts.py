@@ -122,7 +122,8 @@ def test_unexpected_exception_returns_generic_error_body():
     _assert_error(response, 500, "internal_error", "Beklenmeyen hata")
 
 
-def test_openapi_changes_only_default_422_operation_schemas():
+def test_openapi_changes_only_default_422_operation_schemas(monkeypatch):
+    monkeypatch.setattr("app.core.openapi.document_security", lambda *_: [])
     original = FastAPI.openapi(create_app())
     documented = create_app().openapi()
     changed = 0

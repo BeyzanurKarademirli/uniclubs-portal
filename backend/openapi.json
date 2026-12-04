@@ -74,6 +74,16 @@
        }
       }
      },
+     "401": {
+      "description": "E-posta veya parola hatalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -103,7 +113,13 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     },
+     {}
     ]
    }
   },
@@ -124,11 +140,24 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    },
@@ -141,11 +170,36 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    },
@@ -185,11 +239,36 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -217,10 +296,27 @@
       "description": "Successful Response"
      },
      "403": {
-      "description": "Mevcut parola hatalı"
+      "description": "Mevcut parola veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -233,6 +329,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -349,6 +450,16 @@
        }
       }
      },
+     "401": {
+      "description": "E-posta veya parola hatalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -398,7 +509,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -520,6 +635,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -552,6 +672,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -566,7 +706,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -613,6 +757,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -658,6 +807,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -670,6 +839,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -698,6 +872,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -712,6 +906,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -747,6 +946,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -761,6 +980,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -806,6 +1030,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -821,6 +1065,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -866,6 +1115,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -880,6 +1149,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -915,6 +1189,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -929,6 +1223,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -957,6 +1256,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -971,6 +1290,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1030,6 +1352,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1044,6 +1386,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1083,6 +1430,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1097,6 +1464,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1142,6 +1514,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1156,6 +1548,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1232,6 +1627,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1247,6 +1662,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1313,6 +1731,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1327,6 +1765,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1355,6 +1798,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1376,6 +1839,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1411,6 +1879,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1425,7 +1913,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -1549,6 +2041,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -1574,6 +2071,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1687,7 +2204,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -1734,6 +2255,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1779,6 +2305,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -1791,6 +2337,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1812,6 +2363,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1897,6 +2468,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1932,6 +2508,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -1946,6 +2542,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1991,6 +2592,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2005,6 +2626,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2050,6 +2676,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -2063,6 +2709,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2139,6 +2788,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2153,6 +2822,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2181,6 +2855,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2195,6 +2889,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2243,6 +2940,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2257,6 +2974,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2292,6 +3014,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2306,6 +3048,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2334,6 +3081,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -2346,6 +3113,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2374,6 +3144,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2435,6 +3225,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2470,6 +3265,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2484,6 +3299,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2519,6 +3339,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2533,6 +3373,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2568,6 +3411,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2582,6 +3445,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2627,6 +3495,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2641,6 +3529,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2697,6 +3590,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2711,6 +3624,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2759,6 +3675,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -2773,6 +3709,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2814,6 +3753,16 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -2878,6 +3827,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2908,8 +3860,28 @@
        }
       }
      },
+     "403": {
+      "description": "Sertifika bu kullanıcıya ait değil.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -2931,6 +3903,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2969,6 +3946,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3057,6 +4054,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3100,6 +4100,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3114,6 +4134,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3172,6 +4195,16 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3186,6 +4219,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3221,6 +4259,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3235,11 +4293,36 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -3261,11 +4344,24 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    },
@@ -3305,11 +4401,36 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -3324,7 +4445,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -3436,6 +4561,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -3468,6 +4598,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3482,7 +4632,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -3529,6 +4683,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3574,6 +4733,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -3586,6 +4765,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3614,6 +4798,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3628,6 +4832,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3673,6 +4882,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3708,6 +4937,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3756,6 +4988,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3777,11 +5029,34 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    }
@@ -3803,11 +5078,34 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    }
@@ -3822,6 +5120,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3867,6 +5170,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3881,6 +5204,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4015,6 +5341,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4029,6 +5375,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4094,6 +5443,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -4106,6 +5475,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -4138,6 +5512,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4152,6 +5546,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4187,6 +5584,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -4199,6 +5616,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4244,6 +5666,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -4256,6 +5698,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4284,6 +5731,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4298,7 +5765,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4369,6 +5840,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4414,6 +5890,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4428,6 +5924,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4473,6 +5974,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    },
@@ -4485,6 +6006,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4513,6 +6039,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4527,7 +6073,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4642,6 +6192,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -4674,6 +6229,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4688,7 +6263,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4735,6 +6314,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4763,6 +6347,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4777,6 +6381,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4822,6 +6431,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4836,6 +6465,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4886,8 +6518,28 @@
        }
       }
      },
+     "403": {
+      "description": "Başvurulara yalnızca ekip sahibi erişebilir.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -4909,6 +6561,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4944,6 +6601,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -4958,6 +6635,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4993,6 +6675,26 @@
         }
        }
       }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -5007,6 +6709,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -5125,6 +6832,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -5239,6 +6949,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -5357,6 +7072,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -5436,6 +7156,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -5553,6 +7276,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -5709,6 +7435,7 @@
      "chat"
     ],
     "summary": "Visitor Csrf",
+    "description": "İzinli Origin başlığıyla sohbet ziyaretçisi için CSRF çerezi üretir.",
     "operationId": "visitor_csrf_api_v1_chat_csrf_post",
     "responses": {
      "200": {
@@ -5740,12 +7467,23 @@
      "chat"
     ],
     "summary": "Chat",
+    "description": "İzinli Origin ve ilgili CSRF çerezi ile eşleşen başlığı ister.",
     "operationId": "chat_api_v1_chat_post",
     "security": [
      {
-      "OAuth2PasswordBearer": []
+      "OAuth2PasswordBearer": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      },
-     {}
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     },
+     {
+      "VisitorChatCsrfCookie": [],
+      "CsrfHeader": []
+     }
     ],
     "parameters": [
      {
@@ -9966,6 +11704,30 @@
       "tokenUrl": "/api/v1/auth/token"
      }
     }
+   },
+   "SessionCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "access_token",
+    "description": "Giriş yanıtında ayarlanan HttpOnly oturum çerezi."
+   },
+   "SessionCsrfCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "csrf_token",
+    "description": "Oturum CSRF çerezi. Değeri X-CSRF-Token başlığıyla eşleşmelidir."
+   },
+   "CsrfHeader": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-CSRF-Token",
+    "description": "İlgili oturum veya sohbet ziyaretçi çerezindeki CSRF değerinin aynısı."
+   },
+   "VisitorChatCsrfCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "chat_csrf",
+    "description": "Sohbet CSRF ucunun verdiği imzalı ve süreli ziyaretçi çerezi."
    }
   }
  }
