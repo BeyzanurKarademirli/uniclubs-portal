@@ -177,3 +177,20 @@ def png_bytes(size=(50, 50), fmt="PNG", color="red") -> bytes:
     buf = BytesIO()
     Image.new("RGB", size, color).save(buf, format=fmt)
     return buf.getvalue()
+
+
+def api_routes(app):
+    """Uygulamanın etkin HTTP rotaları: (yol, yöntemler, dependant).
+
+    Yeni FastAPI `include_router` ile eklenen rotaları `app.routes`'ta tembel bir
+    `_IncludedRouter` içinde tutar; doğrudan `APIRoute` aramak onları atlar.
+    """
+    from fastapi.routing import APIRoute
+
+    for route in app.routes:
+        if isinstance(route, APIRoute):
+            yield route.path, set(route.methods), route.dependant
+        contexts = getattr(route, "effective_route_contexts", None)
+        if contexts is not None:
+            for context in contexts():
+                yield context.path, set(context.methods), context.dependant

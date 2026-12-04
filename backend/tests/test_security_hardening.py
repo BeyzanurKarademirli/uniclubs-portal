@@ -19,7 +19,7 @@ from app.main import app
 from app.modules.audit.models import RETENTION_FLAG, AuditLog
 from app.modules.auth import service as auth_service
 from app.modules.auth.models import LoginAttempt, PasswordResetToken, User
-from tests.conftest import login, mk_student
+from tests.conftest import api_routes, login, mk_student
 
 GOOD = {
     "ENV": "production",
@@ -139,7 +139,6 @@ def test_optional_user_does_not_swallow_csrf_failure(db_session, make_user):
 
 def test_optional_user_is_not_used_on_write_routes():
     """Yazma uçlarında optional_user yok: CSRF denetimi atlanamaz."""
-    from fastapi.routing import APIRoute
 
     from app.core.deps import optional_user
 
@@ -148,9 +147,11 @@ def test_optional_user_is_not_used_on_write_routes():
         for s in d.dependencies:
             yield from deps(s)
 
-    for r in app.routes:
-        if isinstance(r, APIRoute) and set(r.methods) - {"GET", "HEAD", "OPTIONS"}:
-            assert optional_user not in set(deps(r.dependant)), r.path
+    routes = list(api_routes(app))
+    assert len(routes) > 50  # include_router rotaları da bulunmalı
+    for path, methods, dependant in routes:
+        if methods - {"GET", "HEAD", "OPTIONS"}:
+            assert optional_user not in set(deps(dependant)), path
 
 
 # ---------- #3 jeton iptali, parola/e-posta değişimi, oturum ömrü ----------
