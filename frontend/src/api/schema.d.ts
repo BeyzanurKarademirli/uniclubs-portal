@@ -1298,6 +1298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/export/{kind}.{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Club Export */
+        get: operations["download_club_export_api_v1_clubs__club_id__export__kind___format__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1863,6 +1880,17 @@ export interface components {
              * @default false
              */
             confirm_conflict: boolean;
+        };
+        /**
+         * ExportErrorResponse
+         * @description Dışa aktarma ucunun açık hata sözleşmesi.
+         */
+        ExportErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
         };
         /** HomeCounts */
         HomeCounts: {
@@ -5939,6 +5967,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_club_export_api_v1_clubs__club_id__export__kind___format__get: {
+        parameters: {
+            query?: {
+                /** @description Türkiye yerel başlangıç günü, dahil. */
+                date_from?: string | null;
+                /** @description Türkiye yerel bitiş günü, dahil. */
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+                kind: "members" | "registrations" | "attendance";
+                format: "csv" | "xlsx";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kulüp raporu dosyası. */
+            200: {
+                headers: {
+                    /**
+                     * @description Kulüp kimliği, rapor türü ve biçimini içeren indirme adı.
+                     * @example attachment; filename="club-42-members.csv"
+                     */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Giriş gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
+                };
+            };
+            /** @description Kulüp raporuna erişim yok. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
+                };
+            };
+            /** @description Kulüp bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
                 };
             };
             /** @description Validation Error */

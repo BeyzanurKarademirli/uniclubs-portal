@@ -19,3 +19,4 @@ psycopg[binary]==3.3.9
 slowapi==0.1.10
 # SlowAPI sayaç motorunun kota tanımı ve pencere API'si doğrudan kullanılır.
 limits==5.8.0
+openpyxl==3.1.5

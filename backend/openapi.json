@@ -5481,6 +5481,166 @@
     }
    }
   },
+  "/api/v1/clubs/{club_id}/export/{kind}.{format}": {
+   "get": {
+    "tags": [
+     "exports"
+    ],
+    "summary": "Download Club Export",
+    "operationId": "download_club_export_api_v1_clubs__club_id__export__kind___format__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "members",
+        "registrations",
+        "attendance"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "format",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "csv",
+        "xlsx"
+       ],
+       "type": "string",
+       "title": "Format"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Türkiye yerel başlangıç günü, dahil.",
+       "title": "Date From"
+      },
+      "description": "Türkiye yerel başlangıç günü, dahil."
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Türkiye yerel bitiş günü, dahil.",
+       "title": "Date To"
+      },
+      "description": "Türkiye yerel bitiş günü, dahil."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Kulüp raporu dosyası.",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      },
+      "headers": {
+       "Content-Disposition": {
+        "description": "Kulüp kimliği, rapor türü ve biçimini içeren indirme adı.",
+        "schema": {
+         "type": "string"
+        },
+        "example": "attachment; filename=\"club-42-members.csv\""
+       }
+      }
+     },
+     "401": {
+      "description": "Giriş gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Kulüp raporuna erişim yok.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kulüp bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -7039,6 +7199,27 @@
     },
     "type": "object",
     "title": "EventUpdate"
+   },
+   "ExportErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "ExportErrorResponse",
+    "description": "Dışa aktarma ucunun açık hata sözleşmesi."
    },
    "HomeCounts": {
     "properties": {
