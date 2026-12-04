@@ -1,0 +1,207 @@
+/* Kulüp analitiği. Seri renkleri (beyaz zeminde doğrulandı: CVD ΔE 16, kontrast ≥ 3:1):
+   kayıt #b0284f, katılım #b8810b. Metinler metin renginde, renk yalnız işarette. */
+.analytics-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.analytics-range .field input {
+  width: 100%;
+  min-width: 0;
+}
+.analytics-range .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 700px) {
+  .analytics-range {
+    grid-template-columns: 12rem 12rem auto;
+  }
+  .analytics-range .btn {
+    grid-column: auto;
+  }
+}
+@media (min-width: 700px) {
+  .analytics-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+.chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.chart-swatch--reg {
+  background: #b0284f;
+}
+.chart-swatch--att {
+  background: #b8810b;
+}
+.bar-chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  height: 220px;
+}
+.bar-chart__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+.bar-chart__plot {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  justify-content: space-around;
+  border-bottom: 1px solid var(--color-border);
+}
+.bar-chart__group {
+  position: relative;
+  flex: 1 0 44px;
+  max-width: 140px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  outline-offset: 2px;
+}
+.bar-chart__group:hover,
+.bar-chart__group:focus-visible {
+  background: var(--color-primary-light);
+}
+.bar-chart__bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+.bar {
+  width: 12px;
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+}
+.bar--reg {
+  background: #b0284f;
+}
+.bar--att {
+  background: #b8810b;
+}
+.bar-chart__label {
+  height: 22px;
+  line-height: 22px;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.chart-tip {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  z-index: 2;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 9rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(20, 0, 6, 0.18);
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.chart-tip .chart-swatch {
+  width: 10px;
+  height: 10px;
+}
+.bar-chart__group:hover .chart-tip,
+.bar-chart__group:focus-visible .chart-tip {
+  display: flex;
+}
+.chart-table {
+  margin-top: var(--space-3);
+}
+.chart-table summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-link);
+  font-weight: 600;
+}
+.chart-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.chart-table th,
+.chart-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+}
+.chart-table th:first-child {
+  text-align: left;
+}
+.rating-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rating-bars li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+.rating-bars__track {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+.rating-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #b0284f;
+}
+.rating-bars__count {
+  text-align: right;
+  font-weight: 600;
+}
+.export-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
