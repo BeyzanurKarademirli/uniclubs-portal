@@ -565,6 +565,14 @@ h1 {
   margin-bottom: 0.45em;
   background: linear-gradient(90deg, rgba(255, 226, 214, 0.7), rgba(255, 226, 214, 0.15));
 }
+.site-footer__privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
 .site-footer__motto {
   height: 44px;
   width: auto;

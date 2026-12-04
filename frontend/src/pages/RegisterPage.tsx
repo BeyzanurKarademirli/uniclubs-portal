@@ -94,6 +94,14 @@ export default function RegisterPage() {
           {busy ? t("common.loading") : t("nav.register")}
         </button>
       </form>
+      <p className="field-hint auth-card__privacy">
+        {t("auth.privacyBefore")}{" "}
+        <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+          {t("auth.privacyLink")}
+          <span className="visually-hidden"> ({t("common.opensInNewTab")})</span>
+        </Link>
+        {t("auth.privacyAfter")}
+      </p>
       <p className="auth-card__switch">
         {t("auth.haveAccount")}{" "}
         <Link to="/login" state={location.state}>

@@ -30,6 +30,7 @@ import AnnouncementsPage from "../pages/AnnouncementsPage";
 import EventRegisterPage from "../pages/EventRegisterPage";
 import CheckInPage from "../pages/CheckInPage";
 import NotificationsPage from "../pages/NotificationsPage";
+import PrivacyPage from "../pages/legal/PrivacyPage";
 import SystemAuditPage from "../pages/systemAdmin/SystemAuditPage";
 import SystemClubsPage from "../pages/systemAdmin/SystemClubsPage";
 import SystemEventsPage from "../pages/systemAdmin/SystemEventsPage";
@@ -55,6 +56,7 @@ export default function AppRoutes() {
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="teams" element={<TeamListPage />} />
         <Route path="teams/:id" element={<TeamDetailPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="certificates/verify" element={<CertificateVerifyPage />} />
         <Route path="certificates/verify/:code" element={<CertificateVerifyPage />} />
 
