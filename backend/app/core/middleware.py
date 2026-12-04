@@ -152,7 +152,10 @@ class SessionAndHeaders:
                     set_access_cookie(tmp, token)
                     csrf = Request(scope).cookies.get(CSRF_COOKIE) or new_csrf_token()
                     set_csrf_cookie(tmp, csrf)
-                    headers.extend(tmp.raw_headers)
+                    # Yalnızca çerezler: boş Response'un kendi `content-length: 0` başlığı
+                    # eklenirse yanıtta iki Content-Length olur; Node/Vite vekili, tarayıcılar ve
+                    # ters vekiller bunu reddeder (502 "Bad Gateway").
+                    headers.extend(item for item in tmp.raw_headers if item[0] == b"set-cookie")
                 message["headers"] = headers
             await send(message)
 
