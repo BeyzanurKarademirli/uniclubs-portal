@@ -1302,3 +1302,106 @@ h1 {
 .verify-result--invalid .verify-result__status {
   color: var(--color-danger);
 }
+
+/* ===== Açık kutular: kartlar, paneller ve kutucuklar sıcak beyaz =====
+   Bordo üst menü, alt bilgi ve kampüs arka planı aynı kalır. Kutuların içinde renk
+   değişkenleri koyu metne göre yeniden tanımlanır; içerideki her öğe (metin, bağlantı,
+   rozet, düğme, form alanı) bu değişkenlerden renk aldığı için kendiliğinden uyar. */
+:where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link, .admin-item) {
+  --color-bg: rgba(255, 250, 248, 0.97);
+  --color-surface: #f8efee;
+  --color-input: #ffffff;
+  --color-border: #ead8da;
+  --color-text: #2a1116;
+  --color-text-muted: #6e4f56;
+  --color-link: var(--brand);
+  --color-primary: var(--brand);
+  --color-primary-dark: #5c0017;
+  --color-primary-light: #f6e8eb;
+  --color-success: #1e7a3c;
+  --color-success-bg: #1f8a47;
+  --color-warning: #8a5a00;
+  --color-danger: #a4161a;
+  --color-danger-bg: #c8102e;
+  --color-neutral: #6b6466;
+  color: var(--color-text);
+  color-scheme: light;
+}
+/* Panelin içindeki kartlar tam beyaz: panel zemininden ayrışsın */
+.panel :where(.card, .slide__link, .kpi, .notif) {
+  --color-bg: #ffffff;
+}
+:where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) h1 {
+  text-shadow: none;
+}
+:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) a:hover {
+  color: var(--color-primary-dark);
+}
+:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost {
+  color: var(--brand);
+  border-color: rgba(128, 0, 32, 0.45);
+}
+:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge {
+  background: #ffffff;
+}
+:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge--registered {
+  background: var(--color-success-bg);
+}
+:where(.card, .panel, .admin-item, .auth-card, .action-card) :is(.field input, .field textarea)::placeholder {
+  color: rgba(42, 17, 22, 0.42);
+}
+:where(.card, .panel, .admin-item, .auth-card, .action-card) .field select option {
+  background: #ffffff;
+  color: #2a1116;
+}
+:where(.card, .panel, .admin-item, .slide__link) .tag--general {
+  border-color: var(--brand);
+}
+:where(.card, .panel, .slide__link) .event-card__date {
+  background: var(--color-primary-light);
+  box-shadow: none;
+}
+:where(.card, .panel, .admin-item) .tabs__tab--active {
+  color: var(--brand);
+}
+:where(.card, .panel, .auth-card, .action-card) :is(.star, .star-input__star) {
+  color: #dccbcd;
+}
+:where(.card, .panel, .auth-card, .action-card) :is(.star--full, .star-input__star.star--full) {
+  color: #d99a00;
+}
+:where(.card, .panel) .star--half {
+  background: linear-gradient(90deg, #d99a00 50%, #dccbcd 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Kutu içindeki uyarılar açık zemine göre */
+:where(.card, .panel, .auth-card, .action-card) .alert--error {
+  color: #8a1020;
+  border-color: #e8a3ad;
+  background: #fdecee;
+}
+:where(.card, .panel, .auth-card, .action-card) .alert--success {
+  color: #14532d;
+  border-color: #9fd3b0;
+  background: #e8f5ec;
+}
+:where(.card, .panel, .auth-card, .action-card) .alert--warning {
+  color: #6b4500;
+  border-color: #e7c27a;
+  background: #fff6e0;
+}
+
+/* Panel dışındaki liste satırları (kulüp etkinlikleri, duyurular, öğrenciler...) da beyaz kart */
+.admin-item {
+  background: var(--color-surface);
+}
+:not(.panel) > .admin-list > .admin-item {
+  --color-surface: #fffaf8;
+  box-shadow: var(--shadow);
+}
