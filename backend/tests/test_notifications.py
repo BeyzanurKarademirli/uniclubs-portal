@@ -276,11 +276,25 @@ def test_seed_loads_and_refuses_second_run(db_session):
     import pytest
 
     from cli import seed
+    from tests.test_badges import seed_catalog
 
+    seed_catalog(db_session)  # rozet kataloğu üretimde migration 0002 ile gelir
     out = seed.run(db_session)
     assert out["users"] == 8 and out["events"] == 3 and out["certificates"] == 4
     from app.modules.events.models import Event
 
     assert db_session.query(Event).count() == 3
+    # M22: seed'deki katılım ve puanlar profilde rozet olarak da görünür
+    from app.modules.auth.models import User
+    from app.modules.badges.models import Badge, StudentBadge
+
+    def codes(email):
+        sid = db_session.query(User).filter_by(email=email).one().student.id
+        rows = db_session.query(Badge.code).join(StudentBadge)
+        return {c for (c,) in rows.filter(StudentBadge.student_id == sid)}
+
+    assert codes("ogrenci1@demo.edu") == {"first_step", "critic"}
+    assert codes("ogrenci4@demo.edu") == {"first_step"}
+    assert codes("ogrenci5@demo.edu") == set()
     with pytest.raises(SystemExit):
         seed.run(db_session)

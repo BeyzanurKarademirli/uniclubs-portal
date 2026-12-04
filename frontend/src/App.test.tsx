@@ -35,6 +35,11 @@ test("öğrenci kendi paneline girebilir", async () => {
   expect(await screen.findByRole("heading", { name: /^Hi, / })).toBeInTheDocument();
 });
 
+test("üst menüdeki ad Türkçe büyük harf kuralıyla yazılır (lang=tr)", () => {
+  renderAt("/", { ...student, full_name: "Öğrenci Bir" });
+  expect(screen.getByRole("link", { name: "Öğrenci" })).toHaveAttribute("lang", "tr");
+});
+
 test("öğrenci kulüp paneline giremez (403)", () => {
   renderAt("/club-admin", student);
   expect(screen.getByRole("heading", { name: "Access denied" })).toBeInTheDocument();

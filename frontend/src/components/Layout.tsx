@@ -88,7 +88,8 @@ export default function Layout() {
                   {user.full_name && (
                     <span className="user-pill">
                       <span className="user-pill__greeting">{t("nav.greeting")}</span>
-                      <Link to="/profile" className="user-pill__name">
+                      {/* lang="tr": büyük harf CSS'i Türkçe adlarda i → İ yapsın ("ÖĞRENCİ", "ÖĞRENCI" değil) */}
+                      <Link to="/profile" className="user-pill__name" lang="tr">
                         {user.full_name.split(" ")[0]}
                       </Link>
                     </span>
