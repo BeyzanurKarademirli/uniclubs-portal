@@ -2,13 +2,14 @@ import { Route, Routes } from "react-router";
 import Layout from "../components/Layout";
 import AttendancePage from "../pages/clubAdmin/AttendancePage";
 import ClubAnalyticsPage from "../pages/clubAdmin/ClubAnalyticsPage";
+import ClubInboxPage from "../pages/messages/ClubInboxPage";
+import MessagesPage from "../pages/messages/MessagesPage";
 import ClubAnnouncementsPage from "../pages/clubAdmin/ClubAnnouncementsPage";
 import ClubEventsPage from "../pages/clubAdmin/ClubEventsPage";
 import ClubMeetingsPage from "../pages/clubAdmin/ClubMeetingsPage";
 import ClubMembersPage from "../pages/clubAdmin/ClubMembersPage";
 import ClubOverviewPage from "../pages/clubAdmin/ClubOverviewPage";
 import HomePage from "../pages/HomePage";
-import PlaceholderPage from "../pages/PlaceholderPage";
 import { ForbiddenPage, NotFoundPage } from "../pages/ErrorPages";
 import CertificateVerifyPage from "../pages/CertificateVerifyPage";
 import ClubDetailPage from "../pages/ClubDetailPage";
@@ -38,12 +39,7 @@ import { GuestOnlyRoute, ProtectedRoute } from "./ProtectedRoute";
 import type { Role } from "../auth/AuthContext";
 
 // Rotalar: doküman Bölüm 14, "Ön yüz rotaları".
-// Bir sayfa yapıldığında ilgili PlaceholderPage gerçek bileşenle değiştirilir.
 const LOGGED_IN: Role[] = ["student", "club_manager", "admin"];
-
-function p(titleKey: string, modules: string) {
-  return <PlaceholderPage titleKey={titleKey} modules={modules} />;
-}
 
 export default function AppRoutes() {
   return (
@@ -76,7 +72,7 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute roles={LOGGED_IN} />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="messages" element={p("pages.messages", "M13")} />
+          <Route path="messages" element={<MessagesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="events/:id/check-in" element={<CheckInPage />} />
           {/* Etkinlik kayıt QR'ı buraya yönlendirir (backend: attendance.registration_qr_png) */}
@@ -92,7 +88,7 @@ export default function AppRoutes() {
           <Route path="members" element={<ClubMembersPage />} />
           <Route path="announcements" element={<ClubAnnouncementsPage />} />
           <Route path="meetings" element={<ClubMeetingsPage />} />
-          <Route path="messages" element={p("pages.clubAdminMessages", "M13")} />
+          <Route path="messages" element={<ClubInboxPage />} />
           <Route path="analytics" element={<ClubAnalyticsPage />} />
         </Route>
 
