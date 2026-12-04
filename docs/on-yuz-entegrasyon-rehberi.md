@@ -28,7 +28,7 @@ Tüm yollar `/api/v1` önekiyle.
 
 ## M15 sohbet
 
-- **Varsayılan kurulumda sağlayıcı kapalı: her sohbet isteği 503 `internal_error` döner.** Ekran bunu "Sohbet asistanı şu anda kullanılamıyor" olarak göstermeli. Canlı Groq ayrı ürün kararıdır (ADR-014, Proposed).
+- **`GROQ_API_KEY` tanımlı değilse (varsayılan) her sohbet isteği 503 `internal_error` döner.** Ekran bunu "Sohbet asistanı şu anda kullanılamıyor" olarak göstermeli. Groq sağlayıcısı #44 ile geliyor; canlıya alma ayrı ürün kararıdır (ADR-014, Proposed). Groq hatası veya 3 sn'yi aşan yanıt da aynı 503'ü verir.
 - Ziyaretçi: önce `POST /chat/csrf` (aynı köken) → `{csrf_token, expires_in: 900}` ve `chat_csrf` HttpOnly çerezi. Sonra `POST /chat` `{"message": "..."}`, `X-CSRF-Token: <csrf_token>`, `credentials: "include"`. Jetonu bellekte tut, süresi bitince yeniden al.
 - Oturumlu kullanıcı: mevcut oturum CSRF'i kullanılır; ziyaretçi jetonu kabul edilmez.
 - Başarı `{"reply": "..."}` (düz metin). 422 boş veya 500 karakterden uzun · 403 Origin/CSRF · 429 `Retry-After` · 503 kapalı/kota. Sohbet metni saklanmaz.

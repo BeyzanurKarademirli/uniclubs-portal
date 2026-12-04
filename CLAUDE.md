@@ -84,7 +84,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - kulüp analitiği (`/club-admin/analytics`, M21, #37) ve CSV/XLSX indirme (M23, #38): şu an yer tutucu sayfa
 - profil rozetleri (`GET /students/me/badges`, M22, #40)
 - etkinlik detayında .ics indirme bağlantısı (`/events/{id}/calendar.ics`, M18, #36); Google Takvim bağlantısı zaten var
-- sohbet penceresi (`/chat/csrf` + `/chat`, M15, #39): sağlayıcı varsayılan kapalı, her istek **503 `internal_error`** döner. Canlı Groq ürün kararı bekliyor (ADR-014 Proposed); ekran 503'ü "şu anda kullanılamıyor" olarak göstermeli.
+- sohbet penceresi (`/chat/csrf` + `/chat`, M15, #39): `GROQ_API_KEY` tanımlı değilse her istek **503 `internal_error`** döner (Groq sağlayıcısı #44). Canlıya alma ürün kararı bekliyor (ADR-014 Proposed); ekran 503'ü "şu anda kullanılamıyor" olarak göstermeli.
 
 **Backend'de karar bekleyenler (Dilara / Meryem):**
 - M13.2 mesaj moderasyonu (ADR-013, Proposed)
