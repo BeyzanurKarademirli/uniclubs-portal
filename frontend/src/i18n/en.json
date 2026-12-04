@@ -5,7 +5,8 @@
     "skipToContent": "Skip to content",
     "footerUniversity": "FIRAT ÜNİVERSİTESİ",
     "footerPlatform": "ÖĞRENCİ TOPLULUKLARI PLATFORMU",
-    "motto": "Birlikte Daha Fazlası"
+    "motto": "Birlikte Daha Fazlası",
+    "privacy": "Privacy notice (KVKK)"
   },
   "notifications": {
     "bell": "Notifications",
@@ -152,6 +153,9 @@
     "passwordHint": "At least 8 characters.",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
+    "privacyBefore": "By signing up you confirm that you have read the",
+    "privacyLink": "privacy notice (KVKK Aydınlatma Metni)",
+    "privacyAfter": ".",
     "forgotPassword": "Forgot your password?",
     "forgotIntro": "Enter your account email and we'll send you a link to set a new password.",
     "sendResetLink": "Send reset link",
@@ -423,6 +427,13 @@
       "deleted": "\"{{title}}\" was deleted."
     }
   },
+  "badges": {
+    "title": "My badges",
+    "empty": "No badges yet. Attend events, rate them or join a project team to earn badges."
+  },
+  "privacy": {
+    "note": "This notice is in Turkish, as required by Turkish data protection law (KVKK)."
+  },
   "messages": {
     "new": "Write to a club",
     "newHint": "The club manager reads your message and replies here. You'll get a notification.",
@@ -663,6 +674,7 @@
     "checkInHint": "Scan the QR code at the event to check in.",
     "gallery": "Photo gallery",
     "addToGoogleCalendar": "Add to Google Calendar",
+    "downloadIcs": "Download calendar file (.ics)",
     "seats": "{{registered}} / {{max}} registered",
     "joinWaitlist": "Join waitlist",
     "onWaitlist": "On the waitlist",

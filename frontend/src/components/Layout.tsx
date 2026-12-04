@@ -122,6 +122,9 @@ export default function Layout() {
             <span>{t("app.footerPlatform")}</span>
           </p>
           <span className="site-footer__line" aria-hidden="true" />
+          <Link to="/privacy" className="site-footer__privacy">
+            {t("app.privacy")}
+          </Link>
           <img
             className="site-footer__motto"
             src="/brand/birlikte-daha-fazlasi-48.webp"

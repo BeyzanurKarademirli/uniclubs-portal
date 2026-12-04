@@ -234,6 +234,11 @@ export default function EventDetailPage() {
             <span className="visually-hidden"> ({t("common.opensInNewTab")})</span>
           </a>
         )}
+        {event.is_approved && event.status !== "past" && (
+          <a className="btn btn--ghost" href={`/api/v1/events/${eventId}/calendar.ics`} download={`event-${eventId}.ics`}>
+            {t("eventDetail.downloadIcs")}
+          </a>
+        )}
         {gallery && (
           <a className="btn btn--ghost" href={gallery} target="_blank" rel="noopener noreferrer">
             {t("eventDetail.gallery")}

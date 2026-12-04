@@ -1,3 +1,4 @@
+import BadgeList from "../components/BadgeList";
 import { startTransition, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -263,6 +264,8 @@ export default function ProfilePage() {
           {pwBusy ? t("common.loading") : t("profile.passwordButton")}
         </button>
       </form>
+
+      <BadgeList />
 
       <section className="panel danger-zone">
         <h2>{t("profile.deleteTitle")}</h2>
