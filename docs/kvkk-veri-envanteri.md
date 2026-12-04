@@ -2,7 +2,7 @@
 
 **Kapsam:** PDF §13 "KVKK veri envanteri" (s. 30), NFR-05, NFR-15, risk R15 (s. 41, sorumlu Dilara). **Kod tabanı:** `main` 6031e1b (4 Aralık 2026).
 
-Bu belge teknik bir envanterdir, hukuki görüş değildir. PDF'in de belirttiği gibi canlı kullanımdan önce kurumun KVKK sorumlusuyla gözden geçirilmelidir.
+Bu belge teknik bir envanterdir, hukuki görüş değildir. UniClubs bir ders projesidir (ekip kararı, 4 Aralık 2026); gerçek kullanıcılara açılırsa kurumun KVKK sorumlusuyla gözden geçirilmelidir.
 
 ## 1. Envanter: doküman ve kod
 
@@ -34,29 +34,29 @@ Bu belge teknik bir envanterdir, hukuki görüş değildir. PDF'in de belirttiğ
 | 3 | Audit log IP adresi envanterde yoktu | **Giderildi**: envantere ve aydınlatma taslağına eklendi; saklama 1 yıl. |
 | 4 | Hesap silinince puan yorumları kalıyordu | **Giderildi**: yorum metni boşaltılır, puan analitik için kalır. |
 | 5 | Sohbet dış aktarımı (Groq) | Açık: canlıya alma ekip kararı (ADR-014). Aydınlatma taslağında yer alıyor; sohbet penceresinde "kişisel bilgi yazmayın" uyarısı Beyza'nın ekranında. |
-| 6 | Aydınlatma metni ve kayıt ekranında bağlantı yok | Açık: metin taslağı aşağıda. Veri sorumlusu ve başvuru kanalı kurum tarafından doldurulmadan yayımlanamaz; bağlantı ön yüzde (Beyza). |
+| 6 | Aydınlatma metni ve kayıt ekranında bağlantı yok | Metin aşağıda (ekip kararı, 4 Aralık 2026: ders projesi, veri sorumlusu proje ekibi). Açık: kayıt ekranında bağlantı (Beyza). |
 
-## 3. Aydınlatma metni taslağı (kurum onayına sunulmak üzere)
+## 3. Aydınlatma metni (ders projesi)
 
-> **UniClubs Portal Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni (TASLAK)**
+> **UniClubs Portal Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni**
 >
-> **Veri sorumlusu:** [Kurum adı ve iletişim bilgisi kurum tarafından doldurulacak].
+> **Veri sorumlusu:** UniClubs Portal proje ekibi (Fırat Üniversitesi ders projesi). Portal bir ders projesidir; demoda gerçek kişisel veri yerine demo hesaplar kullanılır.
 >
 > **İşlenen veriler:** ad soyad, e-posta, öğrenci numarası, bölüm, fakülte, sınıf; kulüp üyelikleri, etkinlik kayıtları, yoklama ve puanlar; kulübe gönderilen mesajlar; uygulama içi bildirimler; güvenlik amacıyla giriş denemeleri ve işlem kayıtlarındaki IP adresi.
 >
 > **Amaçlar:** hesabın oluşturulması ve yönetimi, kulüp ve etkinlik işlemleri, katılım sertifikası üretimi ve doğrulanması, kulüplere toplu (kişiyi tanımlamayan) istatistik sunulması, bilgi güvenliği ve kötüye kullanımın önlenmesi.
 >
-> **Aktarım:** Veriler üçüncü kişilere satılmaz. Kulüp yöneticisi yalnız kendi kulübünün kayıt ve üyelik bilgilerini görür. Sohbet asistanı etkinse, sohbet penceresine yazılan metin yanıt üretilmesi için Groq Inc. (ABD) hizmetine iletilir ve portalda saklanmaz. [E-posta bildirimleri için kullanılan sağlayıcı kurum tarafından belirtilecek.]
+> **Aktarım:** Veriler üçüncü kişilere satılmaz. Kulüp yöneticisi yalnız kendi kulübünün kayıt ve üyelik bilgilerini görür. Sohbet asistanı etkinse, sohbet penceresine yazılan metin yanıt üretilmesi için Groq Inc. (ABD) hizmetine iletilir ve portalda saklanmaz. E-posta bildirimleri, kurulumda tanımlanan e-posta sunucusu (SMTP) üzerinden gönderilir.
 >
 > **Saklama:** hesap verileri hesap süresince; mesajlar ve işlem kayıtları 1 yıl; bildirimler 90 gün; giriş denemeleri 24 saat. Hesap silindiğinde kişisel veriler anonimleştirilir; sertifika doğrulama kaydı ad içermeden kalır.
 >
-> **Haklarınız:** KVKK m.11 kapsamındaki haklarınızı [başvuru kanalı] üzerinden kullanabilirsiniz. Profil bilgilerinizi uygulamadan düzenleyebilir ve hesabınızı silebilirsiniz.
+> **Haklarınız:** KVKK m.11 kapsamındaki haklarınız için proje ekibine başvurabilirsiniz. Profil bilgilerinizi uygulamadan düzenleyebilir ve hesabınızı silebilirsiniz.
 
 ## 4. Sonraki adımlar ve sahipleri
 
 | Adım | Sahip | Durum |
 |---|---|---|
-| Envanteri ve aydınlatma taslağını kurum KVKK sorumlusuna göndermek | Dilara | Açık |
+| Veri sorumlusunun belirlenmesi | Dilara | Karar verildi: ders projesi, veri sorumlusu proje ekibi (4 Aralık 2026) |
 | Günlük saklama ve saatlik hatırlatma zamanlaması | Dilara | Giderildi (`fix/kvkk-saklama`) |
 | Okunmamış bildirim 90 gün | Dilara uyguladı; ADR-015'in Accepted'e çekilmesi Meryem/ekip | Uygulandı, ADR onayı bekliyor |
 | Hesap silinince puan yorumunun boşaltılması | Dilara | Giderildi |
