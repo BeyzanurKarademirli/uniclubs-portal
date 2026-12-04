@@ -6,6 +6,7 @@ from app.core.errors import AppError, conflict
 from app.core.pagination import PageParams, paginate_rows, paginate_scalars
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
+from app.modules.badges import service as badges
 from app.modules.notifications.service import notify
 from app.modules.teams import repository as repo
 from app.modules.teams.models import ProjectTeam, TeamJoinRequest
@@ -160,6 +161,7 @@ def decide(db: Session, user: User, request_id: int, approve: bool) -> TeamJoinR
         db.flush()
         if repo.accepted_count(db, team_id) >= t.needed_count:
             t.status = "closed"  # ekip dolunca ilan kapanır
+        badges.award_team_spirit(db, r.student_id)
     else:
         r.status = "rejected"
     st = repo.get_student(db, r.student_id)

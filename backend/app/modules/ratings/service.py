@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.modules.auth.models import Student
+from app.modules.badges import service as badges
 from app.modules.events.models import EventRating
 from app.modules.events.repository import club_is_public
 from app.modules.events.service import compute_status
@@ -27,7 +28,7 @@ def rate(db: Session, student: Student, event_id: int, score: int, comment: str)
         r = EventRating(event_id=event_id, student_id=student.id, score=score, comment=comment)
         db.add(r)
     try:
-        db.commit()
+        db.flush()
     except IntegrityError:
         # eşzamanlı ilk puan: benzersiz kısıt (etkinlik, öğrenci) yarışı kaybedeni; kazananın kaydı
         # güncellenir (kişi başına tek puan, son yazılan kazanır) ve istek 500 vermez
@@ -36,7 +37,9 @@ def rate(db: Session, student: Student, event_id: int, score: int, comment: str)
         if r is None:
             raise
         r.score, r.comment = score, comment
-        db.commit()
+        db.flush()
+    badges.award_critic(db, student.id)
+    db.commit()
     return r
 
 

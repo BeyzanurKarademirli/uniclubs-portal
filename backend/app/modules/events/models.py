@@ -70,6 +70,7 @@ class EventRegistration(Base):
     __table_args__ = (
         UniqueConstraint("event_id", "student_id"),
         Index("ix_reg_event_status", "event_id", "status"),
+        Index("ix_reg_student_attended", "student_id", "attended"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
