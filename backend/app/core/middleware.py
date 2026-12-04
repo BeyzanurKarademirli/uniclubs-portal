@@ -64,16 +64,21 @@ class PostgreSQLAdmission:
         self,
         app: ASGIApp,
         prefix: str,
-        limit: int = 10,
-        max_requests: int = 128,
-        wait_seconds: float = 5.0,
+        limit: int | None = None,
+        max_requests: int | None = None,
+        wait_seconds: float | None = None,
+        bypass: tuple[str, ...] = ("/chat",),
     ) -> None:
+        s = get_settings()
         self.app = app
         self.prefix = prefix
-        self._slots = asyncio.Semaphore(limit)
-        self._max_requests = max_requests
-        self._wait_seconds = wait_seconds
+        self._slots = asyncio.Semaphore(limit if limit is not None else s.API_DB_CONCURRENCY)
+        self._max_requests = max_requests if max_requests is not None else s.API_DB_QUEUE
+        self._wait_seconds = wait_seconds if wait_seconds is not None else s.API_DB_WAIT_SECONDS
         self._requests = 0
+        # Sohbet: DB'yi yalnız kısa bir okuma için kullanır, sonra dış sağlayıcıyı (Groq)
+        # bekler; o sürede slot tutulmasın (M25 hız sınırı ayrıca geçerli).
+        self._bypass = bypass
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["method"] == "OPTIONS":
@@ -82,9 +87,10 @@ class PostgreSQLAdmission:
 
         path = scope["path"]
         mounted = scope.get("root_path", "").rstrip("/") + self.prefix
-        if not any(
-            path == prefix or path.startswith(prefix + "/") for prefix in (self.prefix, mounted)
-        ):
+        matched = next(
+            (p for p in (self.prefix, mounted) if path == p or path.startswith(p + "/")), None
+        )
+        if matched is None or self._skips(scope, path[len(matched) :]):
             await self.app(scope, receive, send)
             return
 
@@ -107,6 +113,16 @@ class PostgreSQLAdmission:
                 self._slots.release()
         finally:
             self._requests -= 1
+
+    def _skips(self, scope: Scope, subpath: str) -> bool:
+        if any(subpath == p or subpath.startswith(p + "/") for p in self._bypass):
+            return True
+        # Dosya yüklemesi (multipart) gövde okunmadan slot alırsa yavaş bir istemci işçiyi
+        # tıkar; bu uçlar yönetici işidir, havuz (DB_POOL_SIZE + DB_MAX_OVERFLOW) yine sınırlar.
+        for key, value in scope.get("headers", []):
+            if key == b"content-type":
+                return value.lower().startswith(b"multipart/")
+        return False
 
     @staticmethod
     async def _busy(scope: Scope, receive: Receive, send: Send) -> None:
