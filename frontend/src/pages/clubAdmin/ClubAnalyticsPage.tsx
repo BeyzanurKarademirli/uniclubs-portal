@@ -181,7 +181,7 @@ function AnalyticsView({ club }: { club: Club }) {
                     className="btn btn--ghost"
                     href={`/api/v1/clubs/${club.id}/export/${kind}.${f}${qs}`}
                     download={`club-${club.id}-${kind}.${f}`}
-                    aria-label={t("analytics.export.downloadLabel", { what: t(`analytics.export.${kind}`), format: f.toUpperCase() })}
+                    aria-label={t("analytics.export.downloadLabel", { what: t(`analytics.export.${kind}`), format: f === "xlsx" ? "Excel" : "CSV" })}
                   >
                     {f === "xlsx" ? "Excel" : "CSV"}
                   </a>

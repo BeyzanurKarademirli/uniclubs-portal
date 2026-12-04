@@ -69,7 +69,7 @@ test("tarih aralığı backend'e ve indirme bağlantılarına gider", async () =
   await screen.findByRole("button", { name: "All time" });
   expect(lastQuery(calls).get("date_from")).toBe("2026-09-01");
   expect(lastQuery(calls).get("date_to")).toBe("2026-11-30");
-  const xlsx = screen.getByRole("link", { name: "Download Attendance as XLSX" });
+  const xlsx = screen.getByRole("link", { name: "Download Attendance as Excel" });
   expect(xlsx).toHaveAttribute("href", "/api/v1/clubs/1/export/attendance.xlsx?date_from=2026-09-01&date_to=2026-11-30");
   expect(screen.getByRole("link", { name: "Download Members as CSV" })).toHaveAttribute(
     "href", "/api/v1/clubs/1/export/members.csv?date_from=2026-09-01&date_to=2026-11-30",
