@@ -14,6 +14,8 @@ durumlar burada, idempotent olarak veritabanına işlenir.
 
 Uygulama içinde `MAINTENANCE_INTERVAL_SECONDS` aralıkla çalışır; ayrıca cron ile
 `python -m cli.maintenance` olarak da çalıştırılabilir. Birden çok kez çalışması zararsızdır.
+Uygulama içi döngü ayrıca saatlik hatırlatma ve günlük saklama temizliğini çalıştırır
+(`app/periodic.py`); döngü kapalıysa bunlar için de cron gerekir.
 """
 
 import logging
@@ -25,9 +27,12 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.clock import now_tr
 from app.modules.audit import service as audit
+from app.modules.badges import service as badges
+from app.modules.certificates.repository import attended_student_ids
 from app.modules.events import repository as event_repo
 from app.modules.events.service import compute_status
 from app.modules.registrations.service import promote_open_seats, release_inactive
+from app.periodic import PeriodicTasks
 
 log = logging.getLogger("uniclubs.jobs")
 
@@ -74,26 +79,36 @@ def run_maintenance(db: Session, now: datetime | None = None) -> dict[str, int]:
         except Exception:  # noqa: BLE001 — bir etkinlik diğerlerini düşürmesin
             log.exception("Bakım: durum güncellenemedi (event_id=%s)", e.id)
             out["errors"] += 1
-    for e in event_repo.expired_attendance(db, now):
+    badge_candidates: set[int] = set()
+    for candidate in event_repo.expired_attendance(db, now):
         try:
             with db.begin_nested():
-                e.attendance_open_until = None
+                expired = event_repo.lock(db, candidate.id)
+                if (
+                    expired is None
+                    or expired.attendance_open_until is None
+                    or expired.attendance_open_until >= now
+                ):
+                    continue
+                expired.attendance_open_until = None
                 db.flush()
-                n = issue_for_event(db, e)
+                n = issue_for_event(db, expired)
+                participants = attended_student_ids(db, expired.id)
                 audit.log(
                     db,
                     None,
                     "attendance.auto_close",
                     "event",
-                    e.id,
-                    e.title,
+                    expired.id,
+                    expired.title,
                     None,
                     {"certificates": n},
                 )
+            badge_candidates.update(participants)
             out["attendance_finalized"] += 1
             out["certificates"] += n
         except Exception:  # noqa: BLE001
-            log.exception("Bakım: yoklama kapatılamadı (event_id=%s)", e.id)
+            log.exception("Bakım: yoklama kapatılamadı (event_id=%s)", candidate.id)
             out["errors"] += 1
     try:
         with db.begin_nested():
@@ -101,6 +116,7 @@ def run_maintenance(db: Session, now: datetime | None = None) -> dict[str, int]:
     except Exception:  # noqa: BLE001
         log.exception("Bakım: kapalı hesapların kayıtları temizlenemedi")
         out["errors"] += 1
+    badges.award_attendance(db, badge_candidates, now)
     db.commit()  # önceki adımların kilitlerini bırak: sıradaki adım olay başına kendi işleminde
     try:
         out["waiting_promoted"] = promote_open_seats(db, now)
@@ -120,6 +136,7 @@ class MaintenanceLoop:
         self._interval = interval
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="maintenance", daemon=True)
+        self._periodic = PeriodicTasks()
 
     def start(self) -> None:
         self._thread.start()
@@ -135,3 +152,8 @@ class MaintenanceLoop:
                     run_maintenance(db)
             except Exception:  # noqa: BLE001 — iş durmasın, hata loglansın
                 log.exception("Bakım işi başarısız")
+            try:
+                with self._factory() as db:
+                    self._periodic.run_due(db)
+            except Exception:  # noqa: BLE001
+                log.exception("Zamanlanmış görevler başarısız")

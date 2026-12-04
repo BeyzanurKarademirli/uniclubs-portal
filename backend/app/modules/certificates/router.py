@@ -52,7 +52,8 @@ def verify(code: Annotated[str, Path(max_length=64)], db: Session = Depends(get_
                     "example": 'attachment; filename="sertifika-01234567.pdf"',
                 }
             },
-        }
+        },
+        403: {"description": "Sertifika bu kullanıcıya ait değil."},
     },
 )
 def pdf(

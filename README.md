@@ -39,6 +39,11 @@ uvicorn app.main:app --reload
 vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
 (çok işçili kurulumda işçi başına sayılır).
 
+PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler. Aktif ve bekleyen isteklerin
+toplamı 128'e ulaştığında veya kuyrukta 5 saniye dolduğunda API `503` ve `Retry-After` döner.
+Sağlık uçları, statik dosyalar ve CORS ön kontrolü API kuyruğunun dışındadır. İşçi sayısını
+planlarken PostgreSQL bağlantı bütçesini ve bakım işlerini birlikte değerlendirin.
+
 Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
 
 ```bash
@@ -48,9 +53,17 @@ python -m cli.create_admin e-posta@firat.edu.tr "Parola123!"   # gerçek admin h
 ```
 
 Windows'ta kısa yol: `backend\calistir_windows.bat` dosyasına çift tıklayın (kurulum + migration + seed + sunucu).
+
+Windows'ta sık görülen sorunlar:
+
+- **Tarayıcıda `ERR_CONNECTION_REFUSED` ("localhost bağlanmayı reddetti"):** o portta çalışan sunucu yok. Backend, `calistir_windows.bat` penceresi açık kaldığı sürece; ön yüz, `npm run dev` çalıştırılan terminal (`frontend` klasöründe) açık kaldığı sürece çalışır. Pencerelerden biri kapandıysa yeniden başlatın; pencerede `[HATA]` satırı varsa son satırlarına bakın.
+- **Adres:** Vite yalnızca `localhost` üzerinde dinler. `http://localhost:5173` yazın; `127.0.0.1:5173` yanıt vermeyebilir.
+- **Sayfa açılıyor ama demo hesapla giriş olmuyor:** `backend\.env` içindeki `DATABASE_URL` eski veya dolu bir veritabanını gösteriyordur; seed dolu veritabanına yüklenmez. Eski satırı silmeden yorum yapıp `DATABASE_URL=sqlite:///./uniclubs.db` ekleyin, ardından `alembic upgrade head` ve `python -m cli.seed` çalıştırın.
 Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları ve bilinen sınırlar: `backend/NOTES.md`.
-Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir çalışır;
-ayrı bir zamanlayıcı gerekmez. Mimari kararlar: `docs/adr/`.
+Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir,
+etkinlik hatırlatmaları saatte bir, saklama temizliği (bildirim 90 gün, mesaj ve audit log 1 yıl) günde bir çalışır;
+ayrı bir zamanlayıcı gerekmez. `MAINTENANCE_INTERVAL_SECONDS=0` ile kapatılırsa `cli.maintenance`,
+`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır. Mimari kararlar: `docs/adr/`.
 
 **Ön yüz** (http://localhost:5173):
 
@@ -103,3 +116,20 @@ cd backend  && python -m cli.export_openapi --check   # openapi.json güncel mi
 # TEST_POSTGRES_URL=postgresql+psycopg://kullanici:parola@localhost:5432/uc_test pytest -m concurrency
 cd frontend && npm run lint && npm run typecheck && npm test && npm audit
 ```
+
+### Yük testi (doküman §25: 100 eşzamanlı kullanıcı, p95 < 3 sn, hata < %1)
+
+`backend/tools/load_test.py` çalışan bir backend'e 100 eşzamanlı kayıt, QR yoklama ve herkese açık
+liste isteği gönderir; p95 süresini, hata oranını ve kayıt/bekleme/yoklama sayılarını denetler.
+Verisini sunucuyla aynı veritabanına doğrudan yazar, bu yüzden `ENV=production` ile çalışmaz.
+
+```bash
+cd backend   # aynı DATABASE_URL ile, tek worker
+uvicorn app.main:app --port 8000 &
+python -m tools.load_test --base-url http://127.0.0.1:8000 --out yuk-testi.json   # hedef tutmazsa çıkış 1
+```
+
+Ölçüm (4 Aralık 2026, PostgreSQL 16, tek Uvicorn worker, 4 çekirdekli bulut makinesi, ağ gecikmesi
+yok): kayıt p95 1,0 sn (40 kayıt + 60 bekleme), yoklama 0,6 sn, `/stats/home` 0,2 sn, `/clubs` 0,4 sn,
+`/events` 0,5 sn; tüm senaryolarda hata %0. Aynı ölçüm SQLite ile denendiğinde (tek deneme) bağlantı havuzu
+30 sn'de tükendi ve kayıtların %80'i 500 döndü: yük testi ve demo PostgreSQL ile yapılmalıdır.

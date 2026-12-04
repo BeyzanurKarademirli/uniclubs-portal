@@ -5,8 +5,8 @@ Bu dosya dokümandaki (UniClubs Portal Proje Dokümantasyonu v1.1) tasarımdan *
 
 ## Tamamlanan modüller
 M01–M12 (M13 hariç), M14, M16, M17, M20, M24, M27, M28 + M25'in brute-force/audit kısmı (audit log görüntüleme dahil).
-Dilara'da kalan: M13 mesajlaşma, M15 sohbet, M18 takvim/.ics, M19 galeri butonu (alan hazır), M21 analitik,
-M22 rozet, M23 dışa aktarma, M25 kotalarının M13/M15 uç noktalarına bağlanması.
+Dilara'da kalan: M15 sohbet, M18 takvim/.ics, M19 galeri butonu (alan hazır), M21 analitik,
+M22 rozet, M23 dışa aktarma ve M25 kotasının M15'e bağlanması. M13.1 backend uçları hazır, ekran entegrasyonu bekliyor.
 
 ## Katmanlar (ADR-005)
 Her modül `router → service → repository`. Router yalnızca HTTP (doğrulama, yanıt şekli), service iş kuralları
@@ -109,11 +109,27 @@ göreli `MEDIA_DIR`. Bulunan ve düzeltilenler:
   - `/events/:id/check-in?t=<token>` sayfası onay ekranı gösterip `POST /events/{id}/check-in` {token} atmalı;
     girişe yönlendirirken `?t=` korunmalı. Kayıt QR'ı `FRONTEND_URL/events/{id}/register` adresine gider.
   - Geliştirmede görseller için Vite proxy'ye `/media` ekleyin (yalnızca `/api` var).
-- **Dilara / M13**: yanıt bildirimi için `notify(db, user_id, "message_reply", ...)` hazır tip. Mesaj saklama (1 yıl)
-  `python -m cli.prune_notifications --all` içinde.
+- **Dilara / M13**: `sent` ve `inbox` kapsamları `GET /api/v1/messages` üzerinden sayfalanır.
+  Aynı uçtaki `thread_id` ana mesajı ve sayfalı yanıtlarını açar. `unread` yetkili gelen kutusundaki
+  okunmamış ana mesaj sayısıdır. Yönetici yanıtının bildirimi göndereni `/messages?t=<ana_mesaj_id>` adresine yönlendirir.
 - **Dilara / M22 rozet**: yoklama kapanışı (`attendance.service.close_attendance` / `manual_mark` ve bakım işi
   `app/jobs.run_maintenance`), puanlama (`ratings.service.rate`) ve ekip kabulü (`teams.service.decide`) sonrası
   çağrılacak yerler.
+
+## M13.1 mesajlaşma
+
+- Migration 0005 `message_kind` ekler. Mevcut kayıtlar `unknown` olarak korunur. Yeni kök ve
+  yanıtlar servis tarafından açıkça işaretlenir. Yanıt sadece aynı kulüpteki yetkili bir köke yazılır.
+- Güncel kulüp yöneticisi gelen kutusunu devralır. Eski yöneticinin yazdığı yanıt erişim vermez.
+  Gönderen kendi konuşmasına erişmeye devam eder. Pasif veya onaysız kulüpte geçmiş ve okundu işlemi
+  yetkili taraflara açık kalır. Yeni mesaj ve yönetici yanıtı etkin ve onaylı kulüp ister.
+- PostgreSQL'de kullanıcılar artan ID ile kilitlenir ve yazma öncesi kulüp ile ana mesaj korunur.
+  SQLite aynı denetimden önce yazıcı kilidini alır. Öğrencinin zincir içi cevabı M13.1 kapsamının dışındadır.
+- `python -m cli.prune_notifications --all` her mesajın 365 günlük süresini ayrı uygular.
+  Üst bağlantısı boşalan yanıtın kökeni korunur. API bu yanıtı konuşma veya okunmamış sayaç olarak sunmaz.
+  SQLite `AUTOINCREMENT` ve PostgreSQL dizisi eski konuşma bağlantıları için kimlik tekrarını önler.
+- Yanıt ve genel içerikli bildirim aynı işlemde kaydedilir. M13.1 her yeni yanıt için mevcut
+  `notify` servisini ayrı çağırır ve `dedupe_key` göndermez. Bildirim e-postası dış commit sonrasında iletilir.
 
 ## M25 hız sınırı
 

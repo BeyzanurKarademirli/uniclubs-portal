@@ -1,6 +1,10 @@
 # Doğrudan bağımlılıklar tam sürümle sabitlenir (T8). Güncelleme: sürümü değiştirip
 # `pip install -r requirements-dev.txt && pytest && pip-audit -r requirements.txt` ile PR açın.
 fastapi==0.165.0
+# FastAPI'nin dolaylı bağımlılığı. 1.46.0 (4 Ara 2026) `_logs.get_logger` imzasını değiştirdi;
+# fastapi 0.165.0 telemetri katmanı her istekte TypeError ile 500 döndürüyor. FastAPI
+# güncellenip bu sürüm doğrulanana kadar sabit kalır.
+opentelemetry-api==1.45.3
 uvicorn[standard]==0.55.0
 pydantic==2.14.4
 pydantic-settings==2.16.3
@@ -19,3 +23,4 @@ psycopg[binary]==3.3.9
 slowapi==0.1.10
 # SlowAPI sayaç motorunun kota tanımı ve pencere API'si doğrudan kullanılır.
 limits==5.8.0
+openpyxl==3.1.5

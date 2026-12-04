@@ -13,7 +13,7 @@ Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse kü
 
 ## İlgili mimari karar kayıtları
 
-- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed**. [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
+- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed** (backend uygulandı: şikâyet, admin incelemesi, gizleme). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
 - Herkese açık AI asistanı güvenliği **Proposed**. [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
 - Bildirim saklama politikası **Proposed**. [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
 
@@ -63,7 +63,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
 - Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
 
-## Durum (son güncelleme: sistem paneli + kulüp paneli PR'ı)
+## Durum (son güncelleme: 4 Aralık 2026, #46 sonrası main)
 **Bitti (main'de):**
 - giriş, kayıt, profil ve hesap silme, parola sıfırlama (`/forgot-password`, `/reset-password`)
 - ana sayfa ve duyurular
@@ -79,14 +79,19 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - kulüp paneli: özet (sayılar, üye/çekirdek ekip alımı, kulüp bilgisi), üyeler ve çekirdek ekip başvuruları, etkinlikler (çakışma uyarısı + "yine de kaydet", görsel, yoklama bağlantısı), duyurular (taslak/yayın, görsel), toplantı özetleri
 - denetim düzeltmeleri (`fix/denetim`): oturum düşünce (401) girişe yönlendirme (`api/client.ts > SESSION_EXPIRED_EVENT`), kayıt QR'ı indirme ve doluluk/"Full" rozeti, görüntüleyenin durumu etkinlik yanıtından, puan formu mevcut puanla açılır, panelde bekleme sıraları, ana sayfada dört sıralama, yoklama listesinde arama + sayfalama, kulüp logosu yükleme, kulüp detayında üye sayısı ve toplantı özetleri, sistem panelinde kulüp düzenleme/pasifleştirme/yönetici devri/kayıtlı hesapla kulüp ekleme, öğrenci listesinde rol rozeti
 
-**Sıradaki ön yüz işleri:** backend'i hazır iş kalmadı; aşağıdakiler backend'i bekliyor.
+**Sıradaki ön yüz işleri:** aşağıdaki backend uçları `main`'de hazır; ekranları bekliyor (Beyza). Uç ayrıntıları, hata kodları ve örnekler: [docs/on-yuz-entegrasyon-rehberi.md](docs/on-yuz-entegrasyon-rehberi.md). Tipler `src/api/schema.d.ts` içinde zaten üretilmiş.
+- mesajlar (`/messages`, `/club-admin/messages`, M13.1, #34): şu an yer tutucu sayfa
+- kulüp analitiği (`/club-admin/analytics`, M21, #37) ve CSV/XLSX indirme (M23, #38): şu an yer tutucu sayfa
+- profil rozetleri (`GET /students/me/badges`, M22, #40)
+- etkinlik detayında .ics indirme bağlantısı (`/events/{id}/calendar.ics`, M18, #36); Google Takvim bağlantısı zaten var
+- sohbet penceresi (`/chat/csrf` + `/chat`, M15, #39): `GROQ_API_KEY` tanımlı değilse her istek **503 `internal_error`** döner (Groq sağlayıcısı #44). Canlıya alma ürün kararı bekliyor (ADR-014 Proposed); ekran 503'ü "şu anda kullanılamıyor" olarak göstermeli.
 
-**Backend'i bekleyenler (Dilara / Meryem):**
-- mesajlar (`/messages`, `/club-admin/messages`, M13)
-- sohbet asistanı (M15)
-- rozetler (M22, sorumlu Dilara)
-- analitik (`/club-admin/analytics`, M21) ve dışa aktarma (M23)
-- takvime ekle (.ics, M18)
+**Backend'de karar bekleyenler (Dilara / Meryem):**
+- M13.2 mesaj moderasyonu (ADR-013, Proposed): backend `main`'de; ekranı mesaj ekranından sonra (Beyza), uçlar [rehberde](docs/on-yuz-entegrasyon-rehberi.md)
+- M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
+- M20 ek bildirim saklama politikası (ADR-015, Proposed, Meryem)
+
+**Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın. Bakım döngüsü saatte bir hatırlatma ve günde bir saklama temizliği (bildirim 90 gün, mesaj/audit 1 yıl) çalıştırır (`app/periodic.py`, #46). KVKK envanteri: [docs/kvkk-veri-envanteri.md](docs/kvkk-veri-envanteri.md).
 
 **PWA:** manifest + ikonlar (`public/icons`, maskable dahil), `public/sw.js` (yalnızca üretimde, `src/pwa.ts`), `offline.html`. `/api` ve `/media` önbelleğe alınmaz; statik dosya stratejisi değişirse `sw.js` içindeki `CACHE` adını artır. Denemek için: `npm run build && npx vite preview` (backend'e proxy var).
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -6,9 +6,15 @@ from app.core.deps import optional_user, require_role
 from app.core.pagination import Paging
 from app.core.validation import IdPath, IdQuery, SearchQ
 from app.modules.auth.models import User
+from app.modules.events import calendar, service
 from app.modules.events import repository as repo
-from app.modules.events import service
-from app.modules.events.schemas import EventCreate, EventOut, EventPage, EventUpdate
+from app.modules.events.schemas import (
+    CalendarErrorResponse,
+    EventCreate,
+    EventOut,
+    EventPage,
+    EventUpdate,
+)
 from app.modules.ratings.service import stats
 from app.modules.registrations import repository as reg_repo
 
@@ -78,6 +84,36 @@ def get_event(
     event_id: IdPath, user: User | None = Depends(optional_user), db: Session = Depends(get_db)
 ):
     return _with_ratings(db, [service.get_visible(db, event_id, user)], user)[0]
+
+
+@router.get(
+    "/{event_id}/calendar.ics",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Herkese açık etkinlik için iCalendar dosyası.",
+            "content": {"text/calendar": {"schema": {"type": "string", "format": "binary"}}},
+            "headers": {
+                "Content-Disposition": {
+                    "description": "Etkinlik kimliğini içeren indirme adı.",
+                    "schema": {"type": "string"},
+                    "example": 'attachment; filename="event-42.ics"',
+                }
+            },
+        },
+        404: {"model": CalendarErrorResponse, "description": "Herkese açık etkinlik bulunamadı."},
+    },
+)
+def download_calendar(event_id: IdPath, db: Session = Depends(get_db)) -> Response:
+    event = service.get_visible(db, event_id, None)
+    return Response(
+        calendar.render(event),
+        media_type="text/calendar",
+        headers={
+            "Content-Disposition": f'attachment; filename="event-{event.id}.ics"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post("", response_model=EventOut, status_code=201)

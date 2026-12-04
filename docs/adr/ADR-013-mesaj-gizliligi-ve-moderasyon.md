@@ -8,7 +8,7 @@
 
 PDF §4 sistem yöneticisinin gelen kutusu yetkisini “Tümü” olarak gösterir. §11.4 de görünürlüğe sistem yöneticisini ekler. FR-28, T3 ve KVKK veri envanteri erişimi gönderene ve ilgili kulüp yöneticisine sınırlar. §12 gelen kutusunun yetkisini kulüp yöneticisine bağlar. §4 ve §11.4, aşağıdaki erişim kararıyla uyumlu hale getirilmelidir.
 
-[Mesaj modeli](../../backend/app/modules/messages/models.py) gönderen, alıcı kulüp, üst mesaj ve okundu durumunu temsil eder. Temel mesajlaşma ve moderasyon akışları için ileride uygulama gerekir.
+[Mesaj modeli](../../backend/app/modules/messages/models.py) gönderen, alıcı kulüp, üst mesaj, kalıcı mesaj kökeni ve okundu durumunu temsil eder.
 
 ## Alternatifler
 
@@ -20,6 +20,8 @@ PDF §4 sistem yöneticisinin gelen kutusu yetkisini “Tümü” olarak göster
 
 **M13 temel gizlilik — Accepted.** Olağan erişim, konuşmayı gönderen olarak başlatan kullanıcı ve ilgili kulübün yetkili yöneticisiyle sınırlıdır. Gönderen, kendi konuşmasındaki yönetici yanıtlarını görebilir. Sistem yöneticisinin rolü genel mesaj erişimi vermez. Kendi konuşmasını gönderen sıfatıyla görebilir. Ziyaretçiler, ilgisiz öğrenciler ve başka kulüp yöneticileri özel konuşmalara erişemez. Backend liste, zincir, okunmamış sayaç, okundu ve yanıt işlemlerinde yetkiyi nesne düzeyinde denetler.
 
+M13.1'de oturumlu kullanıcı konuşmayı başlatır ve yetkili kulüp yöneticisi ana mesaja yanıt verir. Öğrencinin zincir içi takibi sonraki sürüm kapsamındadır. Atama değiştiğinde eski yönetici gelen kutusunu kaybeder ve yeni yönetici mevcut gelen kutusunu devralır. Yeniden atamada aynı güncel yetki uygulanır. Eski yanıtın yazarı olmak erişim yetkisi vermez. Konuşmayı başlatanın erişimi sürer.
+
 **M13.2 şikâyet ve moderasyon — Proposed.** Konuşmanın yetkili tarafları uygunsuz mesajı şikâyet edebilir. Sistem yöneticisinin incelemesi şikâyet edilen içerik ve vaka için gerekli konuşma bağlamıyla sınırlanır. Diğer konuşmaların gizliliği korunur. İnceleme ve moderasyon, işlem ve vaka referanslarıyla [audit log’a](../../backend/app/modules/audit/models.py) kaydedilir. Tam mesaj metni ve gereksiz kişisel veri kayda alınmaz. Kontrollü gizleme kalıcı silmeye alternatif olarak değerlendirilir. Sistem panelinde içerik göstermeyen toplu istatistikler bulunabilir.
 
 İnceleme görünümünün GET istekleri [ADR-012](ADR-012-zamana-bagli-durum.md) uyarınca veritabanına yazmaz. İncelemeyi başlatmak ve moderasyon işlemlerini kaydetmek için audit kaydı üreten uygun yazma istekleri ileride tasarlanacaktır.
@@ -30,6 +32,8 @@ PDF §4 sistem yöneticisinin gelen kutusu yetkisini “Tümü” olarak göster
 - Yönetici okundu işareti, okunmamış sayı ve zincirli yanıtı kullanabilir. [Bildirim servisi](../../backend/app/modules/notifications/service.py) `message_reply` tipini tanır. Yanıt bildirimi asgari veriyle oluşturulur (TM8). E-posta kullanıcı tercihine ve [ADR-011](ADR-011-eposta-commit-sonrasi.md) uyarınca commit’e bağlıdır.
 - Çerezle yapılan yazma istekleri mevcut [CSRF denetimini](../../backend/app/core/deps.py) kullanır.
 - Mesajlar bir yıl saklanır. [Bakım komutu](../../backend/cli/prune_notifications.py) `--all` ile gönderim tarihine göre 365 gün uygular. [Hesap kapatma](../../backend/app/modules/auth/repository.py) gönderen bağlantısını kaldırıp gösterilen adı anonimleştirir.
+- Kalıcı `message_kind` kökü, yanıtı ve kökeni doğrulanamayan kaydı ayırır. Ana mesajın silinmesiyle üst bağlantısı boşalan kayıt yanıt olarak kalır ve listelerden, zincirlerden ve sayaçtan çıkar. Geçmişi kanıtlanamayan kayıtlar saklanır ve normal konuşma erişimine girmez.
+- Bildirim bağlantısı `/messages?t=<ana_mesaj_id>` biçimindedir. PostgreSQL dizisi ve SQLite `AUTOINCREMENT` silinen mesaj kimliğinin yeni bir konuşmaya verilmesini önler. Geçiş, mevcut mesajlar ile saklanan bildirim bağlantılarının kimlik sınırını gözetir.
 
 ## Sonuçlar ve gizlilik etkisi
 
@@ -38,9 +42,18 @@ PDF §4 sistem yöneticisinin gelen kutusu yetkisini “Tümü” olarak göster
 
 ## Açık kararlar
 
-- Öğrencinin yönetici yanıtından sonra tekrar yanıt verebilmesi.
-- Yönetici değişikliğinde geçmiş konuşmaların ve önceki bildirim bağlantılarının erişim kapsamı.
 - Şikâyet saklama süresi, mesajın bir yıllık süresiyle ilişkisi, gerekli bağlam, inceleme rolleri, gizleme/geri alma, bildirim ve itiraz.
+
+## Uygulama durumu (4 Aralık 2026)
+
+Durum **Proposed** kaldı; backend ekip kararıyla (önce mesaj ekranı, zaman kalırsa moderasyon) uygulandı. "Açık kararlar" için seçilen en dar varsayılanlar:
+
+- Şikâyet: yalnız konuşmanın tarafı (başlatan öğrenci veya kulübün güncel yöneticisi), karşı tarafın mesajını, bir kez. İsteğe bağlı gerekçe en çok 300 karakter.
+- İnceleme rolü: yalnız sistem yöneticisi. Liste içerik göstermez; içerik `POST .../review` ile ve yalnız şikâyet edilen mesaj için açılır (konuşmanın geri kalanı açılmaz). Her şikâyet, inceleme ve karar audit log'a içerik kopyalanmadan yazılır.
+- Gizleme: içerik silinmez, `is_hidden` ile tüm yanıtlarda boş döner. Geri alma, bildirim ve itiraz bu dilimde yok.
+- Saklama: şikâyet kaydı mesajla birlikte silinir (mesajın 1 yıllık süresi).
+- Uçlar ve hata kodları: [ön yüz rehberi](../on-yuz-entegrasyon-rehberi.md). Migration `0007`.
+- Eşzamanlılık: karar (`resolve`) kilitleri her zaman kullanıcı → mesaj → şikâyetler (id sırasıyla) sırasıyla alır; aynı mesajın iki şikâyetine aynı anda verilen kararda ikinci istek bekler ve 409 `already_decided` alır, PostgreSQL deadlock'u (500) oluşmaz. PostgreSQL eşzamanlılık testi: `test_concurrent_decisions_on_one_message_do_not_deadlock`.
 
 ## Doğrulama ve kabul kriterleri
 

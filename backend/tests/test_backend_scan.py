@@ -20,7 +20,10 @@ def test_relative_media_dir_and_sqlite_resolve_to_backend_dir():
     assert Path(s.MEDIA_DIR) == (BACKEND_DIR / "media").resolve()
     assert s.DATABASE_URL == "sqlite:///" + str((BACKEND_DIR / "uniclubs.db").resolve())
     # mutlak yollar, bellek içi SQLite ve PostgreSQL olduğu gibi kalır
-    assert Settings(MEDIA_DIR="/tmp/m").MEDIA_DIR == "/tmp/m"
+    absolute = str(
+        (BACKEND_DIR.parent / "m").resolve()
+    )  # her platformda mutlak (C:\... ya da /...)
+    assert Settings(MEDIA_DIR=absolute).MEDIA_DIR == absolute
     assert Settings(DATABASE_URL="sqlite://").DATABASE_URL == "sqlite://"
     assert Settings(DATABASE_URL="sqlite:////tmp/x.db").DATABASE_URL == "sqlite:////tmp/x.db"
     pg = "postgresql+psycopg://u@h/db"

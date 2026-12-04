@@ -5,27 +5,35 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.engine import make_url
 
 from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
-from app.core.middleware import ErrorGuard, SessionAndHeaders
+from app.core.middleware import ErrorGuard, PostgreSQLAdmission, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
 from app.core.rate_limit import register_rate_limits
 from app.modules.admin.router import router as admin_router
+from app.modules.analytics.router import router as analytics_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.auth.router import router as auth_router
+from app.modules.badges.router import router as badges_router
 from app.modules.certificates.router import router as certificates_router
+from app.modules.chat.router import router as chat_router
 from app.modules.clubs.router import router as clubs_router
 from app.modules.events.router import router as events_router
+from app.modules.exports.router import router as exports_router
 from app.modules.meetings.router import router as meetings_router
 from app.modules.memberships.router import router as memberships_router
+from app.modules.messages.router import router as messages_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.ratings.router import router as ratings_router
 from app.modules.registrations.router import router as registrations_router
 from app.modules.stats.router import router as stats_router
 from app.modules.teams.router import router as teams_router
+
+API_PREFIX = "/api/v1"
 
 
 @asynccontextmanager
@@ -66,8 +74,10 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None if s.is_production else "/openapi.json",
     )
-    # add_middleware sonradan ekleneni DIŞA koyar: ErrorGuard en içte, CORS ortada, başlıklar dışta;
-    # 500 yanıtları da CORS ve güvenlik başlıklarıyla döner.
+    # CORS ve güvenlik başlıkları hata yanıtlarını da kapsar.
+    if make_url(s.DATABASE_URL).get_backend_name() == "postgresql":
+        # Varsayılan havuzun 15 bağlantısından bakım işleri için pay bırak.
+        app.add_middleware(PostgreSQLAdmission, prefix=API_PREFIX)
     app.add_middleware(ErrorGuard)
     app.add_middleware(
         CORSMiddleware,
@@ -80,13 +90,27 @@ def create_app() -> FastAPI:
     register_handlers(app)
     register_rate_limits(app)
 
-    api = APIRouter(prefix="/api/v1")
+    api = APIRouter(
+        prefix=API_PREFIX,
+        responses={
+            503: {
+                "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+                "headers": {
+                    "Retry-After": {
+                        "description": "Yeniden denemeden önce beklenecek saniye.",
+                        "schema": {"type": "integer", "minimum": 1},
+                    }
+                },
+            }
+        },
+    )
     api.include_router(auth_router)
     api.include_router(clubs_router)
     api.include_router(memberships_router)
     api.include_router(events_router)
     api.include_router(registrations_router)
     api.include_router(attendance_router)
+    api.include_router(badges_router)
     api.include_router(certificates_router)
     api.include_router(ratings_router)
     api.include_router(notifications_router)
@@ -95,6 +119,10 @@ def create_app() -> FastAPI:
     api.include_router(admin_router)
     api.include_router(meetings_router)
     api.include_router(teams_router)
+    api.include_router(messages_router)
+    api.include_router(analytics_router)
+    api.include_router(exports_router)
+    api.include_router(chat_router)
     app.include_router(api)
     # yalnızca görseller sunulur; media/certificates dışarı açılmaz
     app.mount("/media/images", StaticFiles(directory=images_root()), name="images")

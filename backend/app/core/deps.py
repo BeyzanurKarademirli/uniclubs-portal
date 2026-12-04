@@ -99,6 +99,7 @@ def require_role(*roles: str):
             raise AppError(403, "forbidden", "Bu işlem için yetkiniz yok")
         return user
 
+    checker.__dict__["required_roles"] = roles  # OpenAPI documents the role check's 403.
     return checker
 
 

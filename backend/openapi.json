@@ -33,6 +33,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -74,6 +93,35 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "E-posta veya parola hatalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -98,12 +146,37 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     },
+     {}
     ]
    }
   },
@@ -124,11 +197,43 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    },
@@ -141,11 +246,55 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    },
@@ -176,8 +325,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -190,6 +378,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -216,11 +409,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "403": {
-      "description": "Mevcut parola hatalı"
+      "description": "Mevcut parola veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -233,6 +462,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -262,6 +496,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -303,6 +556,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -349,6 +621,35 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "E-posta veya parola hatalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -384,6 +685,25 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -398,7 +718,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -499,6 +823,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -520,6 +863,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -543,8 +891,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -566,7 +953,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -592,6 +983,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -613,6 +1023,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -649,8 +1064,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -670,6 +1124,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -689,8 +1148,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -712,6 +1210,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -738,8 +1241,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -761,6 +1303,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -797,8 +1344,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -821,6 +1407,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -857,8 +1448,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -880,6 +1510,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -906,8 +1541,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -929,6 +1603,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -948,8 +1627,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -971,6 +1689,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1021,8 +1742,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1044,6 +1804,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1074,8 +1839,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1097,6 +1901,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1133,8 +1942,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1156,6 +2004,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1223,8 +2074,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1247,6 +2137,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -1304,8 +2197,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1327,6 +2259,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1353,8 +2290,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1376,6 +2352,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1402,8 +2383,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1425,7 +2445,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -1528,6 +2552,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1549,6 +2592,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -1572,8 +2620,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1664,6 +2751,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1687,7 +2793,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -1713,6 +2823,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1734,6 +2863,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1770,8 +2904,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1791,6 +2964,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1809,6 +2987,128 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/events/{event_id}/calendar.ics": {
+   "get": {
+    "tags": [
+     "events"
+    ],
+    "summary": "Download Calendar",
+    "operationId": "download_calendar_api_v1_events__event_id__calendar_ics_get",
+    "parameters": [
+     {
+      "name": "event_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Event Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Herkese açık etkinlik için iCalendar dosyası.",
+      "content": {
+       "text/calendar": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      },
+      "headers": {
+       "Content-Disposition": {
+        "description": "Etkinlik kimliğini içeren indirme adı.",
+        "schema": {
+         "type": "string"
+        },
+        "example": "attachment; filename=\"event-42.ics\""
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Herkese açık etkinlik bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CalendarErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -1833,6 +3133,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1859,8 +3164,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1882,6 +3226,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1918,8 +3267,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1941,6 +3329,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -1967,6 +3360,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "202": {
       "description": "Kontenjan dolu: bekleme listesine alındı",
       "content": {
@@ -1979,6 +3391,26 @@
      },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -1999,6 +3431,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2066,8 +3501,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2089,6 +3563,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2108,8 +3587,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2131,6 +3649,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2170,8 +3691,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2193,6 +3753,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2219,8 +3784,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2242,6 +3846,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2261,8 +3870,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2282,6 +3930,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2308,8 +3959,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2348,6 +4038,25 @@
        "image/png": {}
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2371,6 +4080,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2397,8 +4111,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2420,6 +4173,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2446,8 +4204,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2469,6 +4266,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2495,8 +4295,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2518,6 +4357,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2554,8 +4398,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2577,6 +4460,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2624,8 +4512,151 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/students/me/badges": {
+   "get": {
+    "tags": [
+     "badges"
+    ],
+    "summary": "My Badges",
+    "operationId": "my_badges_api_v1_students_me_badges_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_BadgeOut_"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2647,6 +4678,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2686,8 +4720,37 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -2729,6 +4792,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2752,6 +4834,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2782,8 +4867,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Sertifika bu kullanıcıya ait değil.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -2805,6 +4929,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -2841,8 +4970,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2907,6 +5075,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2931,6 +5118,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -2965,8 +5155,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -2988,6 +5217,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3037,8 +5269,37 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -3060,6 +5321,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3086,8 +5352,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3109,11 +5414,55 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -3135,11 +5484,43 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    },
@@ -3170,8 +5551,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3184,6 +5604,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ]
    }
@@ -3198,7 +5623,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -3289,6 +5718,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3310,6 +5758,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -3333,8 +5786,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3356,7 +5848,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -3382,6 +5878,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3403,6 +5918,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3439,8 +5959,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3460,6 +6019,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3479,8 +6043,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3502,6 +6105,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3538,8 +6146,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3568,6 +6215,25 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     }
    }
@@ -3582,6 +6248,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3621,8 +6290,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3651,11 +6359,53 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    }
@@ -3677,11 +6427,53 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ]
    }
@@ -3696,6 +6488,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -3732,8 +6529,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3755,6 +6591,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3880,8 +6719,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3903,6 +6781,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -3959,8 +6840,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -3980,6 +6900,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -4003,8 +6928,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4026,6 +6990,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4052,8 +7019,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4073,6 +7079,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4109,8 +7120,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4130,6 +7180,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4149,8 +7204,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4172,7 +7266,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4222,6 +7320,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4243,6 +7360,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4279,8 +7401,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4302,6 +7463,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4338,8 +7504,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4359,6 +7564,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4378,8 +7588,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4401,7 +7650,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4495,6 +7748,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4516,6 +7788,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "requestBody": {
@@ -4539,8 +7816,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4562,7 +7878,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
-     }
+     },
+     {
+      "SessionCookie": []
+     },
+     {}
     ],
     "parameters": [
      {
@@ -4588,6 +7908,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4609,6 +7948,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4628,8 +7972,47 @@
      "204": {
       "description": "Successful Response"
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4651,6 +8034,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4687,8 +8075,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4710,6 +8137,9 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
      }
     ],
     "parameters": [
@@ -4760,8 +8190,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Başvurulara yalnızca ekip sahibi erişebilir.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
       "content": {
        "application/json": {
         "schema": {
@@ -4783,6 +8252,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4809,8 +8283,47 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
       "content": {
        "application/json": {
         "schema": {
@@ -4832,6 +8345,11 @@
     "security": [
      {
       "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
      }
     ],
     "parameters": [
@@ -4854,6 +8372,1525 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamJoinRejectedOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/clubs/{club_id}/messages": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Send Message",
+    "operationId": "send_message_api_v1_clubs__club_id__messages_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageWrite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages": {
+   "get": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "List Messages",
+    "operationId": "list_messages_api_v1_messages_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "sent",
+        "inbox"
+       ],
+       "type": "string",
+       "default": "sent",
+       "title": "Scope"
+      }
+     },
+     {
+      "name": "thread_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 2147483647,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Thread Id"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessagePage"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/{message_id}/reply": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Reply To Message",
+    "operationId": "reply_to_message_api_v1_messages__message_id__reply_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageWrite"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/{message_id}/read": {
+   "patch": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Mark Message Read",
+    "operationId": "mark_message_read_api_v1_messages__message_id__read_patch",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/messages/{message_id}/report": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Report Message",
+    "description": "M13.2: konuşmanın tarafı karşı tarafın mesajını şikâyet eder (ADR-013).",
+    "operationId": "report_message_api_v1_messages__message_id__report_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/MessageReportWrite"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Data"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "İşlem mevcut durumla çelişiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports": {
+   "get": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "List Message Reports",
+    "description": "Şikâyet listesi; mesaj içeriği yer almaz.",
+    "operationId": "list_message_reports_api_v1_admin_message_reports_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "hidden",
+          "dismissed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "open",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportPage"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports/{report_id}/review": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Review Message Report",
+    "description": "Şikâyet edilen mesajın içeriğini açar; erişim audit log'a yazılır.",
+    "operationId": "review_message_report_api_v1_admin_message_reports__report_id__review_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Report Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportReviewOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports/{report_id}/resolve": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Resolve Message Report",
+    "description": "hide: mesajı gizler; dismiss: şikâyeti kapatır. İkisi de audit log'a yazılır.",
+    "operationId": "resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageReportResolve"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "İşlem mevcut durumla çelişiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/clubs/{club_id}/analytics": {
+   "get": {
+    "tags": [
+     "analytics"
+    ],
+    "summary": "Get Club Analytics",
+    "operationId": "get_club_analytics_api_v1_clubs__club_id__analytics_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "İlk etkinlik günü, dahil (Türkiye).",
+       "title": "Date From"
+      },
+      "description": "İlk etkinlik günü, dahil (Türkiye)."
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Son etkinlik günü, dahil (Türkiye).",
+       "title": "Date To"
+      },
+      "description": "Son etkinlik günü, dahil (Türkiye)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClubAnalytics"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Giriş gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Kulüp analitiğine erişim yok.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kulüp bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/clubs/{club_id}/export/{kind}.{format}": {
+   "get": {
+    "tags": [
+     "exports"
+    ],
+    "summary": "Download Club Export",
+    "operationId": "download_club_export_api_v1_clubs__club_id__export__kind___format__get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "members",
+        "registrations",
+        "attendance"
+       ],
+       "type": "string",
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "format",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "csv",
+        "xlsx"
+       ],
+       "type": "string",
+       "title": "Format"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Türkiye yerel başlangıç günü, dahil.",
+       "title": "Date From"
+      },
+      "description": "Türkiye yerel başlangıç günü, dahil."
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Türkiye yerel bitiş günü, dahil.",
+       "title": "Date To"
+      },
+      "description": "Türkiye yerel bitiş günü, dahil."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Kulüp raporu dosyası.",
+      "content": {
+       "text/csv": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       },
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      },
+      "headers": {
+       "Content-Disposition": {
+        "description": "Kulüp kimliği, rapor türü ve biçimini içeren indirme adı.",
+        "schema": {
+         "type": "string"
+        },
+        "example": "attachment; filename=\"club-42-members.csv\""
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Giriş gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Kulüp raporuna erişim yok.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kulüp bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/chat/csrf": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Visitor Csrf",
+    "description": "İzinli Origin başlığıyla sohbet ziyaretçisi için CSRF çerezi üretir.",
+    "operationId": "visitor_csrf_api_v1_chat_csrf_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VisitorCsrfOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Köken veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/chat": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Chat",
+    "description": "İzinli Origin ve ilgili CSRF çerezi ile eşleşen başlığı ister.",
+    "operationId": "chat_api_v1_chat_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     },
+     {
+      "VisitorChatCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "X-CSRF-Token",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Tarayıcı isteğinde gereklidir.",
+       "title": "X-Csrf-Token"
+      },
+      "description": "Tarayıcı isteğinde gereklidir."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Sohbet veya kota geçici olarak kapalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Sunulan oturum geçersiz.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Köken veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
         }
        }
       }
@@ -4941,6 +9978,27 @@
      "recent_registrations"
     ],
     "title": "AdminStats"
+   },
+   "AnalyticsErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "AnalyticsErrorResponse",
+    "description": "Analitik ucunun açık hata sözleşmesi."
    },
    "AnnouncementCreate": {
     "properties": {
@@ -5435,6 +10493,40 @@
     ],
     "title": "AuditPage"
    },
+   "BadgeOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "icon": {
+      "type": "string",
+      "title": "Icon"
+     },
+     "awarded_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Awarded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "description",
+     "icon",
+     "awarded_at"
+    ],
+    "title": "BadgeOut"
+   },
    "Body_token_api_v1_auth_token_post": {
     "properties": {
      "grant_type": {
@@ -5536,6 +10628,27 @@
     ],
     "title": "Body_upload_logo_api_v1_clubs__club_id__logo_post"
    },
+   "CalendarErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "CalendarErrorResponse",
+    "description": "Takvim indirme ucunun açık hata sözleşmesi."
+   },
    "CertOut": {
     "properties": {
      "code": {
@@ -5565,6 +10678,56 @@
     ],
     "title": "CertOut"
    },
+   "ChatErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "ChatErrorResponse",
+    "description": "Sohbet uçlarının açık hata sözleşmesi."
+   },
+   "ChatIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "ChatIn"
+   },
+   "ChatOut": {
+    "properties": {
+     "reply": {
+      "type": "string",
+      "title": "Reply"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reply"
+    ],
+    "title": "ChatOut"
+   },
    "CheckInIn": {
     "properties": {
      "token": {
@@ -5578,6 +10741,119 @@
      "token"
     ],
     "title": "CheckInIn"
+   },
+   "ClubAnalytics": {
+    "properties": {
+     "event_count": {
+      "type": "integer",
+      "title": "Event Count"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count"
+     },
+     "attended_count": {
+      "type": "integer",
+      "title": "Attended Count"
+     },
+     "completed_registered_count": {
+      "type": "integer",
+      "title": "Completed Registered Count"
+     },
+     "no_show_count": {
+      "type": "integer",
+      "title": "No Show Count"
+     },
+     "no_show_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "No Show Rate"
+     },
+     "club_id": {
+      "type": "integer",
+      "title": "Club Id"
+     },
+     "date_from": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date From"
+     },
+     "date_to": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date To"
+     },
+     "rating_count": {
+      "type": "integer",
+      "title": "Rating Count"
+     },
+     "average_rating": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Rating"
+     },
+     "rating_distribution": {
+      "items": {
+       "$ref": "#/components/schemas/RatingBucket"
+      },
+      "type": "array",
+      "title": "Rating Distribution"
+     },
+     "monthly_trend": {
+      "items": {
+       "$ref": "#/components/schemas/MonthlyTrend"
+      },
+      "type": "array",
+      "title": "Monthly Trend"
+     },
+     "waitlist": {
+      "$ref": "#/components/schemas/WaitlistTotals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "event_count",
+     "registered_count",
+     "attended_count",
+     "completed_registered_count",
+     "no_show_count",
+     "no_show_rate",
+     "club_id",
+     "date_from",
+     "date_to",
+     "rating_count",
+     "average_rating",
+     "rating_distribution",
+     "monthly_trend",
+     "waitlist"
+    ],
+    "title": "ClubAnalytics"
    },
    "ClubCreate": {
     "properties": {
@@ -6275,6 +11551,27 @@
     "type": "object",
     "title": "EventUpdate"
    },
+   "ExportErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "ExportErrorResponse",
+    "description": "Dışa aktarma ucunun açık hata sözleşmesi."
+   },
    "HomeCounts": {
     "properties": {
      "clubs": {
@@ -6406,6 +11703,7 @@
     ],
     "title": "JoinRequestOut"
    },
+   "JsonValue": {},
    "LoginIn": {
     "properties": {
      "email": {
@@ -6626,6 +11924,367 @@
     ],
     "title": "MembershipJoinOut"
    },
+   "MessageErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "MessageErrorResponse"
+   },
+   "MessageOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "receiver_club_id": {
+      "type": "integer",
+      "title": "Receiver Club Id"
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id"
+     },
+     "sender_name": {
+      "type": "string",
+      "title": "Sender Name"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sent At"
+     },
+     "is_read": {
+      "type": "boolean",
+      "title": "Is Read"
+     },
+     "is_hidden": {
+      "type": "boolean",
+      "title": "Is Hidden",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "receiver_club_id",
+     "parent_id",
+     "sender_name",
+     "content",
+     "sent_at",
+     "is_read"
+    ],
+    "title": "MessageOut"
+   },
+   "MessagePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MessageOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     },
+     "unread": {
+      "type": "integer",
+      "title": "Unread"
+     },
+     "thread": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MessageOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size",
+     "unread",
+     "thread"
+    ],
+    "title": "MessagePage"
+   },
+   "MessageReportOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "message_id": {
+      "type": "integer",
+      "title": "Message Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "hidden",
+       "dismissed"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "message_id",
+     "status",
+     "reason",
+     "created_at",
+     "resolved_at"
+    ],
+    "title": "MessageReportOut",
+    "description": "Şikâyet özeti: mesaj içeriği yer almaz (ADR-013, veri minimizasyonu)."
+   },
+   "MessageReportPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MessageReportOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size"
+    ],
+    "title": "MessageReportPage"
+   },
+   "MessageReportResolve": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "hide",
+       "dismiss"
+      ],
+      "title": "Action",
+      "description": "hide: mesajı gizler ve aynı mesajdaki açık şikâyetleri kapatır; dismiss: yalnız bu şikâyeti kapatır."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "MessageReportResolve"
+   },
+   "MessageReportReviewOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "message_id": {
+      "type": "integer",
+      "title": "Message Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "hidden",
+       "dismissed"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     },
+     "message": {
+      "$ref": "#/components/schemas/ReportedMessageOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "message_id",
+     "status",
+     "reason",
+     "created_at",
+     "resolved_at",
+     "message"
+    ],
+    "title": "MessageReportReviewOut"
+   },
+   "MessageReportWrite": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "MessageReportWrite"
+   },
+   "MessageWrite": {
+    "properties": {
+     "content": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Content"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "MessageWrite"
+   },
+   "MonthlyTrend": {
+    "properties": {
+     "event_count": {
+      "type": "integer",
+      "title": "Event Count"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count"
+     },
+     "attended_count": {
+      "type": "integer",
+      "title": "Attended Count"
+     },
+     "completed_registered_count": {
+      "type": "integer",
+      "title": "Completed Registered Count"
+     },
+     "no_show_count": {
+      "type": "integer",
+      "title": "No Show Count"
+     },
+     "no_show_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "No Show Rate"
+     },
+     "month": {
+      "type": "string",
+      "title": "Month"
+     }
+    },
+    "type": "object",
+    "required": [
+     "event_count",
+     "registered_count",
+     "attended_count",
+     "completed_registered_count",
+     "no_show_count",
+     "no_show_rate",
+     "month"
+    ],
+    "title": "MonthlyTrend"
+   },
    "MyCoreApplicationOut": {
     "properties": {
      "id": {
@@ -6831,6 +12490,37 @@
      "size"
     ],
     "title": "Page"
+   },
+   "Page_BadgeOut_": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BadgeOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size"
+    ],
+    "title": "Page[BadgeOut]"
    },
    "Page_CertOut_": {
     "properties": {
@@ -7536,6 +13226,24 @@
     ],
     "title": "RatedEvent"
    },
+   "RatingBucket": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "count"
+    ],
+    "title": "RatingBucket"
+   },
    "RatingIn": {
     "properties": {
      "score": {
@@ -7752,6 +13460,46 @@
     },
     "type": "object",
     "title": "RejectIn"
+   },
+   "ReportedMessageOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "receiver_club_id": {
+      "type": "integer",
+      "title": "Receiver Club Id"
+     },
+     "sender_name": {
+      "type": "string",
+      "title": "Sender Name"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sent At"
+     },
+     "is_hidden": {
+      "type": "boolean",
+      "title": "Is Hidden"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "receiver_club_id",
+     "sender_name",
+     "content",
+     "sent_at",
+     "is_hidden"
+    ],
+    "title": "ReportedMessageOut",
+    "description": "İncelemede açılan tek içerik: şikâyet edilen mesaj. Konuşmanın geri kalanı açılmaz."
    },
    "Slide": {
     "properties": {
@@ -8389,6 +14137,24 @@
     ],
     "title": "VerifyOut"
    },
+   "VisitorCsrfOut": {
+    "properties": {
+     "csrf_token": {
+      "type": "string",
+      "title": "Csrf Token"
+     },
+     "expires_in": {
+      "type": "integer",
+      "title": "Expires In"
+     }
+    },
+    "type": "object",
+    "required": [
+     "csrf_token",
+     "expires_in"
+    ],
+    "title": "VisitorCsrfOut"
+   },
    "WaitOut": {
     "properties": {
      "position": {
@@ -8408,6 +14174,41 @@
      "position"
     ],
     "title": "WaitOut"
+   },
+   "WaitlistTotals": {
+    "properties": {
+     "waiting_count": {
+      "type": "integer",
+      "title": "Waiting Count"
+     },
+     "promoted_count": {
+      "type": "integer",
+      "title": "Promoted Count"
+     },
+     "left_count": {
+      "type": "integer",
+      "title": "Left Count"
+     },
+     "promotion_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promotion Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "waiting_count",
+     "promoted_count",
+     "left_count",
+     "promotion_rate"
+    ],
+    "title": "WaitlistTotals"
    },
    "ErrorResponse": {
     "description": "İstek doğrulama ve uygulama hatalarının ortak HTTP gövdesi.",
@@ -8440,6 +14241,30 @@
       "tokenUrl": "/api/v1/auth/token"
      }
     }
+   },
+   "SessionCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "access_token",
+    "description": "Giriş yanıtında ayarlanan HttpOnly oturum çerezi."
+   },
+   "SessionCsrfCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "csrf_token",
+    "description": "Oturum CSRF çerezi. Değeri X-CSRF-Token başlığıyla eşleşmelidir."
+   },
+   "CsrfHeader": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-CSRF-Token",
+    "description": "İlgili oturum veya sohbet ziyaretçi çerezindeki CSRF değerinin aynısı."
+   },
+   "VisitorChatCsrfCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "chat_csrf",
+    "description": "Sohbet CSRF ucunun verdiği imzalı ve süreli ziyaretçi çerezi."
    }
   }
  }

@@ -479,6 +479,23 @@ export interface paths {
         patch: operations["update_event_api_v1_events__event_id__patch"];
         trace?: never;
     };
+    "/api/v1/events/{event_id}/calendar.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Calendar */
+        get: operations["download_calendar_api_v1_events__event_id__calendar_ics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/{event_id}/approve": {
         parameters: {
             query?: never;
@@ -703,6 +720,23 @@ export interface paths {
         head?: never;
         /** Mark */
         patch: operations["mark_api_v1_events__event_id__attendance__student_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/students/me/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Badges */
+        get: operations["my_badges_api_v1_students_me_badges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/certificates/me": {
@@ -1196,6 +1230,228 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Message */
+        post: operations["send_message_api_v1_clubs__club_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Messages */
+        get: operations["list_messages_api_v1_messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply To Message */
+        post: operations["reply_to_message_api_v1_messages__message_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark Message Read */
+        patch: operations["mark_message_read_api_v1_messages__message_id__read_patch"];
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Message
+         * @description M13.2: konuşmanın tarafı karşı tarafın mesajını şikâyet eder (ADR-013).
+         */
+        post: operations["report_message_api_v1_messages__message_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Message Reports
+         * @description Şikâyet listesi; mesaj içeriği yer almaz.
+         */
+        get: operations["list_message_reports_api_v1_admin_message_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports/{report_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Message Report
+         * @description Şikâyet edilen mesajın içeriğini açar; erişim audit log'a yazılır.
+         */
+        post: operations["review_message_report_api_v1_admin_message_reports__report_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports/{report_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Message Report
+         * @description hide: mesajı gizler; dismiss: şikâyeti kapatır. İkisi de audit log'a yazılır.
+         */
+        post: operations["resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Club Analytics */
+        get: operations["get_club_analytics_api_v1_clubs__club_id__analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{club_id}/export/{kind}.{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Club Export */
+        get: operations["download_club_export_api_v1_clubs__club_id__export__kind___format__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/csrf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Visitor Csrf
+         * @description İzinli Origin başlığıyla sohbet ziyaretçisi için CSRF çerezi üretir.
+         */
+        post: operations["visitor_csrf_api_v1_chat_csrf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat
+         * @description İzinli Origin ve ilgili CSRF çerezi ile eşleşen başlığı ister.
+         */
+        post: operations["chat_api_v1_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1230,6 +1486,17 @@ export interface components {
             certificates: number;
             /** Recent Registrations */
             recent_registrations: components["schemas"]["RecentRegistration"][];
+        };
+        /**
+         * AnalyticsErrorResponse
+         * @description Analitik ucunun açık hata sözleşmesi.
+         */
+        AnalyticsErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
         };
         /** AnnouncementCreate */
         AnnouncementCreate: {
@@ -1415,6 +1682,22 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** BadgeOut */
+        BadgeOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Icon */
+            icon: string;
+            /**
+             * Awarded At
+             * Format: date-time
+             */
+            awarded_at: string;
+        };
         /** Body_token_api_v1_auth_token_post */
         Body_token_api_v1_auth_token_post: {
             /** Grant Type */
@@ -1454,6 +1737,17 @@ export interface components {
             /** File */
             file: string;
         };
+        /**
+         * CalendarErrorResponse
+         * @description Takvim indirme ucunun açık hata sözleşmesi.
+         */
+        CalendarErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
+        };
         /** CertOut */
         CertOut: {
             /** Code */
@@ -1468,10 +1762,61 @@ export interface components {
             /** Download Url */
             download_url: string;
         };
+        /**
+         * ChatErrorResponse
+         * @description Sohbet uçlarının açık hata sözleşmesi.
+         */
+        ChatErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
+        };
+        /** ChatIn */
+        ChatIn: {
+            /** Message */
+            message: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Reply */
+            reply: string;
+        };
         /** CheckInIn */
         CheckInIn: {
             /** Token */
             token: string;
+        };
+        /** ClubAnalytics */
+        ClubAnalytics: {
+            /** Event Count */
+            event_count: number;
+            /** Registered Count */
+            registered_count: number;
+            /** Attended Count */
+            attended_count: number;
+            /** Completed Registered Count */
+            completed_registered_count: number;
+            /** No Show Count */
+            no_show_count: number;
+            /** No Show Rate */
+            no_show_rate: number | null;
+            /** Club Id */
+            club_id: number;
+            /** Date From */
+            date_from: string | null;
+            /** Date To */
+            date_to: string | null;
+            /** Rating Count */
+            rating_count: number;
+            /** Average Rating */
+            average_rating: number | null;
+            /** Rating Distribution */
+            rating_distribution: components["schemas"]["RatingBucket"][];
+            /** Monthly Trend */
+            monthly_trend: components["schemas"]["MonthlyTrend"][];
+            waitlist: components["schemas"]["WaitlistTotals"];
         };
         /** ClubCreate */
         ClubCreate: {
@@ -1710,6 +2055,17 @@ export interface components {
              */
             confirm_conflict: boolean;
         };
+        /**
+         * ExportErrorResponse
+         * @description Dışa aktarma ucunun açık hata sözleşmesi.
+         */
+        ExportErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
+        };
         /** HomeCounts */
         HomeCounts: {
             /** Clubs */
@@ -1761,6 +2117,7 @@ export interface components {
              */
             applied_at: string;
         };
+        JsonValue: unknown;
         /** LoginIn */
         LoginIn: {
             /**
@@ -1857,6 +2214,149 @@ export interface components {
              */
             status: "approved";
         };
+        /** MessageErrorResponse */
+        MessageErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
+        };
+        /** MessageOut */
+        MessageOut: {
+            /** Id */
+            id: number;
+            /** Receiver Club Id */
+            receiver_club_id: number;
+            /** Parent Id */
+            parent_id: number | null;
+            /** Sender Name */
+            sender_name: string;
+            /** Content */
+            content: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Is Read */
+            is_read: boolean;
+            /**
+             * Is Hidden
+             * @default false
+             */
+            is_hidden: boolean;
+        };
+        /** MessagePage */
+        MessagePage: {
+            /** Items */
+            items: components["schemas"]["MessageOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+            /** Unread */
+            unread: number;
+            thread: components["schemas"]["MessageOut"] | null;
+        };
+        /**
+         * MessageReportOut
+         * @description Şikâyet özeti: mesaj içeriği yer almaz (ADR-013, veri minimizasyonu).
+         */
+        MessageReportOut: {
+            /** Id */
+            id: number;
+            /** Message Id */
+            message_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "hidden" | "dismissed";
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+        };
+        /** MessageReportPage */
+        MessageReportPage: {
+            /** Items */
+            items: components["schemas"]["MessageReportOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** MessageReportResolve */
+        MessageReportResolve: {
+            /**
+             * Action
+             * @description hide: mesajı gizler ve aynı mesajdaki açık şikâyetleri kapatır; dismiss: yalnız bu şikâyeti kapatır.
+             * @enum {string}
+             */
+            action: "hide" | "dismiss";
+        };
+        /** MessageReportReviewOut */
+        MessageReportReviewOut: {
+            /** Id */
+            id: number;
+            /** Message Id */
+            message_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "hidden" | "dismissed";
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+            message: components["schemas"]["ReportedMessageOut"];
+        };
+        /** MessageReportWrite */
+        MessageReportWrite: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
+        /** MessageWrite */
+        MessageWrite: {
+            /** Content */
+            content: string;
+        };
+        /** MonthlyTrend */
+        MonthlyTrend: {
+            /** Event Count */
+            event_count: number;
+            /** Registered Count */
+            registered_count: number;
+            /** Attended Count */
+            attended_count: number;
+            /** Completed Registered Count */
+            completed_registered_count: number;
+            /** No Show Count */
+            no_show_count: number;
+            /** No Show Rate */
+            no_show_rate: number | null;
+            /** Month */
+            month: string;
+        };
         /** MyCoreApplicationOut */
         MyCoreApplicationOut: {
             /** Id */
@@ -1931,6 +2431,17 @@ export interface components {
         Page: {
             /** Items */
             items: components["schemas"]["ClubOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[BadgeOut] */
+        Page_BadgeOut_: {
+            /** Items */
+            items: components["schemas"]["BadgeOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -2172,6 +2683,13 @@ export interface components {
             /** Rating Count */
             rating_count: number;
         };
+        /** RatingBucket */
+        RatingBucket: {
+            /** Score */
+            score: number;
+            /** Count */
+            count: number;
+        };
         /** RatingIn */
         RatingIn: {
             /** Score */
@@ -2266,6 +2784,27 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /**
+         * ReportedMessageOut
+         * @description İncelemede açılan tek içerik: şikâyet edilen mesaj. Konuşmanın geri kalanı açılmaz.
+         */
+        ReportedMessageOut: {
+            /** Id */
+            id: number;
+            /** Receiver Club Id */
+            receiver_club_id: number;
+            /** Sender Name */
+            sender_name: string;
+            /** Content */
+            content: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Is Hidden */
+            is_hidden: boolean;
         };
         /** Slide */
         Slide: {
@@ -2506,10 +3045,28 @@ export interface components {
              */
             event_date: string;
         };
+        /** VisitorCsrfOut */
+        VisitorCsrfOut: {
+            /** Csrf Token */
+            csrf_token: string;
+            /** Expires In */
+            expires_in: number;
+        };
         /** WaitOut */
         WaitOut: {
             /** Position */
             position: number | null;
+        };
+        /** WaitlistTotals */
+        WaitlistTotals: {
+            /** Waiting Count */
+            waiting_count: number;
+            /** Promoted Count */
+            promoted_count: number;
+            /** Left Count */
+            left_count: number;
+            /** Promotion Rate */
+            promotion_rate: number | null;
         };
         /**
          * ErrorResponse
@@ -2562,6 +3119,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     login_api_v1_auth_login_post: {
@@ -2586,9 +3154,29 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"];
                 };
             };
+            /** @description E-posta veya parola hatalı. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2613,6 +3201,17 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     me_api_v1_users_me_get: {
@@ -2633,6 +3232,26 @@ export interface operations {
                     "application/json": components["schemas"]["ProfileOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_me_api_v1_users_me_delete: {
@@ -2650,6 +3269,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -2675,9 +3323,38 @@ export interface operations {
                     "application/json": components["schemas"]["ProfileOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2706,16 +3383,38 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Mevcut parola hatalı */
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Mevcut parola veya CSRF doğrulaması başarısız. */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2755,6 +3454,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     password_reset_confirm_api_v1_auth_password_reset_confirm_post: {
@@ -2788,6 +3498,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     token_api_v1_auth_token_post: {
@@ -2812,9 +3533,29 @@ export interface operations {
                     "application/json": components["schemas"]["TokenOut"];
                 };
             };
+            /** @description E-posta veya parola hatalı. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2839,6 +3580,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -2878,6 +3630,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     create_club_api_v1_clubs_post: {
@@ -2902,9 +3665,38 @@ export interface operations {
                     "application/json": components["schemas"]["ClubOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2942,6 +3734,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_club_api_v1_clubs__club_id__delete: {
@@ -2962,9 +3765,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -2997,9 +3829,38 @@ export interface operations {
                     "application/json": components["schemas"]["ClubOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3028,9 +3889,38 @@ export interface operations {
                     "application/json": components["schemas"]["ClubOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3063,9 +3953,38 @@ export interface operations {
                     "application/json": components["schemas"]["ClubOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3098,9 +4017,38 @@ export interface operations {
                     "application/json": components["schemas"]["ClubOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3129,9 +4077,38 @@ export interface operations {
                     "application/json": components["schemas"]["MembershipJoinOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3158,9 +4135,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3192,9 +4198,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_MemberOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3222,9 +4257,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3257,9 +4321,38 @@ export interface operations {
                     "application/json": components["schemas"]["CoreApplicationOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3292,9 +4385,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_CoreApplicationOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3325,9 +4447,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_MyCoreApplicationOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3356,9 +4507,38 @@ export interface operations {
                     "application/json": components["schemas"]["CoreApplicationOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3387,9 +4567,38 @@ export interface operations {
                     "application/json": components["schemas"]["CoreApplicationOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3433,6 +4642,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     create_event_api_v1_events_post: {
@@ -3457,9 +4677,38 @@ export interface operations {
                     "application/json": components["schemas"]["EventOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3500,6 +4749,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_event_api_v1_events__event_id__get: {
@@ -3531,6 +4791,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_event_api_v1_events__event_id__delete: {
@@ -3551,9 +4822,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3586,9 +4886,94 @@ export interface operations {
                     "application/json": components["schemas"]["EventOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_calendar_api_v1_events__event_id__calendar_ics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Herkese açık etkinlik için iCalendar dosyası. */
+            200: {
+                headers: {
+                    /**
+                     * @description Etkinlik kimliğini içeren indirme adı.
+                     * @example attachment; filename="event-42.ics"
+                     */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                };
+            };
+            /** @description Herkese açık etkinlik bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3617,9 +5002,38 @@ export interface operations {
                     "application/json": components["schemas"]["EventOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3652,9 +5066,38 @@ export interface operations {
                     "application/json": components["schemas"]["EventOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3687,9 +5130,38 @@ export interface operations {
                     "application/json": components["schemas"]["AttendeePage"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3727,9 +5199,38 @@ export interface operations {
                     "application/json": components["schemas"]["RegOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3756,9 +5257,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3788,9 +5318,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_MyRegOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3819,9 +5378,38 @@ export interface operations {
                     "application/json": components["schemas"]["WaitOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3850,9 +5438,38 @@ export interface operations {
                     "application/json": components["schemas"]["WaitOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3879,9 +5496,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3919,6 +5565,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     open__api_v1_events__event_id__attendance_open_post: {
@@ -3941,9 +5598,38 @@ export interface operations {
                     "application/json": components["schemas"]["AttendanceOpenOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3972,9 +5658,38 @@ export interface operations {
                     "application/json": components["schemas"]["AttendanceCloseOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4003,9 +5718,38 @@ export interface operations {
                     "application/json": components["schemas"]["AttendanceTokenOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4038,9 +5782,38 @@ export interface operations {
                     "application/json": components["schemas"]["AttendanceMarkOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4074,9 +5847,99 @@ export interface operations {
                     "application/json": components["schemas"]["AttendanceMarkOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    my_badges_api_v1_students_me_badges_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BadgeOut_"];
+                };
+            };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4106,9 +5969,29 @@ export interface operations {
                     "application/json": components["schemas"]["Page_CertOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4146,6 +6029,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     pdf_api_v1_certificates__code__pdf_get: {
@@ -4173,9 +6067,38 @@ export interface operations {
                     "application/pdf": unknown;
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Sertifika bu kullanıcıya ait değil. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4216,6 +6139,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     post_api_v1_events__event_id__ratings_post: {
@@ -4242,9 +6176,38 @@ export interface operations {
                     "application/json": components["schemas"]["RatingOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4273,9 +6236,38 @@ export interface operations {
                     "application/json": components["schemas"]["RatingOut"] | null;
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4306,9 +6298,29 @@ export interface operations {
                     "application/json": components["schemas"]["NotifPage"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4337,9 +6349,38 @@ export interface operations {
                     "application/json": components["schemas"]["NotifOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4364,6 +6405,35 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_settings__api_v1_notifications_settings_get: {
@@ -4382,6 +6452,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Prefs"];
+                };
+            };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4408,9 +6498,38 @@ export interface operations {
                     "application/json": components["schemas"]["Prefs"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4453,6 +6572,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     create_api_v1_announcements_post: {
@@ -4477,9 +6607,38 @@ export interface operations {
                     "application/json": components["schemas"]["AnnouncementOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4517,6 +6676,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_api_v1_announcements__ann_id__delete: {
@@ -4537,9 +6707,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4572,9 +6771,38 @@ export interface operations {
                     "application/json": components["schemas"]["AnnouncementOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4607,9 +6835,38 @@ export interface operations {
                     "application/json": components["schemas"]["AnnouncementOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4636,6 +6893,17 @@ export interface operations {
                     "application/json": components["schemas"]["HomeStats"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     my_clubs_api_v1_students_me_clubs_get: {
@@ -4659,9 +6927,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_ClubOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4688,6 +6985,35 @@ export interface operations {
                     "application/json": components["schemas"]["AdminStats"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     pending_api_v1_admin_pending_get: {
@@ -4706,6 +7032,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingOut"];
+                };
+            };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4732,9 +7087,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4769,9 +7153,38 @@ export interface operations {
                     "application/json": components["schemas"]["AuditPage"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4802,9 +7215,38 @@ export interface operations {
                     "application/json": components["schemas"]["StudentPage"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4835,9 +7277,38 @@ export interface operations {
                     "application/json": components["schemas"]["StudentOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4866,9 +7337,38 @@ export interface operations {
                     "application/json": components["schemas"]["StudentOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4895,9 +7395,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4930,9 +7459,38 @@ export interface operations {
                     "application/json": components["schemas"]["StudentOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4973,6 +7531,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     create_api_v1_clubs__club_id__meetings_post: {
@@ -4999,9 +7568,38 @@ export interface operations {
                     "application/json": components["schemas"]["MeetingOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5028,9 +7626,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5063,9 +7690,38 @@ export interface operations {
                     "application/json": components["schemas"]["MeetingOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5107,6 +7763,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     create_api_v1_teams_post: {
@@ -5131,9 +7798,38 @@ export interface operations {
                     "application/json": components["schemas"]["TeamOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5171,6 +7867,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_api_v1_teams__team_id__delete: {
@@ -5191,9 +7898,38 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5226,9 +7962,38 @@ export interface operations {
                     "application/json": components["schemas"]["TeamJoinPendingOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5260,9 +8025,38 @@ export interface operations {
                     "application/json": components["schemas"]["Page_JoinRequestOut_"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Başvurulara yalnızca ekip sahibi erişebilir. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5291,9 +8085,38 @@ export interface operations {
                     "application/json": components["schemas"]["TeamJoinApprovedOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5322,6 +8145,24 @@ export interface operations {
                     "application/json": components["schemas"]["TeamJoinRejectedOut"];
                 };
             };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -5329,6 +8170,887 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    send_message_api_v1_clubs__club_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İstek kotası geçici olarak denetlenemiyor. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+        };
+    };
+    list_messages_api_v1_messages_get: {
+        parameters: {
+            query?: {
+                scope?: "sent" | "inbox";
+                thread_id?: number | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePage"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reply_to_message_api_v1_messages__message_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İstek kotası geçici olarak denetlenemiyor. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+        };
+    };
+    mark_message_read_api_v1_messages__message_id__read_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_message_api_v1_messages__message_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MessageReportWrite"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İşlem mevcut durumla çelişiyor. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İstek kotası geçici olarak denetlenemiyor. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+        };
+    };
+    list_message_reports_api_v1_admin_message_reports_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "hidden" | "dismissed") | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportPage"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_message_report_api_v1_admin_message_reports__report_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportReviewOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageReportResolve"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İşlem mevcut durumla çelişiyor. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_club_analytics_api_v1_clubs__club_id__analytics_get: {
+        parameters: {
+            query?: {
+                /** @description İlk etkinlik günü, dahil (Türkiye). */
+                date_from?: string | null;
+                /** @description Son etkinlik günü, dahil (Türkiye). */
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubAnalytics"];
+                };
+            };
+            /** @description Giriş gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Kulüp analitiğine erişim yok. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Kulüp bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_club_export_api_v1_clubs__club_id__export__kind___format__get: {
+        parameters: {
+            query?: {
+                /** @description Türkiye yerel başlangıç günü, dahil. */
+                date_from?: string | null;
+                /** @description Türkiye yerel bitiş günü, dahil. */
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+                kind: "members" | "registrations" | "attendance";
+                format: "csv" | "xlsx";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Kulüp raporu dosyası. */
+            200: {
+                headers: {
+                    /**
+                     * @description Kulüp kimliği, rapor türü ve biçimini içeren indirme adı.
+                     * @example attachment; filename="club-42-members.csv"
+                     */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Giriş gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
+                };
+            };
+            /** @description Kulüp raporuna erişim yok. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
+                };
+            };
+            /** @description Kulüp bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    visitor_csrf_api_v1_chat_csrf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitorCsrfOut"];
+                };
+            };
+            /** @description Köken veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    chat_api_v1_chat_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Tarayıcı isteğinde gereklidir. */
+                "X-CSRF-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Sunulan oturum geçersiz. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Köken veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description Sohbet veya kota geçici olarak kapalı. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatErrorResponse"];
                 };
             };
         };

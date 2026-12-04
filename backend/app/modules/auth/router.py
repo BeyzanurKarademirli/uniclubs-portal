@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import check_csrf, current_user, manager_club_id, oauth2
 from app.core.errors import AppError
+from app.core.openapi_security import BEARER, SESSION, SESSION_CSRF
 from app.core.ratelimit import limiter
 from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, set_access_cookie, set_csrf_cookie
 from app.modules.auth import repository as repo
@@ -63,7 +64,12 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     return service.register(db, data)
 
 
-@router.post("/auth/login", response_model=UserOut, dependencies=[Depends(limiter("login"))])
+@router.post(
+    "/auth/login",
+    response_model=UserOut,
+    dependencies=[Depends(limiter("login"))],
+    responses={401: {"description": "E-posta veya parola hatalı."}},
+)
 def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     user, token = service.authenticate(db, data.email, data.password, _client_ip(request))
     set_access_cookie(response, token)
@@ -71,7 +77,11 @@ def login(data: LoginIn, request: Request, response: Response, db: Session = Dep
     return user
 
 
-@router.post("/auth/logout", status_code=204)
+@router.post(
+    "/auth/logout",
+    status_code=204,
+    openapi_extra={"security": [BEARER, {**SESSION, **SESSION_CSRF}, {}]},
+)
 def logout(
     request: Request,
     response: Response,
@@ -124,7 +134,7 @@ def update_me(
 @router.post(
     "/users/me/password",
     status_code=204,
-    responses={403: {"description": "Mevcut parola hatalı"}},
+    responses={403: {"description": "Mevcut parola veya CSRF doğrulaması başarısız."}},
 )
 def change_password(
     data: PasswordChangeIn,
@@ -178,7 +188,10 @@ def password_reset_confirm(data: PasswordResetConfirmIn, db: Session = Depends(g
 @router.post(
     "/auth/token",
     include_in_schema=True,
-    responses={200: {"model": TokenOut}},
+    responses={
+        200: {"model": TokenOut},
+        401: {"description": "E-posta veya parola hatalı."},
+    },
     dependencies=[Depends(limiter("login"))],
 )
 def token(

@@ -1,4 +1,4 @@
-"""FastAPI'nin varsayılan 422 şemasını uygulamanın hata gövdesiyle eşler."""
+"""FastAPI'nin ürettiği güvenlik ve hata sözleşmelerini tamamlar."""
 
 from threading import Lock
 from typing import Any
@@ -8,6 +8,7 @@ from fastapi.openapi.utils import validation_error_definition, validation_error_
 from fastapi.routing import APIRoute, iter_route_contexts
 
 from app.core.errors import ErrorResponse
+from app.core.openapi_security import document_security
 
 _SCHEMA_PREFIX = "#/components/schemas/"
 _DEFAULT_422 = {
@@ -34,10 +35,10 @@ class ErrorContractFastAPI(FastAPI):
             cached = self.openapi_schema
             document = super().openapi()
             if document is not cached:
-                self._apply_error_contract(document)
+                self._apply_contracts(document)
             return document
 
-    def _apply_error_contract(self, document: dict[str, Any]) -> None:
+    def _apply_contracts(self, document: dict[str, Any]) -> None:
         references: list[dict[str, str]] = []
         for section, routes in (("paths", self.routes), ("webhooks", self.webhooks.routes)):
             # FastAPI'nin de kullandığı rota bağlamı iç içe router öneklerini ve yanıtlarını içerir.
@@ -48,21 +49,26 @@ class ErrorContractFastAPI(FastAPI):
                         operations[route.path_format, method.lower()] = route
 
             for (path, method), route in operations.items():
-                extra_responses = (route.openapi_extra or {}).get("responses", {})
+                extra = route.openapi_extra or {}
+                operation = document[section][path][method]
+                references.extend(
+                    document_security(document, operation, route.dependant, method, extra)
+                )
+                extra_responses = extra.get("responses", {})
                 if (
                     route.status_code == 422
                     or any(str(status) == "422" for status in route.responses)
                     or any(str(status) == "422" for status in extra_responses)
                 ):
                     continue
-                responses = document[section][path][method]["responses"]
+                responses = operation["responses"]
                 if responses.get("422") == _DEFAULT_422:
                     references.append(responses["422"]["content"]["application/json"]["schema"])
 
         if not references:
             return
 
-        schemas = document["components"]["schemas"]
+        schemas = document.setdefault("components", {}).setdefault("schemas", {})
         error_name = ErrorResponse.__name__
         error_schema = ErrorResponse.model_json_schema()
         # Mevcut bir bileşen aynı adı taşıyorsa onun şemasını ve referanslarını koru.
