@@ -39,6 +39,8 @@ def test_sliding_session_renews_cookie_near_expiry(client, db_session):
     assert r.status_code == 200
     assert "access_token=" in r.headers.get("set-cookie", "")
     assert "access_token=" in r.headers["set-cookie"] and old not in r.headers["set-cookie"]
+    # yenileme yanıtı tek Content-Length taşır (çift başlık vekilde 502 üretiyordu)
+    assert r.headers.get_list("content-length") == [str(len(r.content))]
 
 
 def test_logout_does_not_reissue_cookie(client, db_session):
