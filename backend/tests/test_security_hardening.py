@@ -75,7 +75,9 @@ def test_production_accepts_secure_config_and_dev_is_lenient():
     assert not Settings(_env_file=None).is_production  # geliştirmede varsayılanlar serbest
 
 
-def test_default_secret_key_logs_warning(caplog):
+def test_default_secret_key_logs_warning(caplog, monkeypatch):
+    # Geliştiricinin .env dosyasındaki gerçek anahtar testi etkilemesin (ortam .env'i ezer).
+    monkeypatch.setenv("SECRET_KEY", DEFAULT_SECRET_KEY)
     get_settings.cache_clear()
     try:
         with caplog.at_level(logging.WARNING, logger="uniclubs.config"):
