@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import Layout from "../components/Layout";
 import AttendancePage from "../pages/clubAdmin/AttendancePage";
+import ClubAnalyticsPage from "../pages/clubAdmin/ClubAnalyticsPage";
 import ClubAnnouncementsPage from "../pages/clubAdmin/ClubAnnouncementsPage";
 import ClubEventsPage from "../pages/clubAdmin/ClubEventsPage";
 import ClubMeetingsPage from "../pages/clubAdmin/ClubMeetingsPage";
@@ -92,7 +93,7 @@ export default function AppRoutes() {
           <Route path="announcements" element={<ClubAnnouncementsPage />} />
           <Route path="meetings" element={<ClubMeetingsPage />} />
           <Route path="messages" element={p("pages.clubAdminMessages", "M13")} />
-          <Route path="analytics" element={p("pages.clubAdminAnalytics", "M21, M23")} />
+          <Route path="analytics" element={<ClubAnalyticsPage />} />
         </Route>
 
         {/* Sistem paneli */}

@@ -310,7 +310,8 @@
       "events": "Events",
       "members": "Members",
       "announcements": "Announcements",
-      "meetings": "Meeting notes"
+      "meetings": "Meeting notes",
+      "analytics": "Analytics"
     },
     "noClubTitle": "No club assigned",
     "noClubText": "Your account isn't linked to a club yet. Please contact the system admin.",
@@ -419,6 +420,50 @@
       "created": "\"{{title}}\" was saved.",
       "updated": "\"{{title}}\" was updated.",
       "deleted": "\"{{title}}\" was deleted."
+    }
+  },
+  "analytics": {
+    "allTime": "All time",
+    "summary": "Club statistics",
+    "empty": "No events in this period.",
+    "showTable": "Show as table",
+    "kpi": {
+      "events": "Events",
+      "registered": "Registrations",
+      "attended": "Check-ins",
+      "noShowRate": "No-show rate",
+      "avgRating_one": "Average rating ({{count}} rating)",
+      "avgRating_other": "Average rating ({{count}} ratings)"
+    },
+    "trend": {
+      "title": "Registrations and check-ins by month",
+      "aria": "Bar chart of registrations and check-ins per month",
+      "registered": "Registered",
+      "attended": "Checked in",
+      "month": "Month",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events"
+    },
+    "ratings": {
+      "title": "Rating distribution",
+      "none": "No ratings yet.",
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars"
+    },
+    "waitlist": {
+      "title": "Waitlist",
+      "waiting": "Waiting now",
+      "promoted": "Moved to registered",
+      "left": "Left the waitlist",
+      "promotionRate": "Promotion rate"
+    },
+    "export": {
+      "title": "Download data",
+      "hint": "Uses the date range above. Files don't include email addresses or student IDs.",
+      "members": "Members",
+      "registrations": "Registrations",
+      "attendance": "Attendance",
+      "downloadLabel": "Download {{what}} as {{format}}"
     }
   },
   "apiErrors": {
