@@ -53,6 +53,7 @@ Durum **Proposed** kaldı; backend ekip kararıyla (önce mesaj ekranı, zaman k
 - Gizleme: içerik silinmez, `is_hidden` ile tüm yanıtlarda boş döner. Geri alma, bildirim ve itiraz bu dilimde yok.
 - Saklama: şikâyet kaydı mesajla birlikte silinir (mesajın 1 yıllık süresi).
 - Uçlar ve hata kodları: [ön yüz rehberi](../on-yuz-entegrasyon-rehberi.md). Migration `0007`.
+- Eşzamanlılık: karar (`resolve`) kilitleri her zaman kullanıcı → mesaj → şikâyetler (id sırasıyla) sırasıyla alır; aynı mesajın iki şikâyetine aynı anda verilen kararda ikinci istek bekler ve 409 `already_decided` alır, PostgreSQL deadlock'u (500) oluşmaz. PostgreSQL eşzamanlılık testi: `test_concurrent_decisions_on_one_message_do_not_deadlock`.
 
 ## Doğrulama ve kabul kriterleri
 

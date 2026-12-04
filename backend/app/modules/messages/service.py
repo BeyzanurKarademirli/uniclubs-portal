@@ -3,7 +3,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from fastapi import Request
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -234,6 +233,13 @@ def resolve(
 ) -> MessageReportOut:
     with _write_transaction(db):
         _lock_participants(db, admin)
+        # Kilit sırası her yazmada aynı: kullanıcılar → mesaj → şikâyetler (id sırasıyla).
+        # Önce şikâyet kilitlenirse aynı mesajın iki şikâyetine eşzamanlı karar
+        # PostgreSQL'de kilitlenmeye (deadlock) ve 500'e yol açar.
+        message_id = repo.report_message_id(db, report_id)
+        message = None if message_id is None else repo.locked_message(db, message_id)
+        if message is None:
+            raise _missing_report()
         row = repo.locked_report(db, report_id)
         if row is None:
             raise _missing_report()
@@ -241,14 +247,6 @@ def resolve(
             raise AppError(409, "already_decided", "Şikâyet zaten sonuçlandırıldı")
         now = utcnow()
         if action == "hide":
-            message = db.scalar(
-                select(Message)
-                .where(Message.id == row.message_id)
-                .with_for_update()
-                .execution_options(populate_existing=True)
-            )
-            if message is None:
-                raise _missing_report()
             message.is_hidden = True
             closed = repo.open_reports_of(db, message.id)
         else:

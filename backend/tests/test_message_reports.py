@@ -2,7 +2,12 @@
 """M13.2 şikâyet ve moderasyon (ADR-013): yalnız konuşma tarafları şikâyet eder, sistem
 yöneticisi yalnız şikâyet edilen mesajı görür, her erişim audit log'a içeriksiz yazılır."""
 
-from sqlalchemy import select
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from time import sleep
+
+import pytest
+from sqlalchemy import event, select
 
 from app.modules.audit.models import AuditLog
 from app.modules.messages.models import Message, MessageReport
@@ -11,6 +16,7 @@ from tests.test_messages import (  # noqa: F401  (pytest fikstürleri)
     MESSAGES,
     _headers,
     _list,
+    _messaging_app,
     _out,
     _reply,
     _send,
@@ -141,3 +147,100 @@ def test_reports_are_removed_with_retention_of_message(messaging, db_session, pa
     db_session.delete(db_session.get(Message, answer.id))
     db_session.commit()
     assert db_session.scalar(select(MessageReport.id)) is None
+
+
+@pytest.mark.concurrency
+@pytest.mark.parametrize("second", ["hide", "dismiss"])
+def test_concurrent_decisions_on_one_message_do_not_deadlock(concurrent_db, second):
+    """İki admin aynı mesajın iki şikâyetine aynı anda karar verir (ADR-013, M13.2).
+
+    Kilit sırası şikâyet → mesaj olsaydı PostgreSQL bir işlemi deadlock ile iptal eder ve
+    admin 500 görürdü. Sıra mesaj → şikâyetler olduğu için ikinci karar bekler, sonra
+    güncel durumu görür.
+    """
+    sessions = concurrent_db
+    engine = sessions.kw["bind"]
+    if engine.dialect.name != "postgresql":
+        pytest.skip("satır kilitleri yalnız PostgreSQL'de; SQLite tek yazıcıyla sıralar")
+    with sessions() as db:
+        sender = mk_student(db, "sender@x.edu")
+        manager = mk_student(db, "manager@x.edu", "club_manager")
+        first_admin = mk_student(db, "admin@x.edu", "admin")
+        second_admin = mk_student(db, "admin2@x.edu", "admin")
+        club = mk_club(db, manager=manager)
+
+    def database():
+        with sessions() as db:
+            yield db
+
+    with _messaging_app(database) as (client, _):
+        root = _out(_send(client, club, sender, SECRET))
+        answer = _out(_reply(client, root.id, manager, "Yanıt"))
+        by_sender = _report(client, answer.id, sender).json()
+        # Aynı mesaja ikinci şikâyet: konuşmanın tek öbür tarafı zaten şikâyet etti;
+        # hesabı silinmiş bir şikâyetçinin kaydı (reporter_id NULL) ikinciyi temsil eder.
+        with sessions() as db:
+            db.add(MessageReport(message_id=answer.id, reporter_id=None, status="open"))
+            db.commit()
+            ids = sorted(db.scalars(select(MessageReport.id)).all())
+        assert len(ids) == 2
+
+        first_connection: list[object] = []
+        first_locked, release_first = threading.Event(), threading.Event()
+        second_locking = threading.Event()
+
+        def is_first_report(statement, params):
+            values = params.values() if isinstance(params, dict) else params or ()
+            return "MESSAGE_REPORTS.ID =" in statement.upper() and ids[0] in values
+
+        def before_execute(conn, _cursor, statement, params, _context, _many):
+            if not first_connection and is_first_report(statement, params):
+                first_connection.append(conn.connection.dbapi_connection)
+            elif (
+                first_connection
+                and conn.connection.dbapi_connection is not first_connection[0]
+                and "FOR UPDATE" in statement.upper()
+            ):
+                second_locking.set()
+
+        def after_execute(conn, _cursor, statement, _params, _context, _many):
+            if (
+                first_connection
+                and conn.connection.dbapi_connection is first_connection[0]
+                and "FOR UPDATE" in statement.upper()
+                and not first_locked.is_set()
+            ):
+                first_locked.set()  # ilk satır kilidini tutarken bekle
+                if not release_first.wait(10):
+                    raise RuntimeError("fixture synchronization timed out")
+
+        def decide(report_id, admin, action):
+            return client.post(
+                f"{REPORTS}/{report_id}/resolve", headers=_headers(admin), json={"action": action}
+            )
+
+        event.listen(engine, "after_cursor_execute", after_execute)
+        event.listen(engine, "before_cursor_execute", before_execute)
+        try:
+            with ThreadPoolExecutor(max_workers=2) as workers:
+                first = workers.submit(decide, ids[0], first_admin, "hide")
+                try:
+                    assert first_locked.wait(5)
+                    later = workers.submit(decide, ids[1], second_admin, second)
+                    assert second_locking.wait(5)
+                    sleep(0.5)  # ikinci işlem kilit beklemesine girsin
+                finally:
+                    release_first.set()
+                responses = [first.result(timeout=15), later.result(timeout=15)]
+        finally:
+            event.remove(engine, "after_cursor_execute", after_execute)
+            event.remove(engine, "before_cursor_execute", before_execute)
+
+    assert [r.status_code for r in responses] == [200, 409], [r.text for r in responses]
+    assert responses[1].json()["code"] == "already_decided"
+    with sessions() as db:
+        reports = db.scalars(select(MessageReport).order_by(MessageReport.id)).all()
+        assert [row.status for row in reports] == ["hidden", "hidden"]
+        assert {row.resolved_by for row in reports} == {first_admin.id}
+        assert db.get(Message, answer.id).is_hidden is True
+        assert by_sender["id"] == ids[0]

@@ -178,6 +178,20 @@ def reports(status: str | None) -> Select[MessageReport]:
     return statement.order_by(MessageReport.created_at.desc(), MessageReport.id.desc())
 
 
+def report_message_id(db: Session, report_id: int) -> int | None:
+    """Şikâyetin mesajı, kilitsiz: kilit sırası mesaj → şikâyetler olsun diye önce okunur."""
+    return db.scalar(select(MessageReport.message_id).where(MessageReport.id == report_id))
+
+
+def locked_message(db: Session, message_id: int) -> Message | None:
+    return db.scalar(
+        select(Message)
+        .where(Message.id == message_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
 def locked_report(db: Session, report_id: int) -> MessageReport | None:
     return db.scalar(
         select(MessageReport)
