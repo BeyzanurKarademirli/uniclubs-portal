@@ -54,8 +54,10 @@ python -m cli.create_admin e-posta@firat.edu.tr "Parola123!"   # gerçek admin h
 
 Windows'ta kısa yol: `backend\calistir_windows.bat` dosyasına çift tıklayın (kurulum + migration + seed + sunucu).
 Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları ve bilinen sınırlar: `backend/NOTES.md`.
-Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir çalışır;
-ayrı bir zamanlayıcı gerekmez. Mimari kararlar: `docs/adr/`.
+Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir,
+etkinlik hatırlatmaları saatte bir, saklama temizliği (bildirim 90 gün, mesaj ve audit log 1 yıl) günde bir çalışır;
+ayrı bir zamanlayıcı gerekmez. `MAINTENANCE_INTERVAL_SECONDS=0` ile kapatılırsa `cli.maintenance`,
+`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır. Mimari kararlar: `docs/adr/`.
 
 **Ön yüz** (http://localhost:5173):
 

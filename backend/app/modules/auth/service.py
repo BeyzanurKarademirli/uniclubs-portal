@@ -268,6 +268,7 @@ def close_account(db: Session, user: User) -> None:
         purge_student_pdfs(db, st.id)
         st.full_name, st.student_id, st.email = "Silinmiş Kullanıcı", None, anon
         st.department, st.faculty, st.grade, st.year = "", "", None, None
+        repo.clear_rating_comments(db, st.id)  # serbest metin kişisel veri içerebilir; puan kalır
     repo.anonymize_messages(db, user.id)
     repo.delete_notifications(db, user.id)
     user.email, user.is_active = anon, False

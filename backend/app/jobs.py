@@ -14,6 +14,8 @@ durumlar burada, idempotent olarak veritabanına işlenir.
 
 Uygulama içinde `MAINTENANCE_INTERVAL_SECONDS` aralıkla çalışır; ayrıca cron ile
 `python -m cli.maintenance` olarak da çalıştırılabilir. Birden çok kez çalışması zararsızdır.
+Uygulama içi döngü ayrıca saatlik hatırlatma ve günlük saklama temizliğini çalıştırır
+(`app/periodic.py`); döngü kapalıysa bunlar için de cron gerekir.
 """
 
 import logging
@@ -30,6 +32,7 @@ from app.modules.certificates.repository import attended_student_ids
 from app.modules.events import repository as event_repo
 from app.modules.events.service import compute_status
 from app.modules.registrations.service import promote_open_seats, release_inactive
+from app.periodic import PeriodicTasks
 
 log = logging.getLogger("uniclubs.jobs")
 
@@ -133,6 +136,7 @@ class MaintenanceLoop:
         self._interval = interval
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="maintenance", daemon=True)
+        self._periodic = PeriodicTasks()
 
     def start(self) -> None:
         self._thread.start()
@@ -148,3 +152,8 @@ class MaintenanceLoop:
                     run_maintenance(db)
             except Exception:  # noqa: BLE001 — iş durmasın, hata loglansın
                 log.exception("Bakım işi başarısız")
+            try:
+                with self._factory() as db:
+                    self._periodic.run_due(db)
+            except Exception:  # noqa: BLE001
+                log.exception("Zamanlanmış görevler başarısız")

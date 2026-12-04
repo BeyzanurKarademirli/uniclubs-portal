@@ -167,13 +167,16 @@ def test_reminders_once_even_if_run_twice(db_session):
     assert db_session.query(Notification).filter_by(type="event_reminder").count() == 1
 
 
-def test_prune_old_read_notifications_only(db_session):
+def test_prune_notifications_after_90_days_read_or_unread(db_session):
+    """ADR-015 / KVKK envanteri: okunma durumundan bağımsız 90 gün; tam eşik dahil."""
     from datetime import UTC, datetime
 
     from cli import prune_notifications
 
     u = mk_student(db_session, "s@x.edu")
-    old = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=100)
+    now = datetime.now(UTC).replace(tzinfo=None)
+    day90 = timedelta(days=90)
+    old = now - timedelta(days=100)
     db_session.add_all(
         [
             Notification(
@@ -191,11 +194,21 @@ def test_prune_old_read_notifications_only(db_session):
                 created_at=old,
             ),
             Notification(user_id=u.id, type="event_reminder", title="yeni okunmuş", is_read=True),
+            Notification(
+                user_id=u.id, type="event_reminder", title="tam 90 gün", created_at=now - day90
+            ),
+            Notification(
+                user_id=u.id,
+                type="event_reminder",
+                title="89 gün",
+                created_at=now - day90 + timedelta(days=1),
+            ),
         ]
     )
     db_session.commit()
-    assert prune_notifications.run(db_session)["notifications"] == 1
-    assert {n.title for n in db_session.query(Notification)} == {"eski okunmamış", "yeni okunmuş"}
+    assert prune_notifications.run(db_session, now=now)["notifications"] == 3
+    assert {n.title for n in db_session.query(Notification)} == {"yeni okunmuş", "89 gün"}
+    assert prune_notifications.run(db_session, now=now)["notifications"] == 0  # tekrar güvenli
 
 
 def test_create_admin_cli(db_session):
@@ -225,6 +238,31 @@ def test_delete_account_anonymizes_and_certificate_stays_nameless(client, db_ses
         == "Silinmiş Kullanıcı"
     )
     assert db_session.get(Student, sid).email.endswith("@anon.invalid")
+
+
+def test_delete_account_clears_rating_comment_keeps_score(client, db_session):
+    """KVKK envanteri: serbest metin yorum hesapla birlikte silinir; puan analitik için kalır."""
+    from app.modules.events.models import EventRating
+
+    club = mk_club(db_session, "A", mk_student(db_session, "m@x.edu", "club_manager"))
+    ev = mk_event(db_session, club)
+    u = mk_student(db_session, "s@x.edu")
+    other = mk_student(db_session, "o@x.edu")
+    sid, oid = (
+        db_session.scalar(select(Student.id).where(Student.user_id == x.id)) for x in (u, other)
+    )
+    db_session.add_all(
+        [
+            EventRating(event_id=ev.id, student_id=sid, score=4, comment="Benim numaram 123"),
+            EventRating(event_id=ev.id, student_id=oid, score=5, comment="Güzeldi"),
+        ]
+    )
+    db_session.commit()
+    assert client.delete("/api/v1/users/me", headers=login(client, "s@x.edu")).status_code == 204
+    db_session.expire_all()
+    rows = {r.student_id: r for r in db_session.query(EventRating)}
+    assert (rows[sid].score, rows[sid].comment) == (4, "")
+    assert rows[oid].comment == "Güzeldi"
 
 
 def test_manager_and_admin_cannot_self_delete(client, db_session):

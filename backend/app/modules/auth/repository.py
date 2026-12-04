@@ -62,6 +62,12 @@ def anonymize_messages(db: Session, user_id: int) -> None:
     )
 
 
+def clear_rating_comments(db: Session, student_id: int) -> None:
+    from app.modules.events.models import EventRating
+
+    db.query(EventRating).filter(EventRating.student_id == student_id).update({"comment": ""})
+
+
 def delete_notifications(db: Session, user_id: int) -> None:
     from app.modules.notifications.models import Notification
 
