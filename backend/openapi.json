@@ -33,6 +33,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -74,6 +93,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "E-posta veya parola hatalı.",
       "content": {
@@ -108,6 +146,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      }
     },
     "security": [
@@ -141,6 +198,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Geçerli oturum gerekli.",
       "content": {
@@ -170,6 +246,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "401": {
       "description": "Geçerli oturum gerekli.",
@@ -226,6 +321,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -294,6 +408,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "403": {
       "description": "Mevcut parola veya CSRF doğrulaması başarısız.",
@@ -367,6 +500,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -404,6 +556,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -450,6 +621,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "E-posta veya parola hatalı.",
       "content": {
@@ -492,6 +682,25 @@
          },
          "type": "array",
          "title": "Response Categories Api V1 Clubs Categories Get"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -614,6 +823,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -659,6 +887,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -736,6 +983,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -794,6 +1060,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -862,6 +1147,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -933,6 +1237,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1017,6 +1340,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1106,6 +1448,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1180,6 +1541,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1246,6 +1626,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -1343,6 +1742,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1420,6 +1838,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -1501,6 +1938,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/CoreApplicationOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1618,6 +2074,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1722,6 +2197,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1796,6 +2290,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -1866,6 +2379,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/CoreApplicationOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2020,6 +2552,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2065,6 +2616,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2181,6 +2751,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2230,6 +2819,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2292,6 +2900,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2360,6 +2987,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -2435,6 +3081,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "404": {
       "description": "Herkese açık etkinlik bulunamadı.",
       "content": {
@@ -2495,6 +3160,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2583,6 +3267,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2653,6 +3356,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/RegOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2779,6 +3501,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -2845,6 +3586,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -2931,6 +3691,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3005,6 +3784,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3071,6 +3869,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -3142,6 +3959,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3202,6 +4038,25 @@
        "image/png": {}
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3252,6 +4107,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceOpenOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3330,6 +4204,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3398,6 +4291,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceTokenOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3482,6 +4394,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceMarkOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3581,6 +4512,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3662,6 +4612,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Page_BadgeOut_"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3751,6 +4720,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -3800,6 +4788,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/VerifyOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3857,6 +4864,25 @@
          "type": "string"
         },
         "example": "attachment; filename=\"sertifika-01234567.pdf\""
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
        }
       }
      },
@@ -3940,6 +4966,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/RatingOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4030,6 +5075,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4087,6 +5151,25 @@
           }
          ],
          "title": "Response Mine Api V1 Events  Event Id  Ratings Me Get"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4186,6 +5269,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4250,6 +5352,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4293,6 +5414,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "401": {
       "description": "Geçerli oturum gerekli.",
@@ -4345,6 +5485,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Geçerli oturum gerekli.",
       "content": {
@@ -4388,6 +5547,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Prefs"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4540,6 +5718,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4585,6 +5782,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AnnouncementOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4662,6 +5878,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4720,6 +5955,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AnnouncementOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4788,6 +6042,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -4873,6 +6146,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -4920,6 +6212,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/HomeStats"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4979,6 +6290,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -5030,6 +6360,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Geçerli oturum gerekli.",
       "content": {
@@ -5075,6 +6424,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PendingOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5160,6 +6528,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -5332,6 +6719,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -5434,6 +6840,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -5499,6 +6924,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StudentOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5571,6 +7015,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StudentOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5657,6 +7120,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -5721,6 +7203,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -5819,6 +7320,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -5877,6 +7397,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MeetingOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5965,6 +7504,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -6029,6 +7587,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -6171,6 +7748,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -6216,6 +7812,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6293,6 +7908,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -6337,6 +7971,25 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -6418,6 +8071,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamJoinPendingOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6518,6 +8190,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "403": {
       "description": "Başvurulara yalnızca ekip sahibi erişebilir.",
       "content": {
@@ -6592,6 +8283,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -6662,6 +8372,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamJoinRejectedOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6750,6 +8479,16 @@
        }
       }
      },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
      "404": {
       "description": "Yetkili kapsamda kayıt bulunamadı.",
       "content": {
@@ -6791,16 +8530,6 @@
         }
        }
       },
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/MessageErrorResponse"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "İstek kotası geçici olarak denetlenemiyor.",
       "content": {
        "application/json": {
         "schema": {
@@ -6906,6 +8635,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Geçerli bir oturum gerekli.",
       "content": {
@@ -6990,6 +8738,16 @@
        }
       }
      },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
      "404": {
       "description": "Yetkili kapsamda kayıt bulunamadı.",
       "content": {
@@ -7031,16 +8789,6 @@
         }
        }
       },
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/MessageErrorResponse"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "İstek kotası geçici olarak denetlenemiyor.",
       "content": {
        "application/json": {
         "schema": {
@@ -7099,6 +8847,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7219,6 +8986,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubAnalytics"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7386,6 +9172,25 @@
        }
       }
      },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Giriş gerekli.",
       "content": {
@@ -7444,6 +9249,25 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/VisitorCsrfOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7526,6 +9350,16 @@
        }
       }
      },
+     "503": {
+      "description": "Sohbet veya kota geçici olarak kapalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Sunulan oturum geçersiz.",
       "content": {
@@ -7557,16 +9391,6 @@
         }
        }
       },
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChatErrorResponse"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "Sohbet veya kota geçici olarak kapalı.",
       "content": {
        "application/json": {
         "schema": {

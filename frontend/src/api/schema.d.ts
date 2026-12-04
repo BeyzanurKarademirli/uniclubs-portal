@@ -2939,6 +2939,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     login_api_v1_auth_login_post: {
@@ -2981,6 +2992,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     logout_api_v1_auth_logout_post: {
@@ -2998,6 +3020,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
         };
     };
@@ -3022,6 +3055,17 @@ export interface operations {
             /** @description Geçerli oturum gerekli. */
             401: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3058,6 +3102,17 @@ export interface operations {
             /** @description Yetki veya CSRF doğrulaması başarısız. */
             403: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3115,6 +3170,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     change_password_api_v1_users_me_password_post: {
@@ -3164,6 +3230,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     password_reset_request_api_v1_auth_password_reset_request_post: {
@@ -3197,6 +3274,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     password_reset_confirm_api_v1_auth_password_reset_confirm_post: {
@@ -3224,6 +3312,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3272,6 +3371,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     categories_api_v1_clubs_categories_get: {
@@ -3290,6 +3400,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -3323,6 +3444,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3380,6 +3512,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_club_api_v1_clubs__club_id__get: {
@@ -3405,6 +3548,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3452,6 +3606,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3511,6 +3676,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     approve_club_api_v1_clubs__club_id__approve_post: {
@@ -3554,6 +3730,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3613,6 +3800,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     assign_manager_api_v1_clubs__club_id__manager_patch: {
@@ -3660,6 +3858,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3715,6 +3924,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     leave_api_v1_clubs__club_id__membership_delete: {
@@ -3756,6 +3976,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3814,6 +4045,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     remove_api_v1_clubs__club_id__members__student_id__delete: {
@@ -3856,6 +4098,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -3915,6 +4168,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     core_list_api_v1_clubs__club_id__core_team_applications_get: {
@@ -3962,6 +4226,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4019,6 +4294,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     core_approve_api_v1_core_team__app_id__approve_post: {
@@ -4062,6 +4348,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4117,6 +4414,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list_events_api_v1_events_get: {
@@ -4148,6 +4456,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4205,6 +4524,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     archive_api_v1_events_archive_get: {
@@ -4239,6 +4569,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_event_api_v1_events__event_id__get: {
@@ -4264,6 +4605,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4311,6 +4663,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4370,6 +4733,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     download_calendar_api_v1_events__event_id__calendar_ics_get: {
@@ -4409,6 +4783,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4458,6 +4843,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4517,6 +4913,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     attendees_api_v1_events__event_id__registrations_get: {
@@ -4564,6 +4971,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4628,6 +5046,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     cancel_api_v1_events__event_id__registrations_me_delete: {
@@ -4669,6 +5098,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4725,6 +5165,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     join_wait_api_v1_events__event_id__waitlist_post: {
@@ -4768,6 +5219,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4823,6 +5285,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     leave_wait_api_v1_events__event_id__waitlist_me_delete: {
@@ -4870,6 +5343,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     registration_qr_api_v1_events__event_id__qr_png_get: {
@@ -4895,6 +5379,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -4950,6 +5445,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     close_api_v1_events__event_id__attendance_close_post: {
@@ -4993,6 +5499,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5048,6 +5565,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     check_in_api_v1_events__event_id__check_in_post: {
@@ -5095,6 +5623,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5155,6 +5694,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     my_badges_api_v1_students_me_badges_get: {
@@ -5205,6 +5755,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     mine_api_v1_certificates_me_get: {
@@ -5246,6 +5807,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     verify_api_v1_certificates_verify__code__get: {
@@ -5271,6 +5843,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5331,6 +5914,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_api_v1_events__event_id__ratings_get: {
@@ -5359,6 +5953,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5418,6 +6023,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     mine_api_v1_events__event_id__ratings_me_get: {
@@ -5467,6 +6083,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list__api_v1_notifications_get: {
@@ -5503,6 +6130,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5558,6 +6196,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     read_all_api_v1_notifications_read_all_post: {
@@ -5594,6 +6243,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_settings__api_v1_notifications_settings_get: {
@@ -5617,6 +6277,17 @@ export interface operations {
             /** @description Geçerli oturum gerekli. */
             401: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5674,6 +6345,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list__api_v1_announcements_get: {
@@ -5704,6 +6386,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5761,6 +6454,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_api_v1_announcements__ann_id__get: {
@@ -5786,6 +6490,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5833,6 +6548,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5892,6 +6618,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     upload_image_api_v1_announcements__ann_id__image_post: {
@@ -5945,6 +6682,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     home_api_v1_stats_home_get: {
@@ -5963,6 +6711,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HomeStats"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -6015,6 +6774,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     stats_api_v1_admin_stats_get: {
@@ -6053,6 +6823,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     pending_api_v1_admin_pending_get: {
@@ -6085,6 +6866,17 @@ export interface operations {
             /** @description Yetki veya CSRF doğrulaması başarısız. */
             403: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6136,6 +6928,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6197,6 +7000,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list_students_api_v1_students_get: {
@@ -6242,6 +7056,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6299,6 +7124,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_student_api_v1_students__student_id__get: {
@@ -6348,6 +7184,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_student_api_v1_students__student_id__delete: {
@@ -6389,6 +7236,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6448,6 +7306,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list__api_v1_clubs__club_id__meetings_get: {
@@ -6476,6 +7345,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6535,6 +7415,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     delete_api_v1_meetings__meeting_id__delete: {
@@ -6576,6 +7467,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6635,6 +7537,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     list__api_v1_teams_get: {
@@ -6664,6 +7577,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6721,6 +7645,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_api_v1_teams__team_id__get: {
@@ -6746,6 +7681,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6793,6 +7739,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6852,6 +7809,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     requests__api_v1_teams__team_id__requests_get: {
@@ -6898,6 +7866,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6953,6 +7932,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     reject_api_v1_teams_requests__request_id__reject_post: {
@@ -6996,6 +7986,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7130,6 +8131,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7276,6 +8288,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_club_analytics_api_v1_clubs__club_id__analytics_get: {
@@ -7333,6 +8356,17 @@ export interface operations {
             /** @description Validation Error */
             422: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -7410,6 +8444,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     visitor_csrf_api_v1_chat_csrf_post: {
@@ -7437,6 +8482,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

@@ -10,6 +10,7 @@ yüzden 500'lerde güvenlik başlıkları ve CORS eksik kalıyordu. Burada:
   (`request.state.renew_token`) varsa erişim + CSRF çerezlerini birlikte yeniler.
 """
 
+import asyncio
 import logging
 
 from starlette.requests import Request
@@ -17,6 +18,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import get_settings
+from app.core.errors import ErrorResponse
 from app.core.security import CSRF_COOKIE, new_csrf_token, set_access_cookie, set_csrf_cookie
 
 log = logging.getLogger("uniclubs.errors")
@@ -53,6 +55,72 @@ class ErrorGuard:
             log.exception("Beklenmeyen hata: %s %s", scope.get("method"), scope.get("path"))
             body = {"code": "internal_error", "message": "Beklenmeyen hata", "details": None}
             await JSONResponse(body, 500)(scope, receive, send)
+
+
+class PostgreSQLAdmission:
+    """Limit database-backed API requests through response and dependency cleanup."""
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        prefix: str,
+        limit: int = 10,
+        max_requests: int = 128,
+        wait_seconds: float = 5.0,
+    ) -> None:
+        self.app = app
+        self.prefix = prefix
+        self._slots = asyncio.Semaphore(limit)
+        self._max_requests = max_requests
+        self._wait_seconds = wait_seconds
+        self._requests = 0
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["method"] == "OPTIONS":
+            await self.app(scope, receive, send)
+            return
+
+        path = scope["path"]
+        mounted = scope.get("root_path", "").rstrip("/") + self.prefix
+        if not any(
+            path == prefix or path.startswith(prefix + "/") for prefix in (self.prefix, mounted)
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        if self._requests >= self._max_requests:
+            await self._busy(scope, receive, send)
+            return
+
+        self._requests += 1
+        try:
+            try:
+                async with asyncio.timeout(self._wait_seconds):
+                    await self._slots.acquire()
+            except TimeoutError:
+                await self._busy(scope, receive, send)
+                return
+
+            try:
+                await self.app(scope, receive, send)
+            finally:
+                self._slots.release()
+        finally:
+            self._requests -= 1
+
+    @staticmethod
+    async def _busy(scope: Scope, receive: Receive, send: Send) -> None:
+        body = ErrorResponse(
+            code="internal_error",
+            message="Sunucu şu anda yoğun. Lütfen yeniden deneyin.",
+            details=None,
+        )
+        response = JSONResponse(
+            body.model_dump(),
+            status_code=503,
+            headers={"Retry-After": "1", "Cache-Control": "no-store"},
+        )
+        await response(scope, receive, send)
 
 
 class SessionAndHeaders:
