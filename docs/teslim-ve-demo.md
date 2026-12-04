@@ -29,6 +29,11 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 | UC-01–05, cihaz, erişilebilirlik | Codex kanıtı: iki PostgreSQL API provası ve 360/1280 px tarayıcı provası (UC-05 ekranı "Coming soon"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, Beyza'nın ekranları, nihai ekrandan iki tam prova (§19). |
 | Ekip ve teslim | Main güncel; açık iş Beyza'nın ekranları (PR #35 dahil). | Demo ortamı onayı, son sunum ve teslim. |
 
+## Bilinen sınırlar ve sıra
+
+- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed). Ekip kararı (4 Aralık 2026): önce Beyza mesaj ekranını (M13.1) yapar; zaman kalırsa moderasyon backend'i Dilara tarafından küçük ve testli bir PR ile eklenir, kalmazsa teslimde bilinen sınır olarak kalır. Temel mesaj gizliliği (M13.1) main'de çalışıyor.
+- **Aydınlatma metni:** ders projesi; veri sorumlusu proje ekibi ([kvkk-veri-envanteri.md](kvkk-veri-envanteri.md)).
+
 ## Demo akışı (UC-01–05)
 
 Demoda sentetik hesaplar (`python -m cli.seed`, parola `Demo1234!`), tek koltuklu onaylı bir etkinlik ve boş bir test takvimi kullanılır. Her prova ayrı veriyle başlar; kaynak SHA, ortam, cihaz ve sonuç kaydedilir.
