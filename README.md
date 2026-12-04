@@ -53,6 +53,12 @@ python -m cli.create_admin e-posta@firat.edu.tr "Parola123!"   # gerçek admin h
 ```
 
 Windows'ta kısa yol: `backend\calistir_windows.bat` dosyasına çift tıklayın (kurulum + migration + seed + sunucu).
+
+Windows'ta sık görülen sorunlar:
+
+- **Tarayıcıda `ERR_CONNECTION_REFUSED` ("localhost bağlanmayı reddetti"):** o portta çalışan sunucu yok. Backend, `calistir_windows.bat` penceresi açık kaldığı sürece; ön yüz, `npm run dev` çalıştırılan terminal (`frontend` klasöründe) açık kaldığı sürece çalışır. Pencerelerden biri kapandıysa yeniden başlatın; pencerede `[HATA]` satırı varsa son satırlarına bakın.
+- **Adres:** Vite yalnızca `localhost` üzerinde dinler. `http://localhost:5173` yazın; `127.0.0.1:5173` yanıt vermeyebilir.
+- **Sayfa açılıyor ama demo hesapla giriş olmuyor:** `backend\.env` içindeki `DATABASE_URL` eski veya dolu bir veritabanını gösteriyordur; seed dolu veritabanına yüklenmez. Eski satırı silmeden yorum yapıp `DATABASE_URL=sqlite:///./uniclubs.db` ekleyin, ardından `alembic upgrade head` ve `python -m cli.seed` çalıştırın.
 Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları ve bilinen sınırlar: `backend/NOTES.md`.
 Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir,
 etkinlik hatırlatmaları saatte bir, saklama temizliği (bildirim 90 gün, mesaj ve audit log 1 yıl) günde bir çalışır;
