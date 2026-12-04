@@ -133,7 +133,7 @@ def test_admission_timeout_uses_shared_error_without_blocking_health_or_cors(mon
             response = await http.get(f"{PREFIX}/test-hold", headers={"Origin": origin})
             assert response.status_code == 503
             assert response.json() == {
-                "code": "internal_error",
+                "code": "server_busy",
                 "message": "Sunucu şu anda yoğun. Lütfen yeniden deneyin.",
                 "details": None,
             }

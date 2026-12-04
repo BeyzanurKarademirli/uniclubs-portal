@@ -75,5 +75,5 @@ const badges = await api
 
 ## Genel
 
-- PostgreSQL kurulumunda sunucu yoğunsa herhangi bir API ucu 503 + `Retry-After` dönebilir (#42). Mevcut hata çevirisi yeterli; kullanıcıya "tekrar deneyin" göstermek yeterli.
+- PostgreSQL kurulumunda sunucu yoğunsa herhangi bir API ucu 503 `server_busy` + `Retry-After` dönebilir (#42). `api/client.ts > busyRetry` okuma isteklerini (GET/HEAD) Retry-After kadar (en çok 5 sn) bekleyip bir kez yeniden dener; yazma isteklerinde `apiErrors.server_busy` çevirisi gösterilir.
 - Her ekran için 320–375 px önce, 44 px dokunma alanı, `role="alert"` / `status` kuralları (CLAUDE.md) geçerli.

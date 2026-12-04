@@ -127,7 +127,7 @@ class PostgreSQLAdmission:
     @staticmethod
     async def _busy(scope: Scope, receive: Receive, send: Send) -> None:
         body = ErrorResponse(
-            code="internal_error",
+            code="server_busy",
             message="Sunucu şu anda yoğun. Lütfen yeniden deneyin.",
             details=None,
         )
