@@ -15,8 +15,11 @@ from app.core.permissions import authorize_club_manager
 from app.modules.attendance import repository as repo
 from app.modules.audit import service as audit
 from app.modules.auth.models import Student, User
+from app.modules.badges import service as badges
+from app.modules.certificates.repository import attended_student_ids
 from app.modules.events.models import Event, EventRegistration
 from app.modules.events.repository import club_is_public, has_participants
+from app.modules.events.repository import lock as lock_event
 from app.modules.events.service import now_tr, start_of
 
 CLOSE_GRACE_MIN = 60  # Q3: en geç bitişten 60 dk sonra kapanır
@@ -64,10 +67,10 @@ def registration_qr_png(db: Session, event_id: int) -> bytes:
     return _qr_png(event_id, get_settings().FRONTEND_URL)
 
 
-def _event(db: Session, event_id: int) -> Event:
+def _event(db: Session, event_id: int, *, lock: bool = False) -> Event:
     """Yoklama uçları için etkinlik: onaylı olmalı YA DA yeniden onaya düşmüş ama kayıtlısı/
     yoklaması/sertifikası olan etkinlik olmalı (B2); aksi halde yoklama yarıda kesilirdi."""
-    e = repo.get_event(db, event_id)
+    e = lock_event(db, event_id) if lock else repo.get_event(db, event_id)
     if not e or not (e.is_approved or has_participants(db, e.id)):
         raise AppError(404, "not_found", "Etkinlik bulunamadı")
     return e
@@ -83,7 +86,7 @@ def is_open(e: Event, now: datetime | None = None) -> bool:
 
 
 def open_attendance(db: Session, user: User, event_id: int, request: Request) -> Event:
-    e = _event(db, event_id)
+    e = _event(db, event_id, lock=True)
     authorize(db, user, e)
     now = now_tr()
     end = start_of(e) + timedelta(minutes=e.duration_minutes)
@@ -103,11 +106,12 @@ def open_attendance(db: Session, user: User, event_id: int, request: Request) ->
 def close_attendance(db: Session, user: User, event_id: int, request: Request) -> int:
     from app.modules.certificates.service import issue_for_event
 
-    e = _event(db, event_id)
+    e = _event(db, event_id, lock=True)
     authorize(db, user, e)
     e.attendance_open_until = None
     db.flush()
     n = issue_for_event(db, e)  # idempotent: yoklamalılara bir kez
+    badges.award_attendance(db, set(attended_student_ids(db, e.id)))
     audit.log(db, user, "attendance.close", "event", e.id, e.title, request, {"certificates": n})
     db.commit()
     return n
@@ -122,7 +126,7 @@ def current_token(db: Session, user: User, event_id: int) -> str:
 
 
 def check_in(db: Session, student: Student, event_id: int, token: str) -> EventRegistration:
-    e = _event(db, event_id)
+    e = _event(db, event_id, lock=True)
     if not verify_token(token, event_id):
         raise AppError(403, "invalid_token", "QR geçersiz veya süresi dolmuş")
     if not is_open(e):
@@ -132,7 +136,7 @@ def check_in(db: Session, student: Student, event_id: int, token: str) -> EventR
         raise AppError(403, "not_registered", "Bu etkinliğe kayıtlı değilsiniz")
     if not reg.attended:  # idempotent: ikinci okutmada attended_at değişmez
         reg.attended, reg.attended_at = True, utcnow()
-        db.commit()
+    db.commit()
     return reg
 
 
@@ -141,7 +145,7 @@ def manual_mark(
 ) -> EventRegistration:
     from app.modules.certificates.service import issue_one, revoke_one
 
-    e = _event(db, event_id)
+    e = _event(db, event_id, lock=True)
     authorize(db, user, e)
     if now_tr() < start_of(e):
         # başlamamış etkinlikte işaretleme sahte katılım ve erken sertifika üretirdi
@@ -164,6 +168,10 @@ def manual_mark(
         )
         if not is_open(e):  # yoklama kapalıysa sertifika durumu hemen eşitlenir
             db.flush()
-            (issue_one if attended else revoke_one)(db, e, student_id)
+            if attended:
+                issue_one(db, e, student_id)
+                badges.award_attendance(db, {student_id})
+            else:
+                revoke_one(db, e, student_id)
     db.commit()
     return reg

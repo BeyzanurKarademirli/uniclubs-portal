@@ -17,6 +17,7 @@ from app.modules.analytics.router import router as analytics_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.auth.router import router as auth_router
+from app.modules.badges.router import router as badges_router
 from app.modules.certificates.router import router as certificates_router
 from app.modules.chat.router import router as chat_router
 from app.modules.clubs.router import router as clubs_router
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
     api.include_router(events_router)
     api.include_router(registrations_router)
     api.include_router(attendance_router)
+    api.include_router(badges_router)
     api.include_router(certificates_router)
     api.include_router(ratings_router)
     api.include_router(notifications_router)

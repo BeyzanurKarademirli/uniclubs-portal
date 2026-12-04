@@ -722,6 +722,23 @@ export interface paths {
         patch: operations["mark_api_v1_events__event_id__attendance__student_id__patch"];
         trace?: never;
     };
+    "/api/v1/students/me/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Badges */
+        get: operations["my_badges_api_v1_students_me_badges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/certificates/me": {
         parameters: {
             query?: never;
@@ -1579,6 +1596,22 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** BadgeOut */
+        BadgeOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Icon */
+            icon: string;
+            /**
+             * Awarded At
+             * Format: date-time
+             */
+            awarded_at: string;
+        };
         /** Body_token_api_v1_auth_token_post */
         Body_token_api_v1_auth_token_post: {
             /** Grant Type */
@@ -2233,6 +2266,17 @@ export interface components {
         Page: {
             /** Items */
             items: components["schemas"]["ClubOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** Page[BadgeOut] */
+        Page_BadgeOut_: {
+            /** Items */
+            items: components["schemas"]["BadgeOut"][];
             /** Total */
             total: number;
             /** Page */
@@ -4444,6 +4488,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttendanceMarkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    my_badges_api_v1_students_me_badges_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BadgeOut_"];
                 };
             };
             /** @description Validation Error */
