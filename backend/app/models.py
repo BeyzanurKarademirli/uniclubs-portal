@@ -17,6 +17,6 @@ from app.modules.events.models import (  # noqa: F401
     EventWaitlist,
 )
 from app.modules.meetings.models import MeetingSummary  # noqa: F401
-from app.modules.messages.models import Message  # noqa: F401
+from app.modules.messages.models import Message, MessageReport  # noqa: F401
 from app.modules.notifications.models import Notification, NotificationPreference  # noqa: F401
 from app.modules.teams.models import ProjectTeam, TeamJoinRequest  # noqa: F401

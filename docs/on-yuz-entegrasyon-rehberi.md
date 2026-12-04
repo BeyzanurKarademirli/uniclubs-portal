@@ -1,4 +1,4 @@
-# Ön yüz entegrasyon rehberi (M13.1, M15, M18, M21, M22, M23)
+# Ön yüz entegrasyon rehberi (M13.1, M13.2, M15, M18, M21, M22, M23)
 
 Bu uçların backend'i `main`'de hazır, ekranları bekliyor. Tipler `frontend/src/api/schema.d.ts` içinde üretilmiş durumda; istekler mevcut `api/client.ts` (`openapi-fetch` + `unwrap()`) ile yapılır. Çerezli yazma isteklerine istemci `X-CSRF-Token`'ı zaten ekler. Tüm hatalar ortak `{code, message, details}` gövdesiyle gelir ve mevcut `apiErrors` çevirileri yeterlidir. Zaman damgaları saat dilimsiz UTC'dir: `utils/format.ts > parseUtc / formatDateTime / formatDate`.
 
@@ -7,6 +7,7 @@ Kaynak: Codex'in modül teslim notları (`Beyza-*-API.md`), `backend/openapi.jso
 | Modül | Uç | Rota / ekran | PR |
 |---|---|---|---|
 | M13.1 mesajlar | `POST /clubs/{club_id}/messages`, `GET /messages`, `POST /messages/{id}/reply`, `PATCH /messages/{id}/read` | `/messages`, `/club-admin/messages` | #34 |
+| M13.2 şikâyet ve moderasyon | `POST /messages/{id}/report`, `GET /admin/message-reports`, `POST /admin/message-reports/{id}/review`, `POST /admin/message-reports/{id}/resolve` | mesaj zincirinde "Şikâyet et", sistem panelinde şikâyet listesi | bu PR |
 | M15 sohbet | `POST /chat/csrf`, `POST /chat` | yüzen pencere | #39 |
 | M18 takvim | `GET /events/{event_id}/calendar.ics` | etkinlik detayı | #36 |
 | M21 analitik | `GET /clubs/{club_id}/analytics` | `/club-admin/analytics` | #37 |
@@ -17,7 +18,7 @@ Tüm yollar `/api/v1` önekiyle.
 
 ## M13.1 mesajlar
 
-- Gönderim ve yanıt gövdesi `{"content": "..."}`; kırpıldıktan sonra 1–1000 karakter. Yanıt 201 `MessageOut`: `id, receiver_club_id, parent_id (ana mesajda null), sender_name, content, sent_at, is_read`.
+- Gönderim ve yanıt gövdesi `{"content": "..."}`; kırpıldıktan sonra 1–1000 karakter. Yanıt 201 `MessageOut`: `id, receiver_club_id, parent_id (ana mesajda null), sender_name, content, sent_at, is_read, is_hidden`. `is_hidden: true` ise `content` boş gelir; ekran "Bu mesaj gizlendi" gösterir.
 - `GET /messages`: `scope=sent` (varsayılan, kendi başlattığı konuşmalar) veya `scope=inbox` (kulüp yöneticisinin gelen kutusu; sistem yöneticisi rolü tek başına açmaz). `page` (1), `size` (20, en çok 100). `thread_id={ana_id}` verilince `thread` ana mesajı, `items` yanıtları döner. `unread` sayfadan bağımsız okunmamış sayısıdır; GET okundu yapmaz.
 - Boş kutu: `{"items":[],"total":0,"page":1,"size":20,"unread":0,"thread":null}`.
 - Bildirim bağlantısı `/messages?t={ana_id}` → `scope=sent&thread_id=...` ile iste.
@@ -25,6 +26,15 @@ Tüm yollar `/api/v1` önekiyle.
 - Yönetici devrinde gelen kutusu yeni yöneticiye geçer.
 - Hatalar: 401 oturum akışı · 403 `csrf_failed` · 404 `not_found` (erişilemeyen konuşma için de; önceki metni temizle) · 422 alan hatası · 429 `rate_limit_exceeded` (5/dk, `Retry-After` kadar beklet) · 503 `rate_limiter_unavailable` (taslağı koru).
 - Ekran: etiketli textarea + karakter sayacı, istek sürerken gönder düğmesi kapalı, metin React metin düğümü olarak (HTML değil).
+
+## M13.2 şikâyet ve moderasyon
+
+Mesaj ekranı (M13.1) hazır olduktan sonra eklenir. Karar: [ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md).
+
+- **Şikâyet et** (öğrenci veya kulüp yöneticisi): `POST /messages/{id}/report`, gövde isteğe bağlı `{"reason": "..."}` (en çok 300 karakter). Yalnız konuşmanın tarafı, karşı tarafın mesajını şikâyet edebilir. 201 `MessageReportOut` (`id, message_id, status, reason, created_at, resolved_at`; içerik yok). Hatalar: 403 `forbidden` (kendi mesajı) · 404 `not_found` (görmediği mesaj) · 409 `duplicate_request` (aynı mesajı ikinci kez) · 429 `rate_limit_exceeded` (mesaj yazma kotası, 5/dk).
+- **Sistem paneli, şikâyet listesi** (admin): `GET /admin/message-reports?status=open|hidden|dismissed` (varsayılan `open`), sayfalı. Listede mesaj içeriği yok.
+- **İncele** (admin): `POST /admin/message-reports/{id}/review` yalnız şikâyet edilen mesajı (`message.content`, `sender_name`, `sent_at`) döndürür ve erişimi audit log'a yazar. POST olduğu için düğmeyle tetiklenmeli, sayfa açılışında otomatik çağrılmamalı.
+- **Sonuçlandır** (admin): `POST /admin/message-reports/{id}/resolve`, gövde `{"action": "hide"}` (mesajı gizler, aynı mesajdaki açık şikâyetleri kapatır) veya `{"action": "dismiss"}` (yalnız bu şikâyeti kapatır). 409 `already_decided` (zaten sonuçlanmış).
 
 ## M15 sohbet
 

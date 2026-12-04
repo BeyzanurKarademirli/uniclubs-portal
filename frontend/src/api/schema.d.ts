@@ -1298,6 +1298,86 @@ export interface paths {
         patch: operations["mark_message_read_api_v1_messages__message_id__read_patch"];
         trace?: never;
     };
+    "/api/v1/messages/{message_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Message
+         * @description M13.2: konuşmanın tarafı karşı tarafın mesajını şikâyet eder (ADR-013).
+         */
+        post: operations["report_message_api_v1_messages__message_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Message Reports
+         * @description Şikâyet listesi; mesaj içeriği yer almaz.
+         */
+        get: operations["list_message_reports_api_v1_admin_message_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports/{report_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Message Report
+         * @description Şikâyet edilen mesajın içeriğini açar; erişim audit log'a yazılır.
+         */
+        post: operations["review_message_report_api_v1_admin_message_reports__report_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-reports/{report_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Message Report
+         * @description hide: mesajı gizler; dismiss: şikâyeti kapatır. İkisi de audit log'a yazılır.
+         */
+        post: operations["resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clubs/{club_id}/analytics": {
         parameters: {
             query?: never;
@@ -2161,6 +2241,11 @@ export interface components {
             sent_at: string;
             /** Is Read */
             is_read: boolean;
+            /**
+             * Is Hidden
+             * @default false
+             */
+            is_hidden: boolean;
         };
         /** MessagePage */
         MessagePage: {
@@ -2175,6 +2260,80 @@ export interface components {
             /** Unread */
             unread: number;
             thread: components["schemas"]["MessageOut"] | null;
+        };
+        /**
+         * MessageReportOut
+         * @description Şikâyet özeti: mesaj içeriği yer almaz (ADR-013, veri minimizasyonu).
+         */
+        MessageReportOut: {
+            /** Id */
+            id: number;
+            /** Message Id */
+            message_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "hidden" | "dismissed";
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+        };
+        /** MessageReportPage */
+        MessageReportPage: {
+            /** Items */
+            items: components["schemas"]["MessageReportOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** MessageReportResolve */
+        MessageReportResolve: {
+            /**
+             * Action
+             * @description hide: mesajı gizler ve aynı mesajdaki açık şikâyetleri kapatır; dismiss: yalnız bu şikâyeti kapatır.
+             * @enum {string}
+             */
+            action: "hide" | "dismiss";
+        };
+        /** MessageReportReviewOut */
+        MessageReportReviewOut: {
+            /** Id */
+            id: number;
+            /** Message Id */
+            message_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "hidden" | "dismissed";
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+            message: components["schemas"]["ReportedMessageOut"];
+        };
+        /** MessageReportWrite */
+        MessageReportWrite: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** MessageWrite */
         MessageWrite: {
@@ -2625,6 +2784,27 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /**
+         * ReportedMessageOut
+         * @description İncelemede açılan tek içerik: şikâyet edilen mesaj. Konuşmanın geri kalanı açılmaz.
+         */
+        ReportedMessageOut: {
+            /** Id */
+            id: number;
+            /** Receiver Club Id */
+            receiver_club_id: number;
+            /** Sender Name */
+            sender_name: string;
+            /** Content */
+            content: string;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Is Hidden */
+            is_hidden: boolean;
         };
         /** Slide */
         Slide: {
@@ -8272,6 +8452,310 @@ export interface operations {
             };
             /** @description Yetkili kapsamda kayıt bulunamadı. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_message_api_v1_messages__message_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MessageReportWrite"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İşlem mevcut durumla çelişiyor. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description İstek kotası aşıldı. */
+            429: {
+                headers: {
+                    /** @description Bir sonraki denemeye kadar beklenmesi gereken saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İstek kotası geçici olarak denetlenemiyor. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+        };
+    };
+    list_message_reports_api_v1_admin_message_reports_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "hidden" | "dismissed") | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportPage"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_message_report_api_v1_admin_message_reports__report_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportReviewOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageReportResolve"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageReportOut"];
+                };
+            };
+            /** @description Geçerli bir oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Yetkili kapsamda kayıt bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description İşlem mevcut durumla çelişiyor. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

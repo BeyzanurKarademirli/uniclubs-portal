@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.pagination import PageParams, total_of
 from app.modules.auth.models import User
 from app.modules.clubs.models import Club
-from app.modules.messages.models import Message
+from app.modules.messages.models import Message, MessageReport
 
 
 def reserve_sqlite_writer(db: Session) -> None:
@@ -128,3 +128,71 @@ def add(
     db.add(message)
     db.flush()
     return message
+
+
+def visible_message(db: Session, user: User, message_id: int) -> Message | None:
+    """Kullanıcının konuşma tarafı olarak görebildiği mesaj (M13.2 şikâyeti için), kilitli."""
+    message = db.scalar(
+        select(Message)
+        .where(Message.id == message_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if message is None:
+        return None
+    if message.message_kind == "root" and message.parent_id is None:
+        root_id = message.id
+    elif message.message_kind == "reply" and message.parent_id is not None:
+        root_id = message.parent_id
+    else:
+        return None  # kökeni doğrulanamayan kayıt normal erişime girmez (ADR-013)
+    scopes = [sent(user.id)]
+    if user.role == "club_manager":
+        scopes.append(inbox(user.id))
+    for roots in scopes:
+        root = db.scalar(roots.where(Message.id == root_id))
+        if root is None:
+            continue
+        if message.id == root.id:
+            return message
+        if db.scalar(replies(roots, root).where(Message.id == message.id)) is not None:
+            return message
+    return None
+
+
+def has_report(db: Session, message_id: int, reporter_id: int) -> bool:
+    return (
+        db.scalar(
+            select(MessageReport.id).where(
+                MessageReport.message_id == message_id, MessageReport.reporter_id == reporter_id
+            )
+        )
+        is not None
+    )
+
+
+def reports(status: str | None) -> Select[MessageReport]:
+    statement = select(MessageReport)
+    if status is not None:
+        statement = statement.where(MessageReport.status == status)
+    return statement.order_by(MessageReport.created_at.desc(), MessageReport.id.desc())
+
+
+def locked_report(db: Session, report_id: int) -> MessageReport | None:
+    return db.scalar(
+        select(MessageReport)
+        .where(MessageReport.id == report_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
+def open_reports_of(db: Session, message_id: int) -> list[MessageReport]:
+    return list(
+        db.scalars(
+            select(MessageReport)
+            .where(MessageReport.message_id == message_id, MessageReport.status == "open")
+            .order_by(MessageReport.id)
+            .with_for_update()
+        )
+    )

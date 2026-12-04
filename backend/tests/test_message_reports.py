@@ -1,0 +1,143 @@
+# ruff: noqa: F811  (test_messages fikstürleri parametre adıyla kullanılır)
+"""M13.2 şikâyet ve moderasyon (ADR-013): yalnız konuşma tarafları şikâyet eder, sistem
+yöneticisi yalnız şikâyet edilen mesajı görür, her erişim audit log'a içeriksiz yazılır."""
+
+from sqlalchemy import select
+
+from app.modules.audit.models import AuditLog
+from app.modules.messages.models import Message, MessageReport
+from tests.conftest import mk_club, mk_student
+from tests.test_messages import (  # noqa: F401  (pytest fikstürleri)
+    MESSAGES,
+    _headers,
+    _list,
+    _out,
+    _reply,
+    _send,
+    messaging,
+    parties,
+)
+
+REPORTS = "/api/v1/admin/message-reports"
+SECRET = "Gizli içerik 4242"
+
+
+def _report(client, message_id, user, reason=None):
+    body = None if reason is None else {"reason": reason}
+    return client.post(f"{MESSAGES}/{message_id}/report", headers=_headers(user), json=body)
+
+
+def _conversation(client, parties):
+    root = _out(_send(client, parties.club, parties.sender, SECRET))
+    answer = _out(_reply(client, root.id, parties.manager, "Yönetici yanıtı " + SECRET))
+    return root, answer
+
+
+def test_parties_report_each_other_but_not_themselves_or_twice(messaging, db_session, parties):
+    client, _ = messaging
+    root, answer = _conversation(client, parties)
+
+    by_sender = _report(client, answer.id, parties.sender, "  hakaret  ")
+    assert by_sender.status_code == 201, by_sender.text
+    body = by_sender.json()
+    assert (body["message_id"], body["status"], body["reason"]) == (answer.id, "open", "hakaret")
+    assert "content" not in body
+    assert _report(client, root.id, parties.manager).status_code == 201
+
+    own = _report(client, root.id, parties.sender)
+    assert (own.status_code, own.json()["code"]) == (403, "forbidden")
+    again = _report(client, answer.id, parties.sender)
+    assert (again.status_code, again.json()["code"]) == (409, "duplicate_request")
+    assert _report(client, root.id, parties.sender, "x" * 301).status_code == 422
+
+
+def test_outsiders_cannot_report_or_list(messaging, db_session, parties):
+    client, _ = messaging
+    root, answer = _conversation(client, parties)
+    stranger = mk_student(db_session, "stranger@x.edu")
+    other_manager = mk_student(db_session, "other@x.edu", "club_manager")
+    mk_club(db_session, "Satranç", manager=other_manager)
+
+    for user in (stranger, other_manager):
+        for message_id in (root.id, answer.id):
+            response = _report(client, message_id, user)
+            assert (response.status_code, response.json()["code"]) == (404, "not_found")
+    assert _report(client, 999_999, parties.sender).status_code == 404
+    assert client.get(REPORTS, headers=_headers(parties.manager)).status_code == 403
+    assert db_session.scalar(select(MessageReport.id)) is None
+
+
+def test_admin_reviews_only_reported_message_and_hides_it(messaging, db_session, parties):
+    client, _ = messaging
+    admin = mk_student(db_session, "admin@x.edu", "admin")
+    root, answer = _conversation(client, parties)
+    first = _report(client, answer.id, parties.sender).json()
+
+    listed = client.get(REPORTS, headers=_headers(admin))
+    assert listed.status_code == 200
+    page = listed.json()
+    assert page["total"] == 1 and page["items"][0]["id"] == first["id"]
+    assert SECRET not in listed.text  # liste içerik göstermez
+
+    review = client.post(f"{REPORTS}/{first['id']}/review", headers=_headers(admin))
+    assert review.status_code == 200, review.text
+    opened = review.json()["message"]
+    assert opened["id"] == answer.id and SECRET in opened["content"]
+    assert root.content not in review.text.replace(opened["content"], "")  # bağlam açılmaz
+
+    hide = client.post(
+        f"{REPORTS}/{first['id']}/resolve", headers=_headers(admin), json={"action": "hide"}
+    )
+    assert hide.status_code == 200 and hide.json()["status"] == "hidden"
+    assert hide.json()["resolved_at"] is not None
+    again = client.post(
+        f"{REPORTS}/{first['id']}/resolve", headers=_headers(admin), json={"action": "dismiss"}
+    )
+    assert (again.status_code, again.json()["code"]) == (409, "already_decided")
+
+    thread = _list(client, parties.sender, thread_id=root.id).json()
+    hidden = next(item for item in thread["items"] if item["id"] == answer.id)
+    assert (hidden["is_hidden"], hidden["content"]) == (True, "")
+    assert thread["thread"]["is_hidden"] is False and thread["thread"]["content"] == SECRET
+    db_session.expire_all()
+    assert db_session.get(Message, answer.id).content.endswith(SECRET)  # silinmez, gizlenir
+
+    actions = db_session.scalars(select(AuditLog).order_by(AuditLog.id)).all()
+    names = [row.action for row in actions]
+    assert names[-3:] == ["message.report", "message_report.review", "message_report.hide"]
+    for row in actions:
+        assert SECRET not in f"{row.target_repr} {row.extra}"
+
+
+def test_hide_closes_all_open_reports_dismiss_closes_one(messaging, db_session, parties):
+    client, _ = messaging
+    admin = mk_student(db_session, "admin@x.edu", "admin")
+    root, answer = _conversation(client, parties)
+    on_root = _report(client, root.id, parties.manager).json()
+    on_answer = _report(client, answer.id, parties.sender).json()
+
+    dismissed = client.post(
+        f"{REPORTS}/{on_root['id']}/resolve", headers=_headers(admin), json={"action": "dismiss"}
+    )
+    assert dismissed.json()["status"] == "dismissed"
+    inbox = _list(client, parties.manager, scope="inbox").json()
+    assert inbox["items"][0]["content"] == SECRET  # reddedilen şikâyet mesajı gizlemez
+
+    open_only = client.get(REPORTS, headers=_headers(admin)).json()
+    assert [item["id"] for item in open_only["items"]] == [on_answer["id"]]
+    closed = client.get(REPORTS, headers=_headers(admin), params={"status": "dismissed"}).json()
+    assert [item["id"] for item in closed["items"]] == [on_root["id"]]
+    bad = client.post(
+        f"{REPORTS}/{on_answer['id']}/resolve", headers=_headers(admin), json={"action": "delete"}
+    )
+    assert bad.status_code == 422
+    assert client.post(f"{REPORTS}/999999/review", headers=_headers(admin)).status_code == 404
+
+
+def test_reports_are_removed_with_retention_of_message(messaging, db_session, parties):
+    client, _ = messaging
+    root, answer = _conversation(client, parties)
+    _report(client, answer.id, parties.sender)
+    db_session.delete(db_session.get(Message, answer.id))
+    db_session.commit()
+    assert db_session.scalar(select(MessageReport.id)) is None
