@@ -5,7 +5,9 @@ from collections.abc import Awaitable, Callable
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.core.config import get_settings
 from app.core.errors import AppError
+from app.modules.chat.groq import groq_reply
 from app.modules.chat.repository import PublicContext, public_context
 
 log = logging.getLogger("uniclubs.chat")
@@ -15,8 +17,8 @@ MAX_REPLY_CHARS = 1000
 
 
 def get_chat_provider() -> ChatProvider | None:
-    """Sahte sağlayıcı test ve entegrasyon uygulamasında dependency override ile verilir."""
-    return None
+    """`GROQ_API_KEY` varsa Groq, yoksa kapalı (503). Testler dependency override kullanır."""
+    return groq_reply if get_settings().GROQ_API_KEY.strip() else None
 
 
 def _unavailable() -> AppError:
