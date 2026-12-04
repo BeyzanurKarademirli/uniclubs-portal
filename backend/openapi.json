@@ -5364,6 +5364,123 @@
     }
    }
   },
+  "/api/v1/clubs/{club_id}/analytics": {
+   "get": {
+    "tags": [
+     "analytics"
+    ],
+    "summary": "Get Club Analytics",
+    "operationId": "get_club_analytics_api_v1_clubs__club_id__analytics_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "club_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Club Id"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "İlk etkinlik günü, dahil (Türkiye).",
+       "title": "Date From"
+      },
+      "description": "İlk etkinlik günü, dahil (Türkiye)."
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Son etkinlik günü, dahil (Türkiye).",
+       "title": "Date To"
+      },
+      "description": "Son etkinlik günü, dahil (Türkiye)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClubAnalytics"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Giriş gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Kulüp analitiğine erişim yok.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Kulüp bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyticsErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -5434,6 +5551,27 @@
      "recent_registrations"
     ],
     "title": "AdminStats"
+   },
+   "AnalyticsErrorResponse": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "details": {}
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "message",
+     "details"
+    ],
+    "title": "AnalyticsErrorResponse",
+    "description": "Analitik ucunun açık hata sözleşmesi."
    },
    "AnnouncementCreate": {
     "properties": {
@@ -6092,6 +6230,119 @@
      "token"
     ],
     "title": "CheckInIn"
+   },
+   "ClubAnalytics": {
+    "properties": {
+     "event_count": {
+      "type": "integer",
+      "title": "Event Count"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count"
+     },
+     "attended_count": {
+      "type": "integer",
+      "title": "Attended Count"
+     },
+     "completed_registered_count": {
+      "type": "integer",
+      "title": "Completed Registered Count"
+     },
+     "no_show_count": {
+      "type": "integer",
+      "title": "No Show Count"
+     },
+     "no_show_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "No Show Rate"
+     },
+     "club_id": {
+      "type": "integer",
+      "title": "Club Id"
+     },
+     "date_from": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date From"
+     },
+     "date_to": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date To"
+     },
+     "rating_count": {
+      "type": "integer",
+      "title": "Rating Count"
+     },
+     "average_rating": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Rating"
+     },
+     "rating_distribution": {
+      "items": {
+       "$ref": "#/components/schemas/RatingBucket"
+      },
+      "type": "array",
+      "title": "Rating Distribution"
+     },
+     "monthly_trend": {
+      "items": {
+       "$ref": "#/components/schemas/MonthlyTrend"
+      },
+      "type": "array",
+      "title": "Monthly Trend"
+     },
+     "waitlist": {
+      "$ref": "#/components/schemas/WaitlistTotals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "event_count",
+     "registered_count",
+     "attended_count",
+     "completed_registered_count",
+     "no_show_count",
+     "no_show_rate",
+     "club_id",
+     "date_from",
+     "date_to",
+     "rating_count",
+     "average_rating",
+     "rating_distribution",
+     "monthly_trend",
+     "waitlist"
+    ],
+    "title": "ClubAnalytics"
    },
    "ClubCreate": {
     "properties": {
@@ -7275,6 +7526,56 @@
     ],
     "title": "MessageWrite"
    },
+   "MonthlyTrend": {
+    "properties": {
+     "event_count": {
+      "type": "integer",
+      "title": "Event Count"
+     },
+     "registered_count": {
+      "type": "integer",
+      "title": "Registered Count"
+     },
+     "attended_count": {
+      "type": "integer",
+      "title": "Attended Count"
+     },
+     "completed_registered_count": {
+      "type": "integer",
+      "title": "Completed Registered Count"
+     },
+     "no_show_count": {
+      "type": "integer",
+      "title": "No Show Count"
+     },
+     "no_show_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "No Show Rate"
+     },
+     "month": {
+      "type": "string",
+      "title": "Month"
+     }
+    },
+    "type": "object",
+    "required": [
+     "event_count",
+     "registered_count",
+     "attended_count",
+     "completed_registered_count",
+     "no_show_count",
+     "no_show_rate",
+     "month"
+    ],
+    "title": "MonthlyTrend"
+   },
    "MyCoreApplicationOut": {
     "properties": {
      "id": {
@@ -8185,6 +8486,24 @@
     ],
     "title": "RatedEvent"
    },
+   "RatingBucket": {
+    "properties": {
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "count"
+    ],
+    "title": "RatingBucket"
+   },
    "RatingIn": {
     "properties": {
      "score": {
@@ -9057,6 +9376,41 @@
      "position"
     ],
     "title": "WaitOut"
+   },
+   "WaitlistTotals": {
+    "properties": {
+     "waiting_count": {
+      "type": "integer",
+      "title": "Waiting Count"
+     },
+     "promoted_count": {
+      "type": "integer",
+      "title": "Promoted Count"
+     },
+     "left_count": {
+      "type": "integer",
+      "title": "Left Count"
+     },
+     "promotion_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Promotion Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "waiting_count",
+     "promoted_count",
+     "left_count",
+     "promotion_rate"
+    ],
+    "title": "WaitlistTotals"
    },
    "ErrorResponse": {
     "description": "İstek doğrulama ve uygulama hatalarının ortak HTTP gövdesi.",

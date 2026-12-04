@@ -1281,6 +1281,23 @@ export interface paths {
         patch: operations["mark_message_read_api_v1_messages__message_id__read_patch"];
         trace?: never;
     };
+    "/api/v1/clubs/{club_id}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Club Analytics */
+        get: operations["get_club_analytics_api_v1_clubs__club_id__analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -1315,6 +1332,17 @@ export interface components {
             certificates: number;
             /** Recent Registrations */
             recent_registrations: components["schemas"]["RecentRegistration"][];
+        };
+        /**
+         * AnalyticsErrorResponse
+         * @description Analitik ucunun açık hata sözleşmesi.
+         */
+        AnalyticsErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            details: unknown;
         };
         /** AnnouncementCreate */
         AnnouncementCreate: {
@@ -1568,6 +1596,36 @@ export interface components {
         CheckInIn: {
             /** Token */
             token: string;
+        };
+        /** ClubAnalytics */
+        ClubAnalytics: {
+            /** Event Count */
+            event_count: number;
+            /** Registered Count */
+            registered_count: number;
+            /** Attended Count */
+            attended_count: number;
+            /** Completed Registered Count */
+            completed_registered_count: number;
+            /** No Show Count */
+            no_show_count: number;
+            /** No Show Rate */
+            no_show_rate: number | null;
+            /** Club Id */
+            club_id: number;
+            /** Date From */
+            date_from: string | null;
+            /** Date To */
+            date_to: string | null;
+            /** Rating Count */
+            rating_count: number;
+            /** Average Rating */
+            average_rating: number | null;
+            /** Rating Distribution */
+            rating_distribution: components["schemas"]["RatingBucket"][];
+            /** Monthly Trend */
+            monthly_trend: components["schemas"]["MonthlyTrend"][];
+            waitlist: components["schemas"]["WaitlistTotals"];
         };
         /** ClubCreate */
         ClubCreate: {
@@ -2001,6 +2059,23 @@ export interface components {
             /** Content */
             content: string;
         };
+        /** MonthlyTrend */
+        MonthlyTrend: {
+            /** Event Count */
+            event_count: number;
+            /** Registered Count */
+            registered_count: number;
+            /** Attended Count */
+            attended_count: number;
+            /** Completed Registered Count */
+            completed_registered_count: number;
+            /** No Show Count */
+            no_show_count: number;
+            /** No Show Rate */
+            no_show_rate: number | null;
+            /** Month */
+            month: string;
+        };
         /** MyCoreApplicationOut */
         MyCoreApplicationOut: {
             /** Id */
@@ -2315,6 +2390,13 @@ export interface components {
             average_rating: number;
             /** Rating Count */
             rating_count: number;
+        };
+        /** RatingBucket */
+        RatingBucket: {
+            /** Score */
+            score: number;
+            /** Count */
+            count: number;
         };
         /** RatingIn */
         RatingIn: {
@@ -2654,6 +2736,17 @@ export interface components {
         WaitOut: {
             /** Position */
             position: number | null;
+        };
+        /** WaitlistTotals */
+        WaitlistTotals: {
+            /** Waiting Count */
+            waiting_count: number;
+            /** Promoted Count */
+            promoted_count: number;
+            /** Left Count */
+            left_count: number;
+            /** Promotion Rate */
+            promotion_rate: number | null;
         };
         /**
          * ErrorResponse
@@ -5783,6 +5876,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MessageErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_club_analytics_api_v1_clubs__club_id__analytics_get: {
+        parameters: {
+            query?: {
+                /** @description İlk etkinlik günü, dahil (Türkiye). */
+                date_from?: string | null;
+                /** @description Son etkinlik günü, dahil (Türkiye). */
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                club_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubAnalytics"];
+                };
+            };
+            /** @description Giriş gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Kulüp analitiğine erişim yok. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
+                };
+            };
+            /** @description Kulüp bulunamadı. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsErrorResponse"];
                 };
             };
             /** @description Validation Error */

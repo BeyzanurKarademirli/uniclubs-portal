@@ -13,6 +13,7 @@ from app.core.middleware import ErrorGuard, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
 from app.core.rate_limit import register_rate_limits
 from app.modules.admin.router import router as admin_router
+from app.modules.analytics.router import router as analytics_router
 from app.modules.announcements.router import router as announcements_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.auth.router import router as auth_router
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
     api.include_router(meetings_router)
     api.include_router(teams_router)
     api.include_router(messages_router)
+    api.include_router(analytics_router)
     app.include_router(api)
     # yalnızca görseller sunulur; media/certificates dışarı açılmaz
     app.mount("/media/images", StaticFiles(directory=images_root()), name="images")
