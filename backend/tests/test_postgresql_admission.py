@@ -133,7 +133,7 @@ def test_admission_timeout_uses_shared_error_without_blocking_health_or_cors(mon
             response = await http.get(f"{PREFIX}/test-hold", headers={"Origin": origin})
             assert response.status_code == 503
             assert response.json() == {
-                "code": "internal_error",
+                "code": "server_busy",
                 "message": "Sunucu şu anda yoğun. Lütfen yeniden deneyin.",
                 "details": None,
             }
@@ -153,3 +153,61 @@ def test_admission_timeout_uses_shared_error_without_blocking_health_or_cors(mon
             assert (await active).status_code == 200
 
     asyncio.run(asyncio.wait_for(exercise(), timeout=3))
+
+
+def test_chat_and_uploads_do_not_hold_a_slot_while_waiting():
+    async def exercise():
+        entered = asyncio.Event()
+        finish = asyncio.Event()
+
+        async def upstream(scope, receive, send):
+            if scope["path"].endswith("/active"):
+                entered.set()
+                await finish.wait()
+            await JSONResponse({"ok": True})(scope, receive, send)
+
+        app = PostgreSQLAdmission(upstream, prefix=PREFIX, limit=1, max_requests=1)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+        ) as http:
+            active = asyncio.create_task(http.get(f"{PREFIX}/active"))
+            await entered.wait()
+            # kapı dolu: normal istek reddedilir, sohbet ve dosya yüklemesi kapıya girmez
+            assert (await http.get(f"{PREFIX}/clubs")).status_code == 503
+            assert (await http.post(f"{PREFIX}/chat", json={})).status_code == 200
+            upload = await http.post(
+                f"{PREFIX}/events/1/image", files={"file": ("a.png", b"x", "image/png")}
+            )
+            assert upload.status_code == 200
+            assert (await http.get(f"{PREFIX}/chatroom")).status_code == 503  # yalnız /chat
+            finish.set()
+            assert (await active).status_code == 200
+
+    asyncio.run(asyncio.wait_for(exercise(), timeout=3))
+
+
+def test_admission_and_pool_come_from_settings_and_must_fit(monkeypatch):
+    from app.core.config import Settings
+    from app.core.database import make_engine
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "API_DB_CONCURRENCY", 3)
+    monkeypatch.setattr(settings, "API_DB_QUEUE", 7)
+    monkeypatch.setattr(settings, "API_DB_WAIT_SECONDS", 0.5)
+    gate = PostgreSQLAdmission(None, prefix=PREFIX)
+    assert (gate._slots._value, gate._max_requests, gate._wait_seconds) == (3, 7, 0.5)
+
+    engine = make_engine("postgresql+psycopg://u@localhost/fixture")  # bağlanmaz
+    try:
+        assert engine.pool.size() == settings.DB_POOL_SIZE
+        assert engine.pool._max_overflow == settings.DB_MAX_OVERFLOW
+        assert engine.pool._pre_ping is True
+        assert engine.pool._recycle == settings.DB_POOL_RECYCLE_SECONDS
+    finally:
+        engine.dispose()
+
+    with pytest.raises(ValueError, match="havuzu"):
+        Settings(_env_file=None, API_DB_CONCURRENCY=11)  # 11 + 5 > 5 + 10
+    with pytest.raises(ValueError, match="en az 1"):
+        Settings(_env_file=None, API_DB_CONCURRENCY=0)
+    assert Settings(_env_file=None, DB_MAX_OVERFLOW=20, API_DB_CONCURRENCY=20).API_DB_CONCURRENCY

@@ -3,7 +3,12 @@
 from datetime import UTC, datetime, timedelta
 
 from app.modules.notifications.models import Notification
-from app.periodic import REMINDER_INTERVAL_SECONDS, RETENTION_INTERVAL_SECONDS, PeriodicTasks
+from app.periodic import (
+    FAILURE_RETRY_SECONDS,
+    REMINDER_INTERVAL_SECONDS,
+    RETENTION_INTERVAL_SECONDS,
+    PeriodicTasks,
+)
 from tests.conftest import mk_student
 
 
@@ -57,6 +62,21 @@ def test_failing_task_does_not_stop_others_and_waits_its_interval(db_session, mo
     clock.t += 60
     tasks.run_due(db_session)
     assert calls == ["reminders", "retention"]  # hata her turda tekrarlanmaz
+
+
+def test_failed_retention_retries_within_an_hour_not_a_day(db_session, monkeypatch):
+    calls: list[str] = []
+    _patch(monkeypatch, calls, fail="retention")
+    clock = Clock()
+    tasks = PeriodicTasks(clock)
+
+    assert tasks.run_due(db_session) == ["reminders"]
+    clock.t += FAILURE_RETRY_SECONDS - 1
+    tasks.run_due(db_session)
+    assert calls.count("retention") == 1
+    clock.t += 1
+    tasks.run_due(db_session)
+    assert calls.count("retention") == 2  # 24 saat değil, 1 saat sonra yeniden
 
 
 def test_real_retention_task_prunes_old_notifications(db_session):

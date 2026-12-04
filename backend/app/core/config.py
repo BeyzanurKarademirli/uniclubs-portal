@@ -70,6 +70,17 @@ class Settings(BaseSettings):
     # 60: kampüs ağında öğrenciler aynı NAT IP'sini paylaşır (QR yoklamada toplu giriş);
     # kaba kuvvete karşı asıl koruma e-posta + IP giriş kilididir.
     RATE_LIMIT_PER_MINUTE: int = 60
+    # PostgreSQL bağlantı havuzu ve API eşzamanlılık kapısı (#42). Kural: kapı limiti +
+    # DB_MAINTENANCE_RESERVE <= DB_POOL_SIZE + DB_MAX_OVERFLOW; dağıtımda ayrıca
+    # işçi sayısı × (DB_POOL_SIZE + DB_MAX_OVERFLOW) + migration/bakım <= max_connections.
+    DB_POOL_SIZE: int = 5
+    DB_MAX_OVERFLOW: int = 10
+    # Bulut PostgreSQL boşta bekleyen bağlantıyı keser: bu süreden eski bağlantı yenilenir (sn).
+    DB_POOL_RECYCLE_SECONDS: int = 1800
+    DB_MAINTENANCE_RESERVE: int = 5
+    API_DB_CONCURRENCY: int = 10
+    API_DB_QUEUE: int = 128
+    API_DB_WAIT_SECONDS: float = 5.0
 
     @field_validator("ENV", mode="before")
     @classmethod
@@ -91,6 +102,22 @@ class Settings(BaseSettings):
             if rest and rest != ":memory:" and not Path(rest).is_absolute():
                 return prefix + str((BACKEND_DIR / rest).resolve())
         return v
+
+    @model_validator(mode="after")
+    def _database_capacity(self) -> "Settings":
+        if min(self.DB_POOL_SIZE, self.API_DB_CONCURRENCY, self.API_DB_QUEUE) < 1:
+            raise ValueError("DB_POOL_SIZE, API_DB_CONCURRENCY ve API_DB_QUEUE en az 1 olmalı")
+        if min(self.DB_MAX_OVERFLOW, self.DB_MAINTENANCE_RESERVE) < 0:
+            raise ValueError("DB_MAX_OVERFLOW ve DB_MAINTENANCE_RESERVE negatif olamaz")
+        if self.API_DB_WAIT_SECONDS <= 0 or self.DB_POOL_RECYCLE_SECONDS <= 0:
+            raise ValueError("API_DB_WAIT_SECONDS ve DB_POOL_RECYCLE_SECONDS pozitif olmalı")
+        pool = self.DB_POOL_SIZE + self.DB_MAX_OVERFLOW
+        if self.API_DB_CONCURRENCY + self.DB_MAINTENANCE_RESERVE > pool:
+            raise ValueError(
+                f"API_DB_CONCURRENCY ({self.API_DB_CONCURRENCY}) + DB_MAINTENANCE_RESERVE "
+                f"({self.DB_MAINTENANCE_RESERVE}) havuzu ({pool}) aşıyor"
+            )
+        return self
 
     @model_validator(mode="after")
     def _production_rules(self) -> "Settings":

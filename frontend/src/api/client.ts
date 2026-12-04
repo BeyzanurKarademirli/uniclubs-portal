@@ -41,12 +41,39 @@ const sessionGuard: Middleware = {
   },
 };
 
+/** Retry-After için bekleme üst sınırı (ms): kullanıcı ekranı uzun süre boş beklemesin. */
+const MAX_RETRY_WAIT_MS = 5000;
+
+/**
+ * Sunucu yoğun (503 `server_busy` + Retry-After): yalnızca okuma isteği (GET/HEAD) bir kez,
+ * Retry-After kadar (en çok 5 sn) bekleyip yeniden denenir. Yazma istekleri tekrarlanmaz:
+ * kullanıcı hatayı görür ve kendisi yeniden dener. Yeniden deneme doğrudan `fetch` ile
+ * yapılır (ara katmanlardan geçmez), bu yüzden döngüye girmez; özel başlık eklenmez ki
+ * farklı kökenli kurulumda CORS ön kontrolü gerekmesin.
+ */
+export const busyRetry: Middleware = {
+  async onResponse({ request, response }) {
+    const retryAfter = Number(response.headers.get("Retry-After"));
+    if (
+      response.status !== 503 ||
+      !(retryAfter > 0) ||
+      !["GET", "HEAD"].includes(request.method)
+    ) {
+      return response;
+    }
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(retryAfter * 1000, MAX_RETRY_WAIT_MS)),
+    );
+    return fetch(new Request(request));
+  },
+};
+
 // Aynı köken: geliştirmede Vite proxy'si, demoda backend ön yüzü kendisi sunar.
 export const api = createClient<paths>({
   baseUrl: typeof window !== "undefined" ? window.location.origin : "",
   credentials: "include",
 });
-api.use(csrf, sessionGuard);
+api.use(csrf, sessionGuard, busyRetry);
 
 /** Backend hata gövdesi: {code, message, details}. */
 export class ApiError extends Error {

@@ -17,6 +17,9 @@ log = logging.getLogger("uniclubs.periodic")
 
 REMINDER_INTERVAL_SECONDS = 60 * 60
 RETENTION_INTERVAL_SECONDS = 24 * 60 * 60
+# Başarısız görev kendi aralığını (saklamada 24 saat) beklemez;
+# KVKK temizliği en çok bu kadar gecikir.
+FAILURE_RETRY_SECONDS = 60 * 60
 
 
 def _send_reminders(db: Session) -> None:
@@ -51,9 +54,11 @@ class PeriodicTasks:
             try:
                 task(db)
                 ran.append(name)
+                self._last[name] = now
             except Exception:  # noqa: BLE001 — bir görev diğerini ve bakım döngüsünü durdurmasın
                 db.rollback()
                 log.exception("Zamanlanmış görev başarısız: %s", name)
-            # Başarısız görev de sonraki aralığa kalır; her turda denemek günlüğü doldurur.
-            self._last[name] = now
+                # Her turda denemek günlüğü doldurur; aralığın tamamını beklemek de temizliği
+                # geciktirir. Başarısız görev FAILURE_RETRY_SECONDS sonra yeniden denenir.
+                self._last[name] = now - interval + min(interval, FAILURE_RETRY_SECONDS)
         return ran

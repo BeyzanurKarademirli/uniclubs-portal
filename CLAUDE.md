@@ -15,7 +15,7 @@ Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse kü
 
 - M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed** (backend uygulandı: şikâyet, admin incelemesi, gizleme). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
 - Herkese açık AI asistanı güvenliği **Proposed**. [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
-- Bildirim saklama politikası **Proposed**. [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
+- Bildirim saklama politikası **Accepted** (4 Aralık 2026, #46 ile uygulandı). [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
 
 ## Git ve PR kuralları
 - `main` korumalı: doğrudan push yok, PR zorunlu, CI (backend, backend-postgres, frontend, security) yeşil olmalı. **Onay zorunlu değil**; PR'ı açan kişi CI yeşil olunca kendisi merge eder.
@@ -89,7 +89,6 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 **Backend'de karar bekleyenler (Dilara / Meryem):**
 - M13.2 mesaj moderasyonu (ADR-013, Proposed): backend `main`'de; ekranı mesaj ekranından sonra (Beyza), uçlar [rehberde](docs/on-yuz-entegrasyon-rehberi.md)
 - M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
-- M20 ek bildirim saklama politikası (ADR-015, Proposed, Meryem)
 
 **Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın. Bakım döngüsü saatte bir hatırlatma ve günde bir saklama temizliği (bildirim 90 gün, mesaj/audit 1 yıl) çalıştırır (`app/periodic.py`, #46). KVKK envanteri: [docs/kvkk-veri-envanteri.md](docs/kvkk-veri-envanteri.md).
 

@@ -906,6 +906,19 @@ def test_drop_pdfs_tolerates_race_and_purges_tmp(db_session, tmp_path, monkeypat
     cert._drop_pdfs("YOK")  # olmayan dosya/dizin hata vermez
 
 
+def test_drop_pdfs_does_not_touch_codes_sharing_a_prefix(tmp_path, monkeypatch):
+    from app.core.config import get_settings
+    from app.modules.certificates import service as cert
+
+    monkeypatch.setattr(get_settings(), "MEDIA_DIR", str(tmp_path))
+    d = tmp_path / "certificates"
+    d.mkdir()
+    for name in ("DEMO-1-aa.pdf", "DEMO-10-bb.pdf", "DEMO-10-bb.cc.tmp"):
+        (d / name).write_bytes(b"x")
+    cert._drop_pdfs("DEMO-1", tmp=True)
+    assert sorted(p.name for p in d.iterdir()) == ["DEMO-10-bb.cc.tmp", "DEMO-10-bb.pdf"]
+
+
 def test_stale_tmp_purged_by_prune(tmp_path, monkeypatch):
     import os
 
@@ -931,7 +944,9 @@ def test_account_closure_removes_named_pdf_and_tmp(client, db_session, tmp_path,
     s = _cert_world(db_session)
     cert.get_pdf(db_session, s, "T1")
     d = tmp_path / "certificates"
-    (d / "T1.zzz.tmp").write_bytes(b"x")
+    (d / "T1-ab12.zzz.tmp").write_bytes(
+        b"x"
+    )  # _write_atomic adı: <kod>-<parmak izi>.<rastgele>.tmp
     h = login(client, "s@x.edu")
     assert client.delete("/api/v1/users/me", headers=h).status_code == 204
     assert list(d.iterdir()) == []

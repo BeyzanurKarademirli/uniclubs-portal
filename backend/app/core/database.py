@@ -20,6 +20,15 @@ def make_engine(url: str) -> Engine:
             from sqlalchemy.pool import StaticPool
 
             kwargs["poolclass"] = StaticPool
+    else:
+        s = get_settings()
+        kwargs.update(
+            pool_size=s.DB_POOL_SIZE,
+            max_overflow=s.DB_MAX_OVERFLOW,
+            # kopmuş bağlantı (bulutta boşta kesilen) isteğe 500 olarak yansımasın
+            pool_pre_ping=True,
+            pool_recycle=s.DB_POOL_RECYCLE_SECONDS,
+        )
     engine = create_engine(url, **kwargs)
     if url.startswith("sqlite"):
 

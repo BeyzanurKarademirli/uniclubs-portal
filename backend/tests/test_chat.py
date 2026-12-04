@@ -322,3 +322,19 @@ def test_chat_outage_preserves_registration_attendance_and_certificate(chat_app,
         certificate = client.get("/api/v1/certificates/me").json()["items"][0]
         pdf = client.get(certificate["download_url"])
         assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+
+
+def test_chat_releases_database_connection_before_waiting_for_provider(chat_app, db_session):
+    app, _ = chat_app
+    seen = []
+
+    async def provider(_message, context):
+        # Dış sağlayıcı beklenirken oturumun açık işlemi (ve havuz bağlantısı) kalmamalı.
+        seen.append(db_session.in_transaction())
+        return "yanıt"
+
+    app.dependency_overrides[service.get_chat_provider] = lambda: provider
+    with TestClient(app, base_url=ORIGIN) as client:
+        response = client.post(CHAT, headers=_visitor(client), json=MESSAGE)
+    assert response.status_code == 200, response.text
+    assert seen == [False]

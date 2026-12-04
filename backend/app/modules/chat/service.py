@@ -25,10 +25,20 @@ def _unavailable() -> AppError:
     return AppError(503, "internal_error", "Sohbet asistanı şu anda kullanılamıyor.")
 
 
+def _read_context(db: Session) -> PublicContext:
+    """Bağlamı okur ve salt okunur işlemi bitirip bağlantıyı havuza hemen geri verir: dış
+    sağlayıcı beklenirken (en çok PROVIDER_TIMEOUT_SECONDS) DB bağlantısı tutulmaz. Sohbet
+    hiçbir şey yazmaz; geri alma, istek sonundaki `get_db` kapanışıyla aynı etkidedir."""
+    try:
+        return public_context(db)
+    finally:
+        db.rollback()
+
+
 async def reply(db: Session, message: str, provider: ChatProvider | None) -> str:
     if provider is None:
         raise _unavailable()
-    context = await run_in_threadpool(public_context, db)
+    context = await run_in_threadpool(_read_context, db)
     try:
         answer = await wait_for(provider(message, context), timeout=PROVIDER_TIMEOUT_SECONDS)
     except Exception:

@@ -39,10 +39,15 @@ uvicorn app.main:app --reload
 vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
 (çok işçili kurulumda işçi başına sayılır).
 
-PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler. Aktif ve bekleyen isteklerin
-toplamı 128'e ulaştığında veya kuyrukta 5 saniye dolduğunda API `503` ve `Retry-After` döner.
-Sağlık uçları, statik dosyalar ve CORS ön kontrolü API kuyruğunun dışındadır. İşçi sayısını
-planlarken PostgreSQL bağlantı bütçesini ve bakım işlerini birlikte değerlendirin.
+PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler (`API_DB_CONCURRENCY`). Aktif ve
+bekleyen isteklerin toplamı 128'e (`API_DB_QUEUE`) ulaştığında veya kuyrukta 5 saniye
+(`API_DB_WAIT_SECONDS`) dolduğunda API `503` ve `Retry-After` döner. Sağlık uçları, statik dosyalar,
+CORS ön kontrolü, sohbet (dış sağlayıcıyı beklerken slot tutmaz) ve dosya yüklemeleri (gövde okunmadan
+slot alınmasın diye) kuyruğun dışındadır; onları havuz sınırlar. Havuz `DB_POOL_SIZE` + `DB_MAX_OVERFLOW`
+(5 + 10), kopuk bağlantı denetimi (`pool_pre_ping`) ve `DB_POOL_RECYCLE_SECONDS` (1800) ile yenileme açıktır.
+Uygulama açılışta `API_DB_CONCURRENCY + DB_MAINTENANCE_RESERVE <= DB_POOL_SIZE + DB_MAX_OVERFLOW`
+koşulunu denetler. Dağıtımda bağlantı bütçesi:
+**işçi sayısı × (DB_POOL_SIZE + DB_MAX_OVERFLOW) + migration/bakım bağlantıları <= PostgreSQL `max_connections`**.
 
 Veritabanı ve demo verisi (backend klasöründe, ilk kurulumda bir kez):
 

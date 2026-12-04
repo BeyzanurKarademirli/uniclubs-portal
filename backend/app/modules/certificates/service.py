@@ -66,7 +66,8 @@ def _drop_pdfs(code: str, keep: Path | None = None, *, tmp: bool = False) -> Non
     """`code`a ait PDF'leri siler (`keep` hariç). Eşzamanlı silmeye dayanıklıdır: dosya araya
     başka bir istekle silinmişse hata verilmez. `tmp=True` yarım kalmış `.tmp` artıklarını da
     siler (yalnızca hesap kapatma temizliği; yazan bir istekle çakışmamak için normal yolda yok)."""
-    patterns = [f"{code}*.pdf", *([f"{code}*.tmp"] if tmp else [])]
+    # `-` ayırıcısı: DEMO-1 kodu DEMO-10'un dosyalarını eşlemesin
+    patterns = [f"{code}-*.pdf", *([f"{code}-*.tmp"] if tmp else [])]
     for pattern in patterns:
         for f in _pdf_dir().glob(pattern):
             if f != keep:
@@ -243,8 +244,9 @@ def get_pdf(db: Session, user: User, code: str) -> bytes:
     path = _pdf_dir() / f"{code}-{_fingerprint(student, e, club)}.pdf"
     try:
         return path.read_bytes()  # içerik değişmedikçe statik dosya
-    except FileNotFoundError:
-        pass  # ilk indirme ya da eşzamanlı temizlik: yeniden üretilir
+    except (FileNotFoundError, PermissionError):
+        # ilk indirme, eşzamanlı temizlik ya da (Windows) o an yerine konan dosya: yeniden üretilir
+        pass
     data = _render(c, student, e, club)
     _write_atomic(path, data)
     _drop_pdfs(code, keep=path)  # eski içerikli kopyalar kalmaz

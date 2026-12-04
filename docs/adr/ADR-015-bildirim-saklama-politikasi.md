@@ -1,6 +1,6 @@
 # ADR-015: Bildirim saklama politikası
 
-- **Durum:** Önerildi (Proposed)
+- **Durum:** Kabul edildi (Accepted), 4 Aralık 2026, Meryem: uygulanan davranış NFR-15'e uygun (#46)
 - **Tarih:** 2026-12-01
 - **İlgili:** M20, FR-38–FR-40 (PDF §6, s. 12), NFR-15/17 (§7, s. 14),
   §11.5 (s. 23), §13 KVKK veri envanteri (s. 30), TC-19/20 (§15, s. 34),
@@ -51,6 +51,12 @@ kurumun veri sorumlusuyla gözden geçirilir.
   `(user_id, dedupe_key)` tekilliği ilgili satır silinince ortadan kalkar. Uzun süre ertelenen
   etkinlikler ve yeniden çalıştırmalar için FR-40 tekrarsızlığının hangi süre ve yöntemle
   korunacağı tasarım onayından önce belirlenir.
+- **Karar (4 Aralık 2026):** tekrar üretim sorunu kapanır. Hatırlatma yalnızca etkinlik
+  başlangıcından 23–25 saat önceki pencerede üretildiği için ([send_reminders](../../backend/cli/send_reminders.py)),
+  bildirim satırı 90 gün sonra silinse bile aynı etkinlik için yeniden üretilmez.
+- Uygulama (#46): bildirim 90 gün, mesaj ve audit log 1 yıl; uygulama içi bakım döngüsü günde bir
+  temizler, saatte bir hatırlatma üretir (`backend/app/periodic.py`). Başarısız temizlik 24 saat
+  değil 1 saat sonra yeniden denenir.
 
 ## Doğrulama ve kabul kriterleri
 
