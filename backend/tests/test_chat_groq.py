@@ -89,6 +89,30 @@ def test_request_shape_and_public_context_only(settings, monkeypatch):
     assert KEY not in json.dumps(payload)
 
 
+def test_context_marks_past_events_and_today():
+    """Canlı denemede geçmiş etkinlik "yaklaşan" sayıldı: bağlam bugünü ve durumu taşır."""
+    ctx = PublicContext(
+        clubs=(),
+        events=(
+            # Depo tarihe göre azalan sırada verir; bağlam kronolojik olmalı.
+            PublicEvent("Bahar Konseri", "K", date(2026, 12, 14), time(19, 0), "Amfi"),
+            PublicEvent("Bugünkü Sunum", "K", date(2026, 12, 5), time(15, 0), "B2"),
+            PublicEvent("Eski Atölye", "K", date(2026, 11, 28), time(14, 0), "A1"),
+        ),
+    )
+    system = groq.build_messages("Yaklaşan etkinlikler?", ctx, today=date(2026, 12, 5))[0][
+        "content"
+    ]
+    assert "Today (Europe/Istanbul): 2026-12-05" in system
+    assert "Eski Atölye | K | 2026-11-28 14:00 (Europe/Istanbul) | A1 (past)" in system
+    assert "Bugünkü Sunum" in system and "B2 (today)" in system
+    assert "Amfi (upcoming)" in system
+    assert "same language as the user's message" in system
+    assert "Join club" in system  # ürün rehberi ekrandaki düğme adlarıyla
+    assert system.index("Eski Atölye") < system.index("Bugünkü") < system.index("Bahar Konseri")
+    assert groq.FALLBACK_REPLY_TR in system
+
+
 def test_non_reasoning_model_has_no_reasoning_parameter(settings, monkeypatch):
     captured: list = []
     monkeypatch.setattr(settings, "GROQ_MODEL", "llama-3.3-70b-versatile")
