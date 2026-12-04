@@ -227,6 +227,11 @@ export default function ClubDetailPage() {
             {t("clubDetail.join")}
           </button>
         ) : null}
+        {user && (
+          <Link to={`/messages?club=${club.id}`} className="btn btn--ghost">
+            {t("clubDetail.message")}
+          </Link>
+        )}
         {website && (
           <a className="btn btn--ghost" href={website} target="_blank" rel="noopener noreferrer">
             {t("clubDetail.website")}

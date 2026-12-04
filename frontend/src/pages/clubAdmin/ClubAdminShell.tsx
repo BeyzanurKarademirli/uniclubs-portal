@@ -23,6 +23,7 @@ function ClubAdminNav() {
         { to: "/club-admin/members", label: t("clubAdmin.nav.members") },
         { to: "/club-admin/announcements", label: t("clubAdmin.nav.announcements") },
         { to: "/club-admin/meetings", label: t("clubAdmin.nav.meetings") },
+        { to: "/club-admin/messages", label: t("clubAdmin.nav.messages") },
         { to: "/club-admin/analytics", label: t("clubAdmin.nav.analytics") },
       ]}
     />
