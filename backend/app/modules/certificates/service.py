@@ -208,10 +208,28 @@ def _write_atomic(path: Path, data: bytes) -> None:
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
-        os.replace(tmp_name, path)
+        _replace(tmp_name, path)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
         raise
+
+
+def _replace(tmp_name: str, path: Path, attempts: int = 10) -> None:
+    """Windows'ta hedef o an başka bir istekçe açık veya yerine konuyorsa `os.replace`
+    PermissionError verir (POSIX'te vermez). Kısa aralıklarla yeniden denenir. Dosya adı
+    içerik parmak izini taşıdığı için hedef hâlâ kilitliyken var olan kopya aynı içeriktir:
+    geçici dosya bırakılır, mevcut kopya kullanılır."""
+    for attempt in range(attempts):
+        try:
+            os.replace(tmp_name, path)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                if path.exists():
+                    Path(tmp_name).unlink(missing_ok=True)
+                    return
+                raise
+            time.sleep(0.01 * (attempt + 1))
 
 
 def get_pdf(db: Session, user: User, code: str) -> bytes:
