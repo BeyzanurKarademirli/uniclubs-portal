@@ -1,0 +1,51 @@
+# Teknik teslim ve demo akışı (WP14)
+
+Son güncelleme: 4 Aralık 2026, main `3b1bba1` (#43 sonrası). Kaynak: proje dokümanı §8 (UC-01–05), §16, §17, §19 (teslim) ve §25 (performans).
+
+Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14-DEMO.md`) depoya taşındı ve güncel main ile karşılaştırılarak düzeltildi. Codex'in yerel kanıtları (prova çıktıları, Windows kurulum kaydı, geri yükleme sonucu) depoda yok. "Codex kanıtı" diye işaretli satırlar yeniden doğrulanmadı.
+
+## Teknik özet
+
+- React/TypeScript PWA, modüler FastAPI uygulamasına OpenAPI sözleşmesiyle bağlanır (`backend/openapi.json`, `frontend/src/api/schema.d.ts`).
+- Backend katmanları: router (HTTP ve rol denetimi), servis (iş kuralları), repository (veri erişimi).
+- Geliştirme SQLite ile, demo ve yük PostgreSQL 16 ile. Migration'lar `0006`'ya kadar.
+- Çerez oturumu + CSRF; mesaj görünürlüğü gönderen ve ilgili kulübün yöneticisiyle sınırlı ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)).
+- Sohbet asistanı anahtar yokken 503 döner, çekirdek akışları etkilemez ([ADR-014](adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)).
+- Bakım döngüsü saatlik hatırlatma ve günlük saklama temizliği çalıştırır (`backend/app/periodic.py`, [ADR-015](adr/ADR-015-bildirim-saklama-politikasi.md), [KVKK envanteri](kvkk-veri-envanteri.md)).
+- Kurulum: [README](../README.md); ön yüz uç rehberi: [on-yuz-entegrasyon-rehberi.md](on-yuz-entegrasyon-rehberi.md).
+
+## Yayın kapıları
+
+| Kapı | Durum | Kapatmak için gereken |
+|---|---|---|
+| CI (backend, backend-postgres, frontend, security) ve OpenAPI drift | Main `3b1bba1` üzerinde dördü de yeşil. | Yayına aday SHA'da yeniden yeşil. |
+| Yetki, CSRF, mesaj gizliliği (§13 T1–T3) | Backend testlerinde (auth, admin, messages, chat). | Nihai ekranlarla kabul. |
+| Gizli bilgi ve depo hijyeni (T4/T7) | security işinde gitleaks yeşil; `.env`, veritabanı ve `backend/media/` gitignore'da. | Demo ortamının gizli değerleri yalnızca barındırma panelinde. |
+| Üretim ayarları (T5/T6) | `ENV=production`'da `/docs` ve `/openapi.json` kapalı (`app/main.py`). Codex kanıtı: yerel HTTPS provasında CORS, güvenli çerez, CSRF ve PWA doğrulandı. | Gerçek demo ortamında TLS, köken ve çerez kontrolü. Canlı Groq ayrı karar (ADR-014). |
+| Bağımlılıklar (T8) | `pip-audit` ve `npm audit` CI'da yeşil. | Bağımlılık değişirse yeniden. |
+| Migration, yedek, medya | CI'da PostgreSQL migration geçişi yeşil. Codex kanıtı: izole PostgreSQL geri yüklemesinde tablolar, medya, PDF ve görsel aynı çıktı. | Demo ortamı için yedek ve geri yükleme sorumlusu. Render Free'de kalıcı disk yok: yüklenen görseller yeniden başlatmada silinir. |
+| Yük (§25: 100 kullanıcı, p95 < 3 sn, hata < %1) | `backend/tools/load_test.py` ile 4 Aralık'ta PostgreSQL 16'da: en yavaş senaryo kayıt, p95 1,0 sn, tüm senaryolarda hata %0 (README, "Yük testi" bölümü). SQLite bu yükü kaldırmadı. | Demo barındırmasında (uyku sonrası açılış dahil) **doğrulanmadı**. |
+| Bakım ve hatırlatma | `tests/test_periodic.py`; gerçek Uvicorn açılışında 100 günlük bildirimin silindiği görüldü (#46). | Demo ortamında tek worker ile döngünün çalıştığını gözle. |
+| UC-01–05, cihaz, erişilebilirlik | Codex kanıtı: iki PostgreSQL API provası ve 360/1280 px tarayıcı provası (UC-05 ekranı "Coming soon"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, Beyza'nın ekranları, nihai ekrandan iki tam prova (§19). |
+| Ekip ve teslim | Main güncel; açık iş Beyza'nın ekranları (PR #35 dahil). | Demo ortamı onayı, son sunum ve teslim. |
+
+## Demo akışı (UC-01–05)
+
+Demoda sentetik hesaplar (`python -m cli.seed`, parola `Demo1234!`), tek koltuklu onaylı bir etkinlik ve boş bir test takvimi kullanılır. Her prova ayrı veriyle başlar; kaynak SHA, ortam, cihaz ve sonuç kaydedilir.
+
+| Adım | Gösterilecek iş | Sınır |
+|---|---|---|
+| UC-01 | Afiş QR'ını aç, girişten sonra kayıt sayfasına dön, kaydı tamamla, takvim bağlantısını göster. | `.ics` düğmesi ekranda yok (Beyza); uç hazır. Gerçek takvime aktarım fiziksel testte. |
+| UC-02 | İkinci öğrenci dolu etkinliğin bekleme listesine girer. İlk öğrenci iptal edince terfi bildirimini ve yeni kaydı göster. | Uygulama içi bildirim; e-posta teslimi ayrı (SMTP demo ortamında tanımlı değilse gösterilmez). |
+| UC-03 | Kulüp yöneticisi yoklamayı açar, öğrenci QR ile katılır, yönetici kapatır, öğrenci PDF sertifikayı açar. | Yoklama etkinlik başlangıcında açılır: demo etkinliğinin saati buna göre ayarlanmalı. |
+| UC-04 | Katılan öğrenci bitmiş etkinliğe puan ve yorum verir; ortalamayı etkinlik ve ana sayfada göster. | |
+| UC-05 | Kulüp yöneticisi analitik filtresini değiştirir, üye/yoklama raporunu CSV ve XLSX indirir. | Analitik ve indirme ekranı Beyza'da bekliyor; uçlar hazır. Ekran gelene kadar API çıktısı ayrıca gösterilir. |
+
+## Sunum sırası
+
+1. Öğrenci ve kulüp yöneticisinin ihtiyacı; QR kaydı ve dolu etkinlikte otomatik terfi.
+2. Aynı etkinlik üzerinden yoklama, sertifika ve puan.
+3. Analitik ve dışa aktarma ekranları hazırsa rapor akışıyla kapanış.
+4. Mimari savunma: modüler monolit, rol ve nesne kapsamı, OpenAPI sözleşmesi, yük ölçümü.
+
+Takvim, SMTP veya Groq kapalıysa provada hangi dış işlevin çalışmadığını kaydedin ve ekrandaki kabul durumunu açık tutun.

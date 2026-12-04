@@ -110,3 +110,20 @@ cd backend  && python -m cli.export_openapi --check   # openapi.json güncel mi
 # TEST_POSTGRES_URL=postgresql+psycopg://kullanici:parola@localhost:5432/uc_test pytest -m concurrency
 cd frontend && npm run lint && npm run typecheck && npm test && npm audit
 ```
+
+### Yük testi (doküman §25: 100 eşzamanlı kullanıcı, p95 < 3 sn, hata < %1)
+
+`backend/tools/load_test.py` çalışan bir backend'e 100 eşzamanlı kayıt, QR yoklama ve herkese açık
+liste isteği gönderir; p95 süresini, hata oranını ve kayıt/bekleme/yoklama sayılarını denetler.
+Verisini sunucuyla aynı veritabanına doğrudan yazar, bu yüzden `ENV=production` ile çalışmaz.
+
+```bash
+cd backend   # aynı DATABASE_URL ile, tek worker
+uvicorn app.main:app --port 8000 &
+python -m tools.load_test --base-url http://127.0.0.1:8000 --out yuk-testi.json   # hedef tutmazsa çıkış 1
+```
+
+Ölçüm (4 Aralık 2026, PostgreSQL 16, tek Uvicorn worker, 4 çekirdekli bulut makinesi, ağ gecikmesi
+yok): kayıt p95 1,0 sn (40 kayıt + 60 bekleme), yoklama 0,6 sn, `/stats/home` 0,2 sn, `/clubs` 0,4 sn,
+`/events` 0,5 sn; tüm senaryolarda hata %0. Aynı ölçüm SQLite ile denendiğinde (tek deneme) bağlantı havuzu
+30 sn'de tükendi ve kayıtların %80'i 500 döndü: yük testi ve demo PostgreSQL ile yapılmalıdır.
