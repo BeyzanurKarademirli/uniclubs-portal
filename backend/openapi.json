@@ -8913,6 +8913,502 @@
     }
    }
   },
+  "/api/v1/messages/{message_id}/report": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Report Message",
+    "description": "M13.2: konuşmanın tarafı karşı tarafın mesajını şikâyet eder (ADR-013).",
+    "operationId": "report_message_api_v1_messages__message_id__report_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "message_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Message Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/MessageReportWrite"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Data"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "İstek kotası geçici olarak denetlenemiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "İstek kotası aşıldı.",
+      "headers": {
+       "Retry-After": {
+        "description": "Bir sonraki denemeye kadar beklenmesi gereken saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "İşlem mevcut durumla çelişiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports": {
+   "get": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "List Message Reports",
+    "description": "Şikâyet listesi; mesaj içeriği yer almaz.",
+    "operationId": "list_message_reports_api_v1_admin_message_reports_get",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "hidden",
+          "dismissed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": "open",
+       "title": "Status"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 20,
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportPage"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports/{report_id}/review": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Review Message Report",
+    "description": "Şikâyet edilen mesajın içeriğini açar; erişim audit log'a yazılır.",
+    "operationId": "review_message_report_api_v1_admin_message_reports__report_id__review_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Report Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportReviewOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/message-reports/{report_id}/resolve": {
+   "post": {
+    "tags": [
+     "messages"
+    ],
+    "summary": "Resolve Message Report",
+    "description": "hide: mesajı gizler; dismiss: şikâyeti kapatır. İkisi de audit log'a yazılır.",
+    "operationId": "resolve_message_report_api_v1_admin_message_reports__report_id__resolve_post",
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "report_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Report Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MessageReportResolve"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli bir oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Yetkili kapsamda kayıt bulunamadı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "İşlem mevcut durumla çelişiyor.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MessageErrorResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/clubs/{club_id}/analytics": {
    "get": {
     "tags": [
@@ -11485,6 +11981,11 @@
      "is_read": {
       "type": "boolean",
       "title": "Is Read"
+     },
+     "is_hidden": {
+      "type": "boolean",
+      "title": "Is Hidden",
+      "default": false
      }
     },
     "type": "object",
@@ -11545,6 +12046,178 @@
      "thread"
     ],
     "title": "MessagePage"
+   },
+   "MessageReportOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "message_id": {
+      "type": "integer",
+      "title": "Message Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "hidden",
+       "dismissed"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "message_id",
+     "status",
+     "reason",
+     "created_at",
+     "resolved_at"
+    ],
+    "title": "MessageReportOut",
+    "description": "Şikâyet özeti: mesaj içeriği yer almaz (ADR-013, veri minimizasyonu)."
+   },
+   "MessageReportPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/MessageReportOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "size": {
+      "type": "integer",
+      "title": "Size"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "page",
+     "size"
+    ],
+    "title": "MessageReportPage"
+   },
+   "MessageReportResolve": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "hide",
+       "dismiss"
+      ],
+      "title": "Action",
+      "description": "hide: mesajı gizler ve aynı mesajdaki açık şikâyetleri kapatır; dismiss: yalnız bu şikâyeti kapatır."
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "MessageReportResolve"
+   },
+   "MessageReportReviewOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "message_id": {
+      "type": "integer",
+      "title": "Message Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "hidden",
+       "dismissed"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "resolved_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved At"
+     },
+     "message": {
+      "$ref": "#/components/schemas/ReportedMessageOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "message_id",
+     "status",
+     "reason",
+     "created_at",
+     "resolved_at",
+     "message"
+    ],
+    "title": "MessageReportReviewOut"
+   },
+   "MessageReportWrite": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "MessageReportWrite"
    },
    "MessageWrite": {
     "properties": {
@@ -12787,6 +13460,46 @@
     },
     "type": "object",
     "title": "RejectIn"
+   },
+   "ReportedMessageOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "receiver_club_id": {
+      "type": "integer",
+      "title": "Receiver Club Id"
+     },
+     "sender_name": {
+      "type": "string",
+      "title": "Sender Name"
+     },
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Sent At"
+     },
+     "is_hidden": {
+      "type": "boolean",
+      "title": "Is Hidden"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "receiver_club_id",
+     "sender_name",
+     "content",
+     "sent_at",
+     "is_hidden"
+    ],
+    "title": "ReportedMessageOut",
+    "description": "İncelemede açılan tek içerik: şikâyet edilen mesaj. Konuşmanın geri kalanı açılmaz."
    },
    "Slide": {
     "properties": {

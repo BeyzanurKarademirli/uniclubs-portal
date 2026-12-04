@@ -44,6 +44,17 @@ M13.1'de oturumlu kullanıcı konuşmayı başlatır ve yetkili kulüp yönetici
 
 - Şikâyet saklama süresi, mesajın bir yıllık süresiyle ilişkisi, gerekli bağlam, inceleme rolleri, gizleme/geri alma, bildirim ve itiraz.
 
+## Uygulama durumu (4 Aralık 2026)
+
+Durum **Proposed** kaldı; backend ekip kararıyla (önce mesaj ekranı, zaman kalırsa moderasyon) uygulandı. "Açık kararlar" için seçilen en dar varsayılanlar:
+
+- Şikâyet: yalnız konuşmanın tarafı (başlatan öğrenci veya kulübün güncel yöneticisi), karşı tarafın mesajını, bir kez. İsteğe bağlı gerekçe en çok 300 karakter.
+- İnceleme rolü: yalnız sistem yöneticisi. Liste içerik göstermez; içerik `POST .../review` ile ve yalnız şikâyet edilen mesaj için açılır (konuşmanın geri kalanı açılmaz). Her şikâyet, inceleme ve karar audit log'a içerik kopyalanmadan yazılır.
+- Gizleme: içerik silinmez, `is_hidden` ile tüm yanıtlarda boş döner. Geri alma, bildirim ve itiraz bu dilimde yok.
+- Saklama: şikâyet kaydı mesajla birlikte silinir (mesajın 1 yıllık süresi).
+- Uçlar ve hata kodları: [ön yüz rehberi](../on-yuz-entegrasyon-rehberi.md). Migration `0007`.
+- Eşzamanlılık: karar (`resolve`) kilitleri her zaman kullanıcı → mesaj → şikâyetler (id sırasıyla) sırasıyla alır; aynı mesajın iki şikâyetine aynı anda verilen kararda ikinci istek bekler ve 409 `already_decided` alır, PostgreSQL deadlock'u (500) oluşmaz. PostgreSQL eşzamanlılık testi: `test_concurrent_decisions_on_one_message_do_not_deadlock`.
+
 ## Doğrulama ve kabul kriterleri
 
 - **TC-23 / FR-28:** Taraflar erişebilir. İlgisiz kullanıcılar özel içerik veya buna ait sayı alamaz. Sistem yöneticisi göndereni olduğu konuşmaya erişebilir.

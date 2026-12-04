@@ -13,7 +13,7 @@ Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse kü
 
 ## İlgili mimari karar kayıtları
 
-- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed**. [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
+- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed** (backend uygulandı: şikâyet, admin incelemesi, gizleme). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
 - Herkese açık AI asistanı güvenliği **Proposed**. [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
 - Bildirim saklama politikası **Proposed**. [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
 
@@ -87,7 +87,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - sohbet penceresi (`/chat/csrf` + `/chat`, M15, #39): `GROQ_API_KEY` tanımlı değilse her istek **503 `internal_error`** döner (Groq sağlayıcısı #44). Canlıya alma ürün kararı bekliyor (ADR-014 Proposed); ekran 503'ü "şu anda kullanılamıyor" olarak göstermeli.
 
 **Backend'de karar bekleyenler (Dilara / Meryem):**
-- M13.2 mesaj moderasyonu (ADR-013, Proposed)
+- M13.2 mesaj moderasyonu (ADR-013, Proposed): backend `main`'de; ekranı mesaj ekranından sonra (Beyza), uçlar [rehberde](docs/on-yuz-entegrasyon-rehberi.md)
 - M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
 - M20 ek bildirim saklama politikası (ADR-015, Proposed, Meryem)
 

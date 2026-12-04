@@ -2,16 +2,28 @@ import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy.exc import SQLAlchemyError
+from fastapi import Request
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.core.errors import AppError
-from app.core.pagination import PageParams, total_of
+from app.core.pagination import PageParams, paginate_scalars, total_of
+from app.modules.audit import service as audit
 from app.modules.auth.models import User
 from app.modules.auth.repository import get_student_by_user
 from app.modules.messages import repository as repo
-from app.modules.messages.models import Message
-from app.modules.messages.schemas import MessageOut, MessagePage, MessageScope
+from app.modules.messages.models import Message, MessageReport
+from app.modules.messages.schemas import (
+    MessageOut,
+    MessagePage,
+    MessageReportOut,
+    MessageReportPage,
+    MessageReportReviewOut,
+    MessageScope,
+    ReportedMessageOut,
+    ReportStatus,
+)
 from app.modules.notifications.service import notify
 
 log = logging.getLogger("uniclubs.messages")
@@ -146,3 +158,111 @@ def mark_read(db: Session, user: User, message_id: int) -> MessageOut:
         root = _managed_root(db, user, message_id)
         root.is_read = True
         return MessageOut.model_validate(root)
+
+
+# --- M13.2 şikâyet ve moderasyon (ADR-013) -------------------------------------------------
+# Audit kayıtları mesaj veya şikâyet metnini kopyalamaz; yalnız işlem ve kimlikler yazılır.
+
+
+def _missing_report() -> AppError:
+    return AppError(404, "not_found", "Şikâyet bulunamadı")
+
+
+def report(
+    db: Session, user: User, message_id: int, reason: str, request: Request | None = None
+) -> MessageReportOut:
+    with _write_transaction(db):
+        _lock_participants(db, user)
+        message = repo.visible_message(db, user, message_id)
+        if message is None:
+            raise _missing_message()
+        if message.sender_id == user.id:
+            raise AppError(403, "forbidden", "Kendi mesajınızı şikâyet edemezsiniz")
+        if repo.has_report(db, message.id, user.id):
+            raise AppError(409, "duplicate_request", "Bu mesajı zaten şikâyet ettiniz")
+        row = MessageReport(message_id=message.id, reporter_id=user.id, reason=reason)
+        db.add(row)
+        try:
+            db.flush()
+        except IntegrityError:
+            # Eşzamanlı ikinci istek benzersizlik kısıtına takılır.
+            raise AppError(409, "duplicate_request", "Bu mesajı zaten şikâyet ettiniz") from None
+        audit.log(db, user, "message.report", "message", message.id, f"report #{row.id}", request)
+        return MessageReportOut.model_validate(row)
+
+
+def list_reports(db: Session, status: ReportStatus | None, paging: PageParams) -> MessageReportPage:
+    items, total = paginate_scalars(db, repo.reports(status), paging)
+    return MessageReportPage(
+        items=[MessageReportOut.model_validate(item) for item in items],
+        total=total,
+        page=paging.page,
+        size=paging.size,
+    )
+
+
+def review(
+    db: Session, admin: User, report_id: int, request: Request | None = None
+) -> MessageReportReviewOut:
+    """Şikâyet edilen tek mesajın içeriğini açar ve bu erişimi audit log'a yazar."""
+    with _write_transaction(db):
+        _lock_participants(db, admin)
+        row = repo.locked_report(db, report_id)
+        if row is None:
+            raise _missing_report()
+        message = db.get(Message, row.message_id)
+        if message is None:
+            raise _missing_report()
+        audit.log(
+            db,
+            admin,
+            "message_report.review",
+            "message_report",
+            row.id,
+            f"message #{message.id}",
+            request,
+        )
+        return MessageReportReviewOut(
+            **MessageReportOut.model_validate(row).model_dump(),
+            message=ReportedMessageOut.model_validate(message),
+        )
+
+
+def resolve(
+    db: Session, admin: User, report_id: int, action: str, request: Request | None = None
+) -> MessageReportOut:
+    with _write_transaction(db):
+        _lock_participants(db, admin)
+        # Kilit sırası her yazmada aynı: kullanıcılar → mesaj → şikâyetler (id sırasıyla).
+        # Önce şikâyet kilitlenirse aynı mesajın iki şikâyetine eşzamanlı karar
+        # PostgreSQL'de kilitlenmeye (deadlock) ve 500'e yol açar.
+        message_id = repo.report_message_id(db, report_id)
+        message = None if message_id is None else repo.locked_message(db, message_id)
+        if message is None:
+            raise _missing_report()
+        row = repo.locked_report(db, report_id)
+        if row is None:
+            raise _missing_report()
+        if row.status != "open":
+            raise AppError(409, "already_decided", "Şikâyet zaten sonuçlandırıldı")
+        now = utcnow()
+        if action == "hide":
+            message.is_hidden = True
+            closed = repo.open_reports_of(db, message.id)
+        else:
+            closed = [row]
+        status = "hidden" if action == "hide" else "dismissed"
+        for item in closed:
+            item.status, item.resolved_at, item.resolved_by = status, now, admin.id
+        audit.log(
+            db,
+            admin,
+            f"message_report.{action}",
+            "message_report",
+            row.id,
+            f"message #{row.message_id}",
+            request,
+            {"closed_reports": len(closed)},
+        )
+        db.flush()
+        return MessageReportOut.model_validate(row)

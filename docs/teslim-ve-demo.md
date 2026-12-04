@@ -8,7 +8,7 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 
 - React/TypeScript PWA, modüler FastAPI uygulamasına OpenAPI sözleşmesiyle bağlanır (`backend/openapi.json`, `frontend/src/api/schema.d.ts`).
 - Backend katmanları: router (HTTP ve rol denetimi), servis (iş kuralları), repository (veri erişimi).
-- Geliştirme SQLite ile, demo ve yük PostgreSQL 16 ile. Migration'lar `0006`'ya kadar.
+- Geliştirme SQLite ile, demo ve yük PostgreSQL 16 ile. Migration'lar `0007`'ye kadar (M13.2 şikâyet tablosu).
 - Çerez oturumu + CSRF; mesaj görünürlüğü gönderen ve ilgili kulübün yöneticisiyle sınırlı ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)).
 - Sohbet asistanı anahtar yokken 503 döner, çekirdek akışları etkilemez ([ADR-014](adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)).
 - Bakım döngüsü saatlik hatırlatma ve günlük saklama temizliği çalıştırır (`backend/app/periodic.py`, [ADR-015](adr/ADR-015-bildirim-saklama-politikasi.md), [KVKK envanteri](kvkk-veri-envanteri.md)).

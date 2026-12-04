@@ -21,6 +21,8 @@ from app.modules.clubs.schemas import ClubCreate, ClubUpdate
 from app.modules.events.models import Event
 from app.modules.events.schemas import EventCreate, EventUpdate
 from app.modules.meetings.schemas import MeetingCreate
+from app.modules.messages.models import MessageReport
+from app.modules.messages.schemas import MessageReportWrite
 from app.modules.notifications.models import Notification
 from app.modules.teams.schemas import TeamCreate
 from tests.conftest import login, mk_club, mk_event, mk_student, png_bytes
@@ -66,6 +68,7 @@ LENGTHS = [
     (EventUpdate, "location", Event, "location"),
     (AnnouncementCreate, "title", Announcement, "title"),
     (AnnouncementUpdate, "title", Announcement, "title"),
+    (MessageReportWrite, "reason", MessageReport, "reason"),
 ]
 
 

@@ -164,6 +164,7 @@ def test_tc28_content_boundaries_and_session_identity(messaging, db_session, par
         "content",
         "sent_at",
         "is_read",
+        "is_hidden",
     }
     assert _count(db_session, Message) == 3
 
@@ -868,6 +869,7 @@ def test_production_openapi_routes_use_shared_contract(messaging):
         (MESSAGES, "get"): "200",
         (f"{MESSAGES}/{{message_id}}/reply", "post"): "201",
         (f"{MESSAGES}/{{message_id}}/read", "patch"): "200",
+        (f"{MESSAGES}/{{message_id}}/report", "post"): "201",
     }
     m13_paths = {
         path
@@ -891,7 +893,13 @@ def test_production_openapi_routes_use_shared_contract(messaging):
             assert responses[status]["content"]["application/json"]["schema"] == {
                 "$ref": f"#/components/schemas/{error_model}"
             }
-        model = "MessagePage" if verb == "get" else "MessageOut"
+        if path.endswith("/report"):
+            assert responses["409"]["content"]["application/json"]["schema"] == {
+                "$ref": "#/components/schemas/MessageErrorResponse"
+            }
+        model = {"get": "MessagePage"}.get(verb, "MessageOut")
+        if path.endswith("/report"):
+            model = "MessageReportOut"
         assert responses[success]["content"]["application/json"]["schema"] == {
             "$ref": f"#/components/schemas/{model}"
         }
