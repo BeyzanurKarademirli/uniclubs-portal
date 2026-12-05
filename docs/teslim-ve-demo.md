@@ -31,7 +31,7 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 
 ## Bilinen sınırlar ve sıra
 
-- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Öğrencinin ve yöneticinin "Report" düğmesi #58 ile ekranda; admin inceleme ekranı #65 ile `/system-admin/reports` altında (aşağıda "Prova kaydı", 5 Aralık akşamı). Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
+- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Accepted 5 Aralık 2026): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Öğrencinin ve yöneticinin "Report" düğmesi #58 ile ekranda; admin inceleme ekranı #65 ile `/system-admin/reports` altında (aşağıda "Prova kaydı", 5 Aralık akşamı). Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
 - **Aydınlatma metni:** ders projesi; veri sorumlusu proje ekibi ([kvkk-veri-envanteri.md](kvkk-veri-envanteri.md)).
 
 ## Demo akışı (UC-01–05)
@@ -106,7 +106,7 @@ Bulgular ve sonuçları:
 
 - Sohbet cevapları yaklaşık 1 sn sürdü. Kişisel veri sızma ve talimat enjeksiyonu denemeleri reddedildi; yabancı Origin 403 aldı. İlk denemede geçmiş etkinlik "yaklaşan" sayıldı ve Markdown yıldızları pencerede ham göründü; ikisi de #64 ile düzeltildi.
 - Aynı dakikada art arda çalıştırılan prova betikleri mesaj ve şikâyet uçlarında 429 `rate_limit_exceeded` aldı. Bu M25 hız sınırının beklenen davranışıdır; reddetme adımı 1280 px'te geçti. Canlı demoda aynı hesapla dakikada çok sayıda mesaj gönderilmemeli.
-- Sohbetin demoda gösterilip gösterilmeyeceği ekip kararıdır (ADR-014 Proposed). Anahtar yalnız sunum bilgisayarındaki `backend\.env` içinde.
+- Sohbet demoda canlı gösterilir (ADR-014 Accepted, 5 Aralık 2026). Anahtar yalnız sunum bilgisayarındaki `backend\.env` içinde.
 
 ## Sunum sırası
 
