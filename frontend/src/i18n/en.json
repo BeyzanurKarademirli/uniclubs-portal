@@ -119,6 +119,7 @@
     "systemAdminEvents": "All Events",
     "systemAdminStudents": "Students",
     "systemAdminAudit": "Audit Log",
+    "systemAdminReports": "Message Reports",
     "eventRegister": "Event Registration",
     "forgotPassword": "Forgot password",
     "resetPassword": "Reset password"
@@ -188,7 +189,8 @@
       "clubs": "Clubs",
       "events": "Event approvals",
       "students": "Students",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "reports": "Message reports"
     },
     "statsLabel": "System statistics",
     "kpi": {
@@ -295,7 +297,13 @@
         "student_create": "Student created",
         "student_update": "Student updated",
         "student_delete": "Student deleted",
-        "team_remove": "Team removed"
+        "team_remove": "Team removed",
+        "manager_unassign": "Manager removed",
+        "attendance_open": "Attendance opened",
+        "message_report": "Message reported",
+        "message_report_review": "Reported message opened",
+        "message_report_hide": "Reported message hidden",
+        "message_report_dismiss": "Report dismissed"
       },
       "targets": {
         "club": "Club",
@@ -303,7 +311,9 @@
         "student": "Student",
         "user": "User",
         "project_team": "Project team",
-        "core_team_application": "Core team application"
+        "core_team_application": "Core team application",
+        "message": "Message",
+        "message_report": "Message report"
       }
     }
   },
@@ -426,6 +436,33 @@
       "updated": "\"{{title}}\" was updated.",
       "deleted": "\"{{title}}\" was deleted."
     }
+  },
+  "reports": {
+    "intro": "Students and club managers can report a message. Message text stays private: open it only to decide on a report.",
+    "filter": "Report status",
+    "status": {
+      "open": "Open",
+      "hidden": "Hidden",
+      "dismissed": "Dismissed"
+    },
+    "empty": {
+      "open": "No open reports.",
+      "hidden": "No hidden messages.",
+      "dismissed": "No dismissed reports."
+    },
+    "reportNo": "Report #{{id}}",
+    "reportedAt": "Reported {{date}}",
+    "resolvedAt": "decided {{date}}",
+    "reason": "Reason",
+    "noReason": "No reason given",
+    "auditHint": "Opening the message is recorded in the audit log.",
+    "review": "Open message",
+    "messageMeta": "From {{name}} to {{club}} · {{date}}",
+    "hide": "Hide message",
+    "dismiss": "Dismiss report",
+    "hideConfirm": "Hide this message for everyone in the conversation? Other open reports on it are closed too.",
+    "hidden": "The message was hidden.",
+    "dismissed": "The report was dismissed."
   },
   "chat": {
     "open": "Chat assistant",

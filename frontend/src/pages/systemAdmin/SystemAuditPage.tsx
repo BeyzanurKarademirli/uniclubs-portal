@@ -18,9 +18,11 @@ const ACTIONS = [
   "club.approve",
   "club.delete",
   "manager.assign",
+  "manager.unassign",
   "event.approve",
   "event.reject",
   "event.delete",
+  "attendance.open",
   "attendance.close",
   "attendance.manual",
   "attendance.auto_close",
@@ -31,8 +33,12 @@ const ACTIONS = [
   "student.update",
   "student.delete",
   "team.remove",
+  "message.report",
+  "message_report.review",
+  "message_report.hide",
+  "message_report.dismiss",
 ];
-const TARGET_TYPES = ["club", "event", "student", "user", "project_team", "core_team_application"];
+const TARGET_TYPES = ["club", "event", "student", "user", "project_team", "core_team_application", "message", "message_report"];
 
 const isDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 

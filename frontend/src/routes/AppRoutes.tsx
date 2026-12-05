@@ -33,6 +33,7 @@ import NotificationsPage from "../pages/NotificationsPage";
 import PrivacyPage from "../pages/legal/PrivacyPage";
 import SystemAuditPage from "../pages/systemAdmin/SystemAuditPage";
 import SystemClubsPage from "../pages/systemAdmin/SystemClubsPage";
+import SystemReportsPage from "../pages/systemAdmin/SystemReportsPage";
 import SystemEventsPage from "../pages/systemAdmin/SystemEventsPage";
 import SystemOverviewPage from "../pages/systemAdmin/SystemOverviewPage";
 import SystemStudentsPage from "../pages/systemAdmin/SystemStudentsPage";
@@ -100,6 +101,7 @@ export default function AppRoutes() {
           <Route path="clubs" element={<SystemClubsPage />} />
           <Route path="events" element={<SystemEventsPage />} />
           <Route path="students" element={<SystemStudentsPage />} />
+          <Route path="reports" element={<SystemReportsPage />} />
           <Route path="audit" element={<SystemAuditPage />} />
         </Route>
 
