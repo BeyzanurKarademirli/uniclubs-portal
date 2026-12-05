@@ -12,7 +12,7 @@ from app.modules.chat.repository import PublicContext, public_context
 
 log = logging.getLogger("uniclubs.chat")
 ChatProvider = Callable[[str, PublicContext], Awaitable[str]]
-PROVIDER_TIMEOUT_SECONDS = 3
+PROVIDER_TIMEOUT_SECONDS = 8
 MAX_REPLY_CHARS = 1000
 
 
