@@ -27,11 +27,11 @@ Bu dosya Codex'in yerel WP14 teslim notlarından (`WP14-TEKNIK-TESLIM.md`, `WP14
 | Yük (§25: 100 kullanıcı, p95 < 3 sn, hata < %1) | `backend/tools/load_test.py` ile 4 Aralık'ta PostgreSQL 16'da: en yavaş senaryo kayıt, p95 1,0 sn, tüm senaryolarda hata %0 (README, "Yük testi" bölümü). SQLite bu yükü kaldırmadı. | Demo barındırmasında (uyku sonrası açılış dahil) **doğrulanmadı**. |
 | Bakım ve hatırlatma | `tests/test_periodic.py`; gerçek Uvicorn açılışında 100 günlük bildirimin silindiği görüldü (#46). | Demo ortamında tek worker ile döngünün çalıştığını gözle. |
 | UC-01–05, cihaz, erişilebilirlik | 5 Aralık 2026, main `b54df82` (Beyza'nın #57–#59 ekranlarıyla): UC-01–05 ve M13 mesaj akışı nihai ekrandan, temiz seed ile 1280 px ve 360 px'te ikişer kez uçtan uca geçti (aşağıda "Prova kaydı"). | Fiziksel Android/iOS, Google Takvim içe aktarımı, sunumu yapacak bilgisayarda bir el provası. |
-| Ekip ve teslim | Main güncel; Beyza'nın analitik, mesaj, rozet, `.ics` ve KVKK ekranları #57–#59 ile geldi. Açık ekranlar: sohbet penceresi (M15) ve admin şikâyet incelemesi (M13.2). | Son sunum, iki prova ve teslim. Demo yerel yapılır (aşağıda); internet ortamı yalnız istenirse. |
+| Ekip ve teslim | Main güncel; Beyza'nın analitik, mesaj, rozet, `.ics` ve KVKK ekranları #57–#59 ile geldi. Sohbet penceresi (M15, #60) ve admin şikâyet incelemesi (M13.2, #65) de main'de: backend'in tüm uçlarının ekranı var. | Son sunum, iki prova ve teslim. Demo yerel yapılır (aşağıda); internet ortamı yalnız istenirse. |
 
 ## Bilinen sınırlar ve sıra
 
-- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Öğrencinin ve yöneticinin "Report" düğmesi #58 ile ekranda; admin inceleme ekranı yok, teslime yetişmezse bilinen sınırdır. Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
+- **M13.2 mesaj moderasyonu** ([ADR-013](adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md), Proposed): backend #49 ile main'de (şikâyet, admin incelemesi, gizleme). Öğrencinin ve yöneticinin "Report" düğmesi #58 ile ekranda; admin inceleme ekranı #65 ile `/system-admin/reports` altında (aşağıda "Prova kaydı", 5 Aralık akşamı). Gizlenen mesaj ekranda "Bu mesaj gizlendi" olarak görünür (`is_hidden`).
 - **Aydınlatma metni:** ders projesi; veri sorumlusu proje ekibi ([kvkk-veri-envanteri.md](kvkk-veri-envanteri.md)).
 
 ## Demo akışı (UC-01–05)
@@ -95,6 +95,18 @@ Bulgular ve sonuçları:
 - Üst menüdeki ad büyük harfle "ÖĞRENCI" görünüyordu (CSS `uppercase`, `lang="en"`). Ad bağlantısı `lang="tr"` aldı: "ÖĞRENCİ".
 - Yoklama ekranı açılışta jetonu ister. Yoklama kapalıyken bu 409 döner ve konsolda görünür. Ekran doğru çalışıyor; yalnız konsol kaydı.
 - Prova aracındaki Chromium, PDF indirmelerini (uygulamadan bağımsız bir kontrol PDF'iyle de) iptal ediyor. Sertifika adresi aynı oturumla istendi: 200, `application/pdf`, `attachment`, `%PDF`. **Gerçek tarayıcıda "Download PDF" düğmesi sunum bilgisayarında bir kez elle denenmeli.**
+
+**5 Aralık 2026 akşamı, main `c8ad63b` (#60 sohbet penceresi, #65 şikâyet ekranı) + #64 backend, aynı ortam, prova veritabanı.**
+
+| Adım | 1280 px | 360 px |
+|---|---|---|
+| M13.2 öğrenci kulüp yanıtını "Report" ile şikâyet eder → admin listesinde içerik görünmez → "Open message" içeriği açar → "Hide message" (onaylı) → "Hidden" sekmesi → öğrencide "This message was hidden.", metin yok → denetim kaydında `message.report`, `message_report.review`, `message_report.hide` | Geçti | Geçti |
+| M13.2 ikinci şikâyet → "Dismiss report" → "Dismissed" sekmesi | Geçti | Hız sınırına takıldı (aşağıda) |
+| M15 sohbet penceresi, gerçek Groq anahtarı (`openai/gpt-oss-20b`): ziyaretçi yaklaşan etkinlikleri sorar → yalnız gelecek etkinlikler, tarih sırasıyla, Türkçe; üyelik adımları ekrandaki düğme adlarıyla; giriş yapmış öğrencinin "kayıtlı olduğum etkinlikler" sorusu → "Üzgünüm, bu konuda bilgim yok." | Geçti | Geçti |
+
+- Sohbet cevapları yaklaşık 1 sn sürdü. Kişisel veri sızma ve talimat enjeksiyonu denemeleri reddedildi; yabancı Origin 403 aldı. İlk denemede geçmiş etkinlik "yaklaşan" sayıldı ve Markdown yıldızları pencerede ham göründü; ikisi de #64 ile düzeltildi.
+- Aynı dakikada art arda çalıştırılan prova betikleri mesaj ve şikâyet uçlarında 429 `rate_limit_exceeded` aldı. Bu M25 hız sınırının beklenen davranışıdır; reddetme adımı 1280 px'te geçti. Canlı demoda aynı hesapla dakikada çok sayıda mesaj gönderilmemeli.
+- Sohbetin demoda gösterilip gösterilmeyeceği ekip kararıdır (ADR-014 Proposed). Anahtar yalnız sunum bilgisayarındaki `backend\.env` içinde.
 
 ## Sunum sırası
 
