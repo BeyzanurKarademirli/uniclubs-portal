@@ -1,6 +1,6 @@
 # ADR-013: Mesaj gizliliği ve şikâyetle sınırlı moderasyon
 
-- **Durum:** M13 temel gizlilik Accepted. M13.2 moderasyon Proposed.
+- **Durum:** M13 temel gizlilik Accepted. M13.2 moderasyon Accepted (5 Aralık 2026).
 - **Tarih:** 2026-12-01
 - **İlgili:** PDF §4 (s. 5–6), FR-26–28 (s. 11), NFR-05 ve NFR-14/15 (s. 13–14), §11.4–11.5 (s. 22–23), §12 (s. 27), §13 T3, TM7, TM8 ve KVKK veri envanteri (s. 28–30), §15 TC-23/27/28 (s. 35), §19 (s. 43).
 
@@ -22,7 +22,7 @@ PDF §4 sistem yöneticisinin gelen kutusu yetkisini “Tümü” olarak göster
 
 M13.1'de oturumlu kullanıcı konuşmayı başlatır ve yetkili kulüp yöneticisi ana mesaja yanıt verir. Öğrencinin zincir içi takibi sonraki sürüm kapsamındadır. Atama değiştiğinde eski yönetici gelen kutusunu kaybeder ve yeni yönetici mevcut gelen kutusunu devralır. Yeniden atamada aynı güncel yetki uygulanır. Eski yanıtın yazarı olmak erişim yetkisi vermez. Konuşmayı başlatanın erişimi sürer.
 
-**M13.2 şikâyet ve moderasyon — Proposed.** Konuşmanın yetkili tarafları uygunsuz mesajı şikâyet edebilir. Sistem yöneticisinin incelemesi şikâyet edilen içerik ve vaka için gerekli konuşma bağlamıyla sınırlanır. Diğer konuşmaların gizliliği korunur. İnceleme ve moderasyon, işlem ve vaka referanslarıyla [audit log’a](../../backend/app/modules/audit/models.py) kaydedilir. Tam mesaj metni ve gereksiz kişisel veri kayda alınmaz. Kontrollü gizleme kalıcı silmeye alternatif olarak değerlendirilir. Sistem panelinde içerik göstermeyen toplu istatistikler bulunabilir.
+**M13.2 şikâyet ve moderasyon — Accepted (5 Aralık 2026).** Konuşmanın yetkili tarafları uygunsuz mesajı şikâyet edebilir. Sistem yöneticisinin incelemesi şikâyet edilen içerik ve vaka için gerekli konuşma bağlamıyla sınırlanır. Diğer konuşmaların gizliliği korunur. İnceleme ve moderasyon, işlem ve vaka referanslarıyla [audit log’a](../../backend/app/modules/audit/models.py) kaydedilir. Tam mesaj metni ve gereksiz kişisel veri kayda alınmaz. Kontrollü gizleme kalıcı silmeye alternatif olarak değerlendirilir. Sistem panelinde içerik göstermeyen toplu istatistikler bulunabilir.
 
 İnceleme görünümünün GET istekleri [ADR-012](ADR-012-zamana-bagli-durum.md) uyarınca veritabanına yazmaz. İncelemeyi başlatmak ve moderasyon işlemlerini kaydetmek için audit kaydı üreten uygun yazma istekleri ileride tasarlanacaktır.
 
@@ -46,7 +46,7 @@ M13.1'de oturumlu kullanıcı konuşmayı başlatır ve yetkili kulüp yönetici
 
 ## Uygulama durumu (4 Aralık 2026)
 
-Durum **Proposed** kaldı; backend ekip kararıyla (önce mesaj ekranı, zaman kalırsa moderasyon) uygulandı. "Açık kararlar" için seçilen en dar varsayılanlar:
+Backend ekip kararıyla (önce mesaj ekranı, zaman kalırsa moderasyon) uygulandı. **5 Aralık 2026: Accepted** (Dilara). Admin ekranı #65 ile geldi (`/system-admin/reports`); şikâyet → inceleme → gizleme akışı 360 ve 1280 px'te uçtan uca denendi, öğrenci gizli mesajı "This message was hidden." olarak görüyor. "Açık kararlar" için seçilen en dar varsayılanlar:
 
 - Şikâyet: yalnız konuşmanın tarafı (başlatan öğrenci veya kulübün güncel yöneticisi), karşı tarafın mesajını, bir kez. İsteğe bağlı gerekçe en çok 300 karakter.
 - İnceleme rolü: yalnız sistem yöneticisi. Liste içerik göstermez; içerik `POST .../review` ile ve yalnız şikâyet edilen mesaj için açılır (konuşmanın geri kalanı açılmaz). Her şikâyet, inceleme ve karar audit log'a içerik kopyalanmadan yazılır.

@@ -34,7 +34,7 @@ Bu belge teknik bir envanterdir, hukuki görüş değildir. UniClubs bir ders pr
 | 2 | Okunmamış bildirimler süresiz kalıyordu; doküman 90 gün diyor | **Giderildi**: okunma durumundan bağımsız 90 gün (tam eşik dahil). ADR-015'teki tekrar hatırlatma sorusu: hatırlatma yalnız 23–25 saat sonra başlayacak etkinliğe üretilir; 90 günlük kayıt silindiğinde aynı etkinliğe yeniden hatırlatma ancak etkinlik 90+ gün ileriye ertelenirse oluşur ve bu durumda istenen davranıştır. |
 | 3 | Audit log IP adresi envanterde yoktu | **Giderildi**: envantere ve aydınlatma taslağına eklendi; saklama 1 yıl. |
 | 4 | Hesap silinince puan yorumları kalıyordu | **Giderildi**: yorum metni boşaltılır, puan analitik için kalır. |
-| 5 | Sohbet dış aktarımı (Groq) | Açık: canlıya alma ekip kararı (ADR-014). Aydınlatma taslağında yer alıyor; sohbet penceresinde "kişisel bilgi yazmayın" uyarısı Beyza'nın ekranında. |
+| 5 | Sohbet dış aktarımı (Groq) | Kapandı (5 Aralık 2026): ADR-014 Accepted, demo kapsamında. Aydınlatma metninde yer alıyor; sohbet penceresinde (#60) "kişisel bilgi yazmayın" uyarısı var; konuşma saklanmaz. |
 | 6 | Aydınlatma metni ve kayıt ekranında bağlantı yok | Metin aşağıda (ekip kararı, 4 Aralık 2026: ders projesi, veri sorumlusu proje ekibi). Açık: kayıt ekranında bağlantı (Beyza). |
 
 ## 3. Aydınlatma metni (ders projesi)
