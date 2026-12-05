@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
+import ChatWidget from "./ChatWidget";
 import NotificationBell from "./NotificationBell";
 import PageBackground from "./PageBackground";
 
@@ -115,6 +116,7 @@ export default function Layout() {
       <main id="main" className="container site-main" tabIndex={-1}>
         <Outlet />
       </main>
+      <ChatWidget />
       <footer className="site-footer">
         {/* Afişin alt satırı: platform adı + "Birlikte Daha Fazlası" imzası */}
         <div className="container site-footer__inner">
