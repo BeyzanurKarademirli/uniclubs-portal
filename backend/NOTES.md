@@ -5,8 +5,8 @@ Bu dosya dokümandaki (UniClubs Portal Proje Dokümantasyonu v1.1) tasarımdan *
 
 ## Tamamlanan modüller
 M01–M12 (M13 hariç), M14, M16, M17, M20, M24, M27, M28 + M25'in brute-force/audit kısmı (audit log görüntüleme dahil).
-Dilara'da kalan: M15 sohbet, M18 takvim/.ics, M19 galeri butonu (alan hazır), M21 analitik,
-M22 rozet, M23 dışa aktarma ve M25 kotasının M15'e bağlanması. M13.1 backend uçları hazır, ekran entegrasyonu bekliyor.
+Dilara'nın modülleri (M13 mesajlaşma ve M13.2 moderasyon, M15 sohbet, M18 takvim/.ics, M19 galeri, M21 analitik,
+M22 rozet, M23 dışa aktarma, M25 kotası) 5 Aralık 2026 itibarıyla backend ve ekranlarıyla `main`'de. Güncel durum: `CLAUDE.md`.
 
 ## Katmanlar (ADR-005)
 Her modül `router → service → repository`. Router yalnızca HTTP (doğrulama, yanıt şekli), service iş kuralları
@@ -180,7 +180,7 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
   (platforma özgü paketler — ör. Windows'ta olmayan `uvloop` — yüzünden tam kilit dosyası tutulmadı).
 - SQLite tek yazıcı; yoğun yazmada PostgreSQL'e geçiş: `pip install "psycopg[binary]"` ve
   `DATABASE_URL=postgresql+psycopg://...` (`psycopg[binary]` artık `requirements.txt` içindedir).
-- Yük testi (Locust) ve ölçülmüş performans değerleri yapılmadı (doküman bölüm 25'te "ölçülecek"; Dilara'nın 6. hafta işi).
+- Yük testi: `backend/tools/load_test.py` (§25); 4 Aralık 2026 PostgreSQL 16 ölçümü README "Yük testi" bölümünde.
 - Hesap silme: kişisel veri anonimleşir; yönetici/admin hesapları bu uç noktadan silinemez
   (yönetici önce `PATCH /clubs/{id}/manager` ile devredilir).
 
