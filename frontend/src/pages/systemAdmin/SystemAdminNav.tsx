@@ -12,6 +12,7 @@ export default function SystemAdminNav() {
         { to: "/system-admin/clubs", label: t("systemAdmin.nav.clubs") },
         { to: "/system-admin/events", label: t("systemAdmin.nav.events") },
         { to: "/system-admin/students", label: t("systemAdmin.nav.students") },
+        { to: "/system-admin/reports", label: t("systemAdmin.nav.reports") },
         { to: "/system-admin/audit", label: t("systemAdmin.nav.audit") },
       ]}
     />
