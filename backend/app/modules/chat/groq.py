@@ -21,7 +21,7 @@ from app.modules.chat.repository import PublicContext
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 MAX_COMPLETION_TOKENS = 512
 # İstek zaman aşımı: service.PROVIDER_TIMEOUT_SECONDS ile aynı, iş parçacığı asılı kalmaz.
-HTTP_TIMEOUT_SECONDS = 3.0
+HTTP_TIMEOUT_SECONDS = 8.0
 FALLBACK_REPLY = "I'm sorry, I don't have information about that."
 FALLBACK_REPLY_TR = "Üzgünüm, bu konuda bilgim yok."
 SYSTEM_PROMPT = (
