@@ -13,8 +13,8 @@ Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse kü
 
 ## İlgili mimari karar kayıtları
 
-- M13 temel mesaj gizliliği **Accepted**, M13.2 moderasyon dilimi **Proposed** (backend uygulandı: şikâyet, admin incelemesi, gizleme). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
-- Herkese açık AI asistanı güvenliği **Proposed**. [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
+- M13 temel mesaj gizliliği ve M13.2 moderasyon dilimi **Accepted** (5 Aralık 2026; şikâyet, admin incelemesi, gizleme; ekran #65). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
+- Herkese açık AI asistanı güvenliği **Accepted** (5 Aralık 2026; demo kapsamı, anahtar yalnız yerel `backend/.env`). [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
 - Bildirim saklama politikası **Accepted** (4 Aralık 2026, #46 ile uygulandı). [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
 
 ## Git ve PR kuralları
@@ -63,7 +63,7 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 - Testler (Vitest + Testing Library): sahte backend `test/mockApi.ts` (`mockApi(({method, path, query, body}) => ...)`). Her sayfa için `src/*.test.tsx`. `src/styles/theme.test.ts` bozuk CSS'i yakalar.
 - Her PR'dan önce gerçek backend + `cli.seed` ile tarayıcıda (Playwright, 360 px ve 1280 px) dene; testlerin yakalamadığı hatalar böyle bulundu (UTC kayması, CSS çakışması, yönlendirme yarışı).
 
-## Durum (son güncelleme: 4 Aralık 2026, #46 sonrası main)
+## Durum (son güncelleme: 5 Aralık 2026, #65 sonrası main)
 **Bitti (main'de):**
 - giriş, kayıt, profil ve hesap silme, parola sıfırlama (`/forgot-password`, `/reset-password`)
 - ana sayfa ve duyurular
@@ -87,11 +87,9 @@ Backend kontrolleri: `ruff check . && black --check . && mypy app && pytest`.
 
 **Demo provası (5 Aralık 2026, `b54df82`):** UC-01–05 + mesajlar temiz seed ile 360 ve 1280 px'te uçtan uca geçti; kayıt ve bulgular [docs/teslim-ve-demo.md](docs/teslim-ve-demo.md) "Prova kaydı".
 
-**Sıradaki ön yüz işleri:** backend'in tüm uçlarının ekranı var (sohbet #60, şikâyetler bu PR). Proje sonunda Beyza ile: Türkçe arayüz, hız/erişilebilirlik turu, gerçek telefonda deneme.
+**Sıradaki ön yüz işleri:** backend'in tüm uçlarının ekranı var (sohbet #60, şikâyetler #65). Proje sonunda Beyza ile: Türkçe arayüz, hız/erişilebilirlik turu, gerçek telefonda deneme.
 
-**Backend'de karar bekleyenler (Dilara / Meryem):**
-- M13.2 mesaj moderasyonu (ADR-013, Proposed): backend ve ekranlar `main`'de; ADR'nin kabulü bekliyor
-- M15 canlı Groq sağlayıcısı (ADR-014, Proposed)
+**Backend'de karar bekleyen yok:** ADR-013 (M13.2) ve ADR-014 (M15 canlı Groq) 5 Aralık 2026'da Accepted.
 
 **Backend altyapısı (Dilara):** ortak hız sınırı M25 (#31), OpenAPI güvenlik metadatası (#41), PostgreSQL'de API istek eşzamanlılık sınırı (#42: aynı anda 10 istek, kuyruk 128, 5 sn sonra 503 + `Retry-After`; SQLite etkilenmez). Hız sınırı sayaçları süreç içidir: dağıtımda tek worker ve vekil arkasında `--proxy-headers` kullanın. Bakım döngüsü saatte bir hatırlatma ve günde bir saklama temizliği (bildirim 90 gün, mesaj/audit 1 yıl) çalıştırır (`app/periodic.py`, #46). KVKK envanteri: [docs/kvkk-veri-envanteri.md](docs/kvkk-veri-envanteri.md).
 
