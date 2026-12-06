@@ -5,7 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
 from app.core.database import count, rows_affected
-from app.modules.auth.models import LoginAttempt, PasswordResetToken, Student, User
+from app.modules.auth.models import (
+    EmailVerificationToken,
+    LoginAttempt,
+    PasswordResetToken,
+    Student,
+    User,
+)
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -156,6 +162,104 @@ def purge_reset_tokens(db: Session, older_than: datetime) -> int:
     return rows_affected(
         db.execute(delete(PasswordResetToken).where(PasswordResetToken.expires_at < older_than))
     )
+
+
+# ---------- e-posta doğrulama (D-023) ----------
+def verification_requested_since(db: Session, user_id: int, since: datetime) -> bool:
+    return bool(
+        db.scalar(
+            select(EmailVerificationToken.id).where(
+                EmailVerificationToken.user_id == user_id,
+                EmailVerificationToken.created_at >= since,
+            )
+        )
+    )
+
+
+def add_verification_token(
+    db: Session, user_id: int, token_hash: str, email: str, expires_at: datetime
+) -> None:
+    db.add(
+        EmailVerificationToken(
+            user_id=user_id, token_hash=token_hash, email=email, expires_at=expires_at
+        )
+    )
+
+
+def get_verification_token(db: Session, token_hash: str) -> EmailVerificationToken | None:
+    return db.scalar(
+        select(EmailVerificationToken).where(EmailVerificationToken.token_hash == token_hash)
+    )
+
+
+def consume_verification_token(db: Session, token_id: int, now: datetime) -> bool:
+    """Tek kullanım: yalnızca henüz kullanılmamış jeton tüketilir (eşzamanlı çift kullanım yok)."""
+    r = db.execute(
+        update(EmailVerificationToken)
+        .where(EmailVerificationToken.id == token_id, EmailVerificationToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+    return rows_affected(r) == 1
+
+
+def invalidate_verification_tokens(db: Session, user_id: int, now: datetime) -> None:
+    db.execute(
+        update(EmailVerificationToken)
+        .where(EmailVerificationToken.user_id == user_id, EmailVerificationToken.used_at.is_(None))
+        .values(used_at=now)
+    )
+
+
+def purge_verification_tokens(db: Session, older_than: datetime) -> int:
+    return rows_affected(
+        db.execute(
+            delete(EmailVerificationToken).where(EmailVerificationToken.expires_at < older_than)
+        )
+    )
+
+
+def clear_stale_pending_emails(db: Session, now: datetime) -> int:
+    """Onay bağlantısı kalmamış (kullanılmış/süresi dolmuş) bekleyen e-posta değişimleri düşer."""
+    live = (
+        select(EmailVerificationToken.id)
+        .where(
+            EmailVerificationToken.user_id == User.id,
+            EmailVerificationToken.email == User.pending_email,
+            EmailVerificationToken.used_at.is_(None),
+            EmailVerificationToken.expires_at > now,
+        )
+        .exists()
+    )
+    return rows_affected(
+        db.execute(
+            update(User)
+            .where(User.pending_email.is_not(None), ~live)
+            .values(pending_email=None)
+            .execution_options(synchronize_session=False)
+        )
+    )
+
+
+def stale_unverified_user_ids(db: Session, created_before: datetime) -> list[int]:
+    """Süresinde doğrulanmamış öğrenci kayıtları (hiç giriş yapamamış; kulüp yöneticisi değil)."""
+    from app.modules.clubs.models import Club
+
+    return list(
+        db.scalars(
+            select(User.id).where(
+                User.email_verified_at.is_(None),
+                User.role == "student",
+                User.created_at < created_before,
+                ~select(Club.id).where(Club.manager_id == User.id).exists(),
+            )
+        )
+    )
+
+
+def delete_user_row(db: Session, user_id: int) -> None:
+    """Kalıcı silme (yalnız hiç doğrulanmamış kayıt için): öğrenci profili, tercih ve jetonlar
+    veritabanı CASCADE ile gider."""
+    db.execute(delete(User).where(User.id == user_id))
 
 
 def drop_club_ties(db: Session, student_id: int) -> None:

@@ -5,17 +5,18 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import inspect, select
+from sqlalchemy import inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.core.clock import now_tr
 from app.core.database import make_engine
+from app.modules.auth.models import Student
 from app.modules.badges.models import Badge, StudentBadge
 from app.modules.events.models import EventRating, EventRegistration
 from app.modules.teams.models import ProjectTeam, TeamJoinRequest
-from tests.conftest import all_on_postgres, mk_club, mk_student, student_of
+from tests.conftest import all_on_postgres, mk_club
 from tests.test_attendance_certs_ratings import mk_event
 from tests.test_badges import closed_event
 
@@ -47,6 +48,22 @@ def migration_db(tmp_path):
         base_engine.dispose()
 
 
+def legacy_student(db: Session, email: str) -> Student:
+    """Eski şemada (0005) kullanıcı: ORM `User` sonraki sürümlerin sütunlarını (0010
+    `email_verified_at` vb.) da yazmaya çalışır; satır ham SQL ile eklenir."""
+    uid = db.execute(
+        text(
+            "INSERT INTO users (email, hashed_password, role, is_active, token_version) "
+            "VALUES (:e, 'x', 'student', :t, 0) RETURNING id"
+        ),
+        {"e": email, "t": True},
+    ).scalar_one()
+    student = Student(user_id=uid, full_name="Öğrenci", email=email)
+    db.add(student)
+    db.commit()
+    return student
+
+
 def test_0006_backfills_eligible_history_and_preserves_award_dates(migration_db):
     url, engine = migration_db
     config = Config("alembic.ini")
@@ -54,8 +71,8 @@ def test_0006_backfills_eligible_history_and_preserves_award_dates(migration_db)
     command.upgrade(config, "0005")
     previous_award = datetime(2026, 1, 2, 3, 4, 5)
     with Session(engine, expire_on_commit=False) as db:
-        owner = student_of(db, mk_student(db, "owner@x.edu"))
-        learner = student_of(db, mk_student(db, "student@x.edu"))
+        owner = legacy_student(db, "owner@x.edu")
+        learner = legacy_student(db, "student@x.edu")
         club = mk_club(db, manager=None)
         for _ in range(4):
             completed = closed_event(db, club, learner.id)

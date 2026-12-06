@@ -2,7 +2,13 @@
 
 from app.modules.announcements.models import Announcement  # noqa: F401
 from app.modules.audit.models import AuditLog  # noqa: F401
-from app.modules.auth.models import LoginAttempt, PasswordResetToken, Student, User  # noqa: F401
+from app.modules.auth.models import (  # noqa: F401
+    EmailVerificationToken,
+    LoginAttempt,
+    PasswordResetToken,
+    Student,
+    User,
+)
 from app.modules.badges.models import Badge, StudentBadge  # noqa: F401
 from app.modules.certificates.models import Certificate  # noqa: F401
 from app.modules.clubs.models import (  # noqa: F401

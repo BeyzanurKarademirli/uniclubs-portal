@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
+import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { useApiError } from "../hooks/useApiError";
 
@@ -12,17 +13,21 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [unverified, setUnverified] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setUnverified(false);
     setBusy(true);
     try {
       // Başarılı girişte GuestOnlyRoute kullanıcıyı geldiği sayfaya yönlendirir.
       await login(email, password);
     } catch (err) {
       setError(errorText(err));
+      // Yalnız doğru parolada gelir (yanlış parolada 401): yeniden gönderme bağlantısı gösterilir.
+      setUnverified(err instanceof ApiError && err.code === "email_not_verified");
       setBusy(false);
     }
   }
@@ -35,6 +40,13 @@ export default function LoginPage() {
         {error && (
           <p className="alert alert--error" role="alert">
             {error}
+          </p>
+        )}
+        {unverified && (
+          <p className="auth-card__switch">
+            <Link to="/verify-email" state={{ email: email.trim() }}>
+              {t("verifyEmail.resendLink")}
+            </Link>
           </p>
         )}
         <label className="field">

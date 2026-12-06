@@ -62,6 +62,167 @@
        }
       }
      },
+     "202": {
+      "description": "EMAIL_VERIFICATION_REQUIRED açıkken: her durumda aynı yanıt (hesap varlığı sızmaz); doğrulama bağlantısı e-postayla gider.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RegisterAcceptedOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Yalnız doğrulama kapalıyken: e-posta veya öğrenci no kayıtlı."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/verify-email/confirm": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Verify Email Confirm",
+    "description": "E-postadaki tek kullanımlık bağlantı: kaydı doğrular ya da bekleyen e-posta değişimini\nuygular (değişimde tüm oturumlar düşer).",
+    "operationId": "verify_email_confirm_api_v1_auth_verify_email_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyEmailConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bağlantı geçersiz, kullanılmış ya da süresi dolmuş."
+     },
+     "409": {
+      "description": "Onaylanan yeni adres bu arada başka hesapta kayıtlı."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/verify-email/resend": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Verify Email Resend",
+    "description": "Doğrulanmamış hesaba yeni bağlantı. Yanıt her durumda aynıdır (hesap varlığı sızmaz).",
+    "operationId": "verify_email_resend_api_v1_auth_verify_email_resend_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyEmailResendIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -134,6 +295,16 @@
      },
      "401": {
       "description": "E-posta veya parola hatalı.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Parola doğru ama e-posta doğrulanmamış (`email_not_verified`).",
       "content": {
        "application/json": {
         "schema": {
@@ -14097,6 +14268,17 @@
        }
       ],
       "title": "Managed Club Id"
+     },
+     "pending_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pending Email"
      }
     },
     "type": "object",
@@ -14430,6 +14612,26 @@
      "status"
     ],
     "title": "RegOut"
+   },
+   "RegisterAcceptedOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "verification_sent",
+      "title": "Status",
+      "default": "verification_sent"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "RegisterAcceptedOut",
+    "description": "Doğrulama açıkken kaydın SABİT yanıtı: hesap var olsun olmasın aynıdır (D-023)."
    },
    "RegisterIn": {
     "properties": {
@@ -15141,6 +15343,35 @@
      "role"
     ],
     "title": "UserOut"
+   },
+   "VerifyEmailConfirmIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 20,
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "VerifyEmailConfirmIn"
+   },
+   "VerifyEmailResendIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "VerifyEmailResendIn"
    },
    "VerifyOut": {
     "properties": {

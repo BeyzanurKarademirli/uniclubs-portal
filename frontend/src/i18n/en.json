@@ -122,7 +122,8 @@
     "systemAdminReports": "Message Reports",
     "eventRegister": "Event Registration",
     "forgotPassword": "Forgot password",
-    "resetPassword": "Reset password"
+    "resetPassword": "Reset password",
+    "verifyEmail": "Verify email"
   },
   "placeholder": {
     "title": "Coming soon",
@@ -169,6 +170,18 @@
     "resetDone": "Your password was changed and all other sessions were signed out. You can log in with your new password.",
     "resetLinkMissing": "This reset link is incomplete. Request a new one.",
     "requestNewLink": "Request a new reset link"
+  },
+  "verifyEmail": {
+    "checkTitle": "Check your email",
+    "checkText": "We sent a verification link to {{email}} if a new account could be created with it. Open the link to activate your account.",
+    "checkHint": "No email after a few minutes? Check your spam folder or request a new link. If you already have an account, log in or reset your password instead.",
+    "resendLink": "Resend verification email",
+    "resendIntro": "Enter your account email and we will send a new verification link if the account still needs one.",
+    "resendButton": "Send verification link",
+    "resent": "If this email belongs to an account that still needs verification, a new link is on its way.",
+    "confirmIntro": "Confirm this email address for your UniClubs account.",
+    "confirmButton": "Verify my email",
+    "done": "Your email address is verified. You can now log in."
   },
   "eventRegister": {
     "eyebrow": "Event registration",
@@ -594,6 +607,7 @@
     "event_not_finished": "You can rate this event after it ends.",
     "not_attended": "Only participants whose attendance was recorded can rate this event.",
     "duplicate_email": "This email is already registered.",
+    "email_not_verified": "Your email address isn't verified yet. Open the link we emailed you, or request a new one.",
     "current_password_required": "Enter your current password to change your email.",
     "invalid_current_password": "The current password is incorrect.",
     "duplicate_student_id": "This student ID is already registered.",
@@ -615,6 +629,7 @@
     "event_locked": "This event has attendance or certificates, so its title, date, time and duration can't be changed.",
     "event_not_started": "Attendance can't be marked before the event starts.",
     "invalid_reset_token": "This reset link is invalid or has expired. Please request a new one.",
+    "invalid_verification_token": "This verification link is invalid, already used or expired. Request a new one below.",
     "rate_limit_exceeded": "Too many requests. Please wait a minute and try again.",
     "rate_limiter_unavailable": "The service is busy right now. Please try again shortly.",
     "server_busy": "The server is busy right now. Please try again in a moment.",
@@ -837,6 +852,8 @@
   },
   "profile": {
     "currentPassword": "Current password (required to change your email)",
+    "pendingEmail": "Waiting for confirmation: {{email}}. Open the link we sent to that address; until then your current email stays active.",
+    "cancelEmailChange": "Cancel email change",
     "passwordTitle": "Change password",
     "passwordText": "Changing your password signs out all your other devices.",
     "currentPasswordPlain": "Current password",
@@ -848,6 +865,8 @@
     "gradeNone": "Not specified",
     "save": "Save changes",
     "saved": "Your profile was updated.",
+    "emailPending": "Your profile was updated. We sent a confirmation link to {{email}}; your email changes when you open it.",
+    "emailChangeCancelled": "The pending email change was cancelled.",
     "deleteTitle": "Delete account",
     "deleteText": "Your personal data (name, email, student ID) is anonymized and you are signed out. Upcoming registrations and waitlist spots are released, and your club memberships and applications are removed. Past attendance and certificates stay in the records without your name. This cannot be undone.",
     "deleteButton": "Delete my account",

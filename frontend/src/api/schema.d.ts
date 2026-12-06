@@ -21,6 +21,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/verify-email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Email Confirm
+         * @description E-postadaki tek kullanımlık bağlantı: kaydı doğrular ya da bekleyen e-posta değişimini
+         *     uygular (değişimde tüm oturumlar düşer).
+         */
+        post: operations["verify_email_confirm_api_v1_auth_verify_email_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Email Resend
+         * @description Doğrulanmamış hesaba yeni bağlantı. Yanıt her durumda aynıdır (hesap varlığı sızmaz).
+         */
+        post: operations["verify_email_resend_api_v1_auth_verify_email_resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2641,6 +2682,8 @@ export interface components {
             grade?: number | null;
             /** Managed Club Id */
             managed_club_id?: number | null;
+            /** Pending Email */
+            pending_email?: string | null;
         };
         /** ProfileUpdate */
         ProfileUpdate: {
@@ -2752,6 +2795,20 @@ export interface components {
             attended: boolean;
             /** Position */
             position?: number | null;
+        };
+        /**
+         * RegisterAcceptedOut
+         * @description Doğrulama açıkken kaydın SABİT yanıtı: hesap var olsun olmasın aynıdır (D-023).
+         */
+        RegisterAcceptedOut: {
+            /**
+             * Status
+             * @default verification_sent
+             * @constant
+             */
+            status: "verification_sent";
+            /** Message */
+            message: string;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -3031,6 +3088,19 @@ export interface components {
             /** Role */
             role: string;
         };
+        /** VerifyEmailConfirmIn */
+        VerifyEmailConfirmIn: {
+            /** Token */
+            token: string;
+        };
+        /** VerifyEmailResendIn */
+        VerifyEmailResendIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /** VerifyOut */
         VerifyOut: {
             /** Valid */
@@ -3110,6 +3180,142 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"];
                 };
             };
+            /** @description EMAIL_VERIFICATION_REQUIRED açıkken: her durumda aynı yanıt (hesap varlığı sızmaz); doğrulama bağlantısı e-postayla gider. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterAcceptedOut"];
+                };
+            };
+            /** @description Yalnız doğrulama kapalıyken: e-posta veya öğrenci no kayıtlı. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description İstek gövdesi çok büyük (`payload_too_large`). */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    verify_email_confirm_api_v1_auth_verify_email_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
+                };
+            };
+            /** @description Bağlantı geçersiz, kullanılmış ya da süresi dolmuş. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Onaylanan yeni adres bu arada başka hesapta kayıtlı. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description İstek gövdesi çok büyük (`payload_too_large`). */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    verify_email_resend_api_v1_auth_verify_email_resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailResendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
+                };
+            };
             /** @description İstek gövdesi çok büyük (`payload_too_large`). */
             413: {
                 headers: {
@@ -3165,6 +3371,15 @@ export interface operations {
             };
             /** @description E-posta veya parola hatalı. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Parola doğru ama e-posta doğrulanmamış (`email_not_verified`). */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

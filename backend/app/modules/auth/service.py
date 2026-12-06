@@ -1,6 +1,7 @@
 import hashlib
+import logging
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,14 +21,38 @@ from app.modules.auth import repository as repo
 from app.modules.auth.models import Student, User
 from app.modules.auth.schemas import ProfileUpdate, RegisterIn
 from app.modules.notifications.models import NotificationPreference
-from app.modules.notifications.service import queue_email
+from app.modules.notifications.service import queue_email, recently_mailed
+
+log = logging.getLogger("uniclubs.auth")
 
 BAD_LOGIN = AppError(401, "invalid_credentials", "E-posta veya parola hatalı")
+# Doğrulama açıkken kayıt yanıtı her durumda bu metindir (hesap varlığı sızmaz, D-023)
+REGISTER_ACCEPTED = (
+    "Kayıt isteğiniz alındı. Bu adres için yeni bir hesap açıldıysa doğrulama bağlantısı "
+    "e-postayla gönderildi; bağlantıyı açarak hesabınızı etkinleştirin."
+)
+VERIFY_COOLDOWN_SECONDS = 60
+ACCOUNT_NOTICE_COOLDOWN = timedelta(minutes=15)
 
 
-def register(db: Session, data: RegisterIn) -> User:
-    email = data.email.lower()
-    user = User(email=email, hashed_password=hash_password(data.password), role="student")
+def verification_required() -> bool:
+    return get_settings().EMAIL_VERIFICATION_REQUIRED
+
+
+def _frontend(path: str) -> str:
+    return f"{get_settings().FRONTEND_URL.rstrip('/')}{path}"
+
+
+def mask_email(email: str) -> str:
+    """Bilgilendirme postalarında adresin tamamı yazılmaz: a***@alan.edu."""
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}"
+
+
+def _new_user(data: RegisterIn, email: str, hashed: str) -> User:
+    """Sütun varsayılanı hesabı doğrulanmış açar; doğrulama gerekiyorsa çağıran flush sonrası
+    `email_verified_at = None` yazar (ORM, varsayılanlı sütunda None'ı "değer yok" sayar)."""
+    user = User(email=email, hashed_password=hashed, role="student")
     user.student = Student(
         full_name=data.full_name,
         student_id=data.student_id,
@@ -35,6 +60,17 @@ def register(db: Session, data: RegisterIn) -> User:
         faculty=data.faculty,
         email=email,
     )
+    return user
+
+
+def register(db: Session, data: RegisterIn) -> User | None:
+    """Kayıt (M01). Doğrulama kapalıysa hesap hemen açılır (201, çakışmada 409 `duplicate_user`;
+    ön yüz sözleşmesi aynı). Açıksa `None` döner: router her durumda aynı 202 yanıtını verir."""
+    if verification_required():
+        _register_with_verification(db, data)
+        return None
+    email = data.email.lower()
+    user = _new_user(data, email, hash_password(data.password))
     db.add(user)
     try:
         db.flush()
@@ -44,6 +80,151 @@ def register(db: Session, data: RegisterIn) -> User:
         db.rollback()
         raise conflict("Bu e-posta veya öğrenci numarası zaten kayıtlı", "duplicate_user") from None
     return user
+
+
+def _notice_once(db: Session, to: str, subject: str, body: str) -> None:
+    """Hesap bilgilendirme postası; aynı adrese 15 dk'da bir (kayıt formuyla posta bombası yok)."""
+    if not recently_mailed(db, to, "account_notice", ACCOUNT_NOTICE_COOLDOWN):
+        queue_email(db, to, subject, body, kind="account_notice")
+
+
+def _notify_existing_account(db: Session, email: str) -> None:
+    _notice_once(
+        db,
+        email,
+        "UniClubs: bu adresle kayıt denemesi",
+        "Bu e-posta adresiyle UniClubs'a yeni bir kayıt denemesi yapıldı, ancak bu adresle "
+        "kayıtlı bir hesap zaten var; hesabınızda hiçbir değişiklik yapılmadı.\n\n"
+        f"Giriş yapmak için: {_frontend('/login')}\n"
+        f"Parolanızı unuttuysanız: {_frontend('/forgot-password')}\n\n"
+        "Bu denemeyi siz yapmadıysanız bu iletiyi yok sayabilirsiniz.",
+    )
+
+
+def _register_with_verification(db: Session, data: RegisterIn) -> None:
+    """Her dal aynı bcrypt maliyetini öder ve aynı yanıtla biter; hesap varsa sahibine
+    bilgilendirme, yeni hesaba tek kullanımlık doğrulama bağlantısı gider (commit sonrası)."""
+    email = data.email.lower()
+    hashed = hash_password(data.password)  # var olan adreste de aynı süre
+    if repo.email_taken(db, email, exclude_user_id=0):
+        _notify_existing_account(db, email)
+        db.commit()
+        return
+    if data.student_id and repo.student_number_taken(db, data.student_id, exclude_student_id=0):
+        _notice_once(
+            db,
+            email,
+            "UniClubs: kayıt tamamlanamadı",
+            "Kayıt formunda yazdığınız öğrenci numarası başka bir hesapta kayıtlı olduğu için "
+            "hesap açılmadı. Öğrenci numarasını boş bırakarak yeniden kayıt olabilir, numarayı "
+            "sonra profilinizden ekleyebilir ya da sistem yöneticisine başvurabilirsiniz.",
+        )
+        db.commit()
+        return
+    user = _new_user(data, email, hashed)
+    db.add(user)
+    try:
+        db.flush()
+        user.email_verified_at = None
+        db.add(NotificationPreference(user_id=user.id))
+        _issue_verification(db, user, email)
+        db.commit()
+    except IntegrityError:  # eşzamanlı aynı adres/numara: var olan hesap gibi davran
+        db.rollback()
+        _notify_existing_account(db, email)
+        db.commit()
+
+
+def _issue_verification(db: Session, user: User, email: str) -> None:
+    """Tek kullanımlık, süreli doğrulama jetonu (yalnız SHA-256 özeti saklanır). Kullanıcının
+    önceki doğrulama bağlantıları geçersizleşir; posta commit sonrası gider (ADR-011/016)."""
+    s = get_settings()
+    now = utcnow()
+    raw = secrets.token_urlsafe(32)
+    repo.invalidate_verification_tokens(db, user.id, now)
+    repo.add_verification_token(
+        db, user.id, _hash_token(raw), email, now + timedelta(minutes=s.EMAIL_VERIFICATION_MINUTES)
+    )
+    hours = max(1, s.EMAIL_VERIFICATION_MINUTES // 60)
+    queue_email(
+        db,
+        email,
+        "UniClubs: e-posta adresinizi doğrulayın",
+        "UniClubs hesabınız için bu e-posta adresini doğrulamak üzere bağlantıyı açın "
+        f"(geçerlilik: {hours} saat, tek kullanımlık):\n{_frontend(f'/verify-email?token={raw}')}"
+        "\n\nBu isteği siz yapmadıysanız bağlantıyı AÇMAYIN ve bu iletiyi yok sayın.",
+        kind="verify_email",
+    )
+
+
+def request_verification_resend(db: Session, email: str) -> None:
+    """Yeniden gönder: hesap varlığını sızdırmaz (router sabit 202 döner). Yalnız etkin ve
+    doğrulanmamış hesaba, 60 sn'de en çok bir kez yeni bağlantı gider."""
+    user = repo.get_user_by_email(db, email)
+    if user and user.is_active and user.email_verified_at is None and verification_required():
+        since = utcnow() - timedelta(seconds=VERIFY_COOLDOWN_SECONDS)
+        if not repo.verification_requested_since(db, user.id, since):
+            _issue_verification(db, user, user.email)
+    db.commit()
+
+
+def confirm_email_verification(db: Session, raw_token: str) -> None:
+    """Bağlantıdaki jetonu tüketir. Jetonun adresi hesabın adresiyse hesap doğrulanır; bekleyen
+    yeni adresse e-posta değişir (tüm oturumlar düşer, eski adrese bilgi gider)."""
+    bad = AppError(
+        400, "invalid_verification_token", "Doğrulama bağlantısı geçersiz veya süresi dolmuş"
+    )
+    now = utcnow()
+    row = repo.get_verification_token(db, _hash_token(raw_token))
+    if not row or row.used_at is not None or row.expires_at < now:
+        raise bad
+    user = repo.lock_user(db, row.user_id, exclusive=True)  # profil/kapanışla serileşir
+    if not user or not user.is_active:
+        db.rollback()
+        raise bad
+    if not repo.consume_verification_token(db, row.id, now):  # eşzamanlı ikinci kullanım
+        db.rollback()
+        raise bad
+    if row.email == user.email:
+        if user.email_verified_at is None:
+            user.email_verified_at = now
+        db.commit()
+        return
+    if row.email != user.pending_email:  # değişim iptal edildi ya da yenisi istendi
+        db.rollback()
+        raise bad
+    if repo.email_taken(db, row.email, exclude_user_id=user.id):
+        user.pending_email = None  # adres bu arada başka hesaba geçti: değişim düşer
+        db.commit()
+        raise conflict("Bu e-posta zaten kayıtlı", "duplicate_email")
+    old = user.email
+    _apply_email(db, user, row.email)
+    user.email_verified_at = now
+    queue_email(
+        db,
+        old,
+        "UniClubs: e-posta adresiniz değiştirildi",
+        f"Hesabınızın e-posta adresi {mask_email(row.email)} olarak değiştirildi ve açık "
+        "oturumlarınız kapatıldı. Bunu siz yapmadıysanız hemen sistem yöneticisine başvurun.",
+    )
+    try:
+        db.commit()
+    except IntegrityError:  # eşzamanlı kayıt aynı adresi aldı
+        db.rollback()
+        raise conflict("Bu e-posta zaten kayıtlı", "duplicate_email") from None
+
+
+def _apply_email(db: Session, user: User, email: str) -> None:
+    """E-posta değişimini uygular: tüm oturumlar düşer, eski adrese giden bağlantılar ölür."""
+    user.email = email
+    user.pending_email = None
+    student = repo.get_student_by_user(db, user.id)
+    if student:
+        student.email = email
+    bump_token_version(user)
+    now = utcnow()
+    repo.invalidate_reset_tokens(db, user.id, now)  # eski adrese giden bağlantı (B5)
+    repo.invalidate_verification_tokens(db, user.id, now)
 
 
 def _ensure_not_locked(db: Session, email: str, ip: str | None, own: int = 0) -> None:
@@ -86,6 +267,14 @@ def authenticate(db: Session, email: str, password: str, ip: str | None = None) 
         raise BAD_LOGIN
     repo.clear_failures(db, email)
     db.commit()
+    if user.email_verified_at is None and verification_required():
+        # Yalnız doğru parolayı bilen öğrenir (yanlış parolada yine 401): varlık sızmaz.
+        raise AppError(
+            403,
+            "email_not_verified",
+            "E-posta adresiniz doğrulanmadı. Gelen kutunuzdaki bağlantıyı açın ya da yeni "
+            "bağlantı isteyin",
+        )
     return user, issue_token(user)
 
 
@@ -164,6 +353,7 @@ def request_password_reset(db: Session, email: str) -> None:
                 f"Parolanızı sıfırlamak için bağlantıya tıklayın (geçerlilik: "
                 f"{s.PASSWORD_RESET_MINUTES} dakika, tek kullanımlık):\n{link}\n\n"
                 "Bu isteği siz yapmadıysanız bu iletiyi yok sayın.",
+                kind="password_reset",
             )
     db.commit()
 
@@ -181,6 +371,10 @@ def confirm_password_reset(db: Session, raw_token: str, new_password: str) -> No
         db.rollback()
         raise bad
     user.hashed_password = hash_password(new_password)
+    if user.email_verified_at is None:
+        # Bağlantı bu adrese gitti: adres sahipliği kanıtlandı. Başkasının adresiyle açılmış
+        # doğrulanmamış hesap da böylece gerçek sahibinin parolasına geçer (ön-ele geçirme).
+        user.email_verified_at = now
     bump_token_version(user)
     repo.invalidate_reset_tokens(db, user.id, now)
     repo.clear_failures(db, user.email)
@@ -198,8 +392,10 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
     """M01: ad soyad, bölüm, fakülte, sınıf, e-posta ve öğrenci numarası düzenlenir.
 
     E-posta ve öğrenci numarası benzersizdir (FR-02); çakışmada 409 döner. E-posta DEĞİŞİMİ
-    mevcut parolayı ister. Dönüş: e-posta değiştiyse True (diğer oturumlar düşer; çağıran yeni
-    çerez yazar).
+    mevcut parolayı ister. Doğrulama açıkken yeni adres `pending_email` olur ve bağlantı
+    onaylanınca uygulanır (o ana kadar eski adres ve oturumlar geçerli). Mevcut adres yeniden
+    gönderilirse bekleyen değişim iptal edilir. Dönüş: e-posta ŞİMDİ değiştiyse True (diğer
+    oturumlar düşer; çağıran yeni çerez yazar).
     """
     changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
     password = changes.pop("current_password", None)
@@ -207,7 +403,11 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
     email_changed = False
     if "email" in changes:
         email = changes.pop("email").lower()
-        if email != user.email:
+        if email == user.email:
+            if user.pending_email:  # bekleyen değişim iptal
+                user.pending_email = None
+                repo.invalidate_verification_tokens(db, user.id, utcnow())
+        else:
             if not password:
                 raise AppError(
                     422, "current_password_required", "E-posta değişimi için mevcut parola gerekli"
@@ -215,12 +415,20 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
             _check_current_password(db, user, password, ip)
             if repo.email_taken(db, email, exclude_user_id=user.id):
                 raise conflict("Bu e-posta zaten kayıtlı", "duplicate_email")
-            user.email = email
-            if student:
-                student.email = email
-            bump_token_version(user)
-            repo.invalidate_reset_tokens(db, user.id, utcnow())  # eski adrese giden bağlantı (B5)
-            email_changed = True
+            if verification_required():
+                user.pending_email = email
+                _issue_verification(db, user, email)
+                queue_email(
+                    db,
+                    user.email,
+                    "UniClubs: e-posta değişikliği istendi",
+                    f"Hesabınızın e-posta adresini {mask_email(email)} olarak değiştirme isteği "
+                    "alındı. Yeni adres onaylanana kadar mevcut adresiniz geçerli kalır. Bunu siz "
+                    "yapmadıysanız parolanızı hemen değiştirin.",
+                )
+            else:
+                _apply_email(db, user, email)
+                email_changed = True
     if "student_id" in changes:
         sid = changes.pop("student_id").strip() or None
         if not student:
@@ -286,7 +494,24 @@ def close_account(db: Session, user: User) -> None:
         repo.clear_rating_comments(db, st.id)  # serbest metin kişisel veri içerebilir; puan kalır
     repo.anonymize_messages(db, user.id)
     repo.delete_notifications(db, user.id)
-    user.email, user.is_active = anon, False
+    user.email, user.is_active, user.pending_email = anon, False, None
     user.hashed_password = hash_password(secrets.token_urlsafe(32))
     bump_token_version(user)
     repo.invalidate_reset_tokens(db, user.id, utcnow())
+    repo.invalidate_verification_tokens(db, user.id, utcnow())
+
+
+def purge_unverified_accounts(db: Session, now: datetime) -> int:
+    """`UNVERIFIED_ACCOUNT_DAYS` içinde doğrulanmamış kayıtlar kalıcı silinir (KVKK: hiç
+    kullanılmamış kişisel veri tutulmaz; başkasının adresini işgal eden kayıt da düşer).
+    Bu hesaplar giriş yapamadığı için iş verisi yoktur; beklenmeyen bir bağ varsa satır atlanır."""
+    cutoff = now - timedelta(days=get_settings().UNVERIFIED_ACCOUNT_DAYS)
+    removed = 0
+    for uid in repo.stale_unverified_user_ids(db, cutoff):
+        try:
+            with db.begin_nested():
+                repo.delete_user_row(db, uid)
+            removed += 1
+        except IntegrityError:
+            log.warning("Doğrulanmamış hesap silinemedi (bağlı kayıt var): user=%s", uid)
+    return removed

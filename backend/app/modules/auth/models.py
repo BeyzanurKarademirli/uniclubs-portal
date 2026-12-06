@@ -20,6 +20,12 @@ class User(Base):
     # Jeton iptali: çıkış, parola değişimi/sıfırlama, hesap kapatmada artar; JWT `tv` ile eşleşir
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+    # E-posta doğrulaması (D-023): kayıt dışındaki yollar (admin, seed, CLI, kulüp yöneticisi)
+    # hesabı doğrulanmış açar (varsayılan). `EMAIL_VERIFICATION_REQUIRED` açıkken kayıt NULL yazar;
+    # doğrulanmamış hesap giriş yapamaz.
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime, default=utcnow)
+    # Doğrulama açıkken profilde istenen yeni adres; bağlantı onaylanana kadar `email` değişmez.
+    pending_email: Mapped[str | None] = mapped_column(String(255))
 
     student: Mapped["Student | None"] = relationship(back_populates="user", uselist=False)
 
@@ -64,6 +70,22 @@ class PasswordResetToken(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+
+
+class EmailVerificationToken(Base):
+    """E-posta doğrulama jetonu (D-023): parola sıfırlama jetonuyla aynı özellikler (secrets,
+    yalnız SHA-256 özeti, tek kullanım, süre). `email`, jetonun doğruladığı adrestir (kayıtta
+    hesabın adresi, profil değişiminde `pending_email`)."""
+
+    __tablename__ = "email_verification_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    email: Mapped[str] = mapped_column(String(255))
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())

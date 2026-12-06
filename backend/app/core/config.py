@@ -84,6 +84,13 @@ class Settings(BaseSettings):
     # Mutlak oturum ömrü: kayan yenileme bu süreyi aşamaz (saat)
     SESSION_MAX_HOURS: int = 12
     PASSWORD_RESET_MINUTES: int = 30
+    # E-posta doğrulaması (D-023, ADR-016). Açıkken kayıt her durumda aynı 202 yanıtını verir,
+    # doğrulanmamış hesap giriş yapamaz, profil e-posta değişimi yeni adres onaylanınca uygulanır.
+    # Geliştirme/demo varsayılanı kapalı; üretimde açılması önerilir (kapalıysa açılışta uyarı).
+    EMAIL_VERIFICATION_REQUIRED: bool = False
+    EMAIL_VERIFICATION_MINUTES: int = 24 * 60
+    # Bu kadar gün içinde doğrulanmayan kayıtlar (hiç giriş yapamamış) prune ile silinir.
+    UNVERIFIED_ACCOUNT_DAYS: int = 7
     BCRYPT_ROUNDS: int = 12  # testlerde 4
     # Süreç-içi IP bazlı sınırlayıcı (giriş, kayıt, parola sıfırlama); testlerde kapalı.
     # Çok işçili kurulumda paylaşımlı sınırlayıcı (ör. slowapi + Redis, M25) gerekir.
@@ -154,6 +161,8 @@ class Settings(BaseSettings):
             "EMAIL_SEND_ATTEMPTS",
             "EMAIL_RETRY_BASE_SECONDS",
             "EMAIL_OUTBOX_RETENTION_DAYS",
+            "EMAIL_VERIFICATION_MINUTES",
+            "UNVERIFIED_ACCOUNT_DAYS",
         )
         bad = [name for name in positive if getattr(self, name) <= 0]
         if bad:

@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
@@ -68,6 +71,11 @@ def queue_email(db: Session, to: str, subject: str, body: str, kind: str = "secu
     işlemde giden kutusuna yazılır, rollback'te atılır (ADR-011/016). Bildirim tercihine bakmaz:
     güvenlik/hesap postasıdır."""
     enqueue(db, to, subject, body, kind)
+
+
+def recently_mailed(db: Session, to: str, kind: str, within: timedelta) -> bool:
+    """Aynı adrese aynı türde posta `within` içinde giden kutusuna yazıldı mı."""
+    return repo.recent_mail_exists(db, to, kind, utcnow() - within)
 
 
 def unread_count(db: Session, user_id: int) -> int:

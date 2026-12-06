@@ -20,7 +20,22 @@ def check_active_admin(db) -> bool:
     return True
 
 
+def check_email_verification() -> bool:
+    """Üretimde e-posta doğrulaması kapalıysa operatörü uyarır (D-023)."""
+    from app.core.config import get_settings
+
+    s = get_settings()
+    if s.is_production and not s.EMAIL_VERIFICATION_REQUIRED:
+        log.warning(
+            "EMAIL_VERIFICATION_REQUIRED=false: kayıt e-posta sahipliğini doğrulamıyor ve kayıtlı "
+            "adresi 409 ile açığa vuruyor. Üretimde true önerilir."
+        )
+        return False
+    return True
+
+
 def run_startup_checks(session_factory) -> None:
+    check_email_verification()
     try:
         with session_factory() as db:
             check_active_admin(db)

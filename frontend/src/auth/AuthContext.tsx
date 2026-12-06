@@ -24,13 +24,19 @@ interface AuthContextValue {
   /** İlk açılışta /users/me cevabı beklenirken true. */
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (data: RegisterInput) => Promise<void>;
+  /**
+   * "registered": hesap açıldı ve giriş yapıldı. "verification_sent": backend e-posta
+   * doğrulaması istiyor (202); kullanıcı bağlantıyı açana kadar giriş yapılmaz.
+   */
+  register: (data: RegisterInput) => Promise<RegisterResult>;
   logout: () => Promise<void>;
   /** Profil değişince /users/me'yi yeniden okur. */
   refresh: () => Promise<void>;
   /** Hesap silindikten sonra oturumu yerelde kapatır (backend çerezleri zaten siler). */
   clear: () => void;
 }
+
+export type RegisterResult = "registered" | "verification_sent";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -82,14 +88,19 @@ export function AuthProvider({
   }, []);
 
   const register = useCallback(
-    async (data: RegisterInput) => {
-      unwrap(
+    async (data: RegisterInput): Promise<RegisterResult> => {
+      const created = unwrap(
         await api.POST("/api/v1/auth/register", {
           // department/faculty backend'de varsayılanlı; profil sayfasından sonra doldurulur.
           body: { ...data, department: "General", faculty: "" },
         }),
       );
+      // 202: doğrulama açık; yanıt hesap var olsa da olmasa da aynıdır, giriş denenmez.
+      if ("status" in created && created.status === "verification_sent") {
+        return "verification_sent";
+      }
       await login(data.email, data.password);
+      return "registered";
     },
     [login],
   );

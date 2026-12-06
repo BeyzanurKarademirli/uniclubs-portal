@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
@@ -19,10 +20,13 @@ from app.modules.auth.schemas import (
     PasswordResetRequestIn,
     ProfileOut,
     ProfileUpdate,
+    RegisterAcceptedOut,
     RegisterIn,
     StatusOut,
     TokenOut,
     UserOut,
+    VerifyEmailConfirmIn,
+    VerifyEmailResendIn,
 )
 
 router = APIRouter(tags=["auth"])
@@ -40,6 +44,7 @@ def _profile(db: Session, user: User) -> ProfileOut:
         faculty=st.faculty if st else None,
         grade=st.grade if st else None,
         managed_club_id=manager_club_id(db, user) if user.role == "club_manager" else None,
+        pending_email=user.pending_email,
     )
 
 
@@ -59,16 +64,59 @@ def _start_session(request: Request, response: Response, user: User) -> None:
     response_model=UserOut,
     status_code=201,
     dependencies=[Depends(limiter("register"))],
+    responses={
+        202: {
+            "model": RegisterAcceptedOut,
+            "description": "EMAIL_VERIFICATION_REQUIRED açıkken: her durumda aynı yanıt "
+            "(hesap varlığı sızmaz); doğrulama bağlantısı e-postayla gider.",
+        },
+        409: {"description": "Yalnız doğrulama kapalıyken: e-posta veya öğrenci no kayıtlı."},
+    },
 )
 def register(data: RegisterIn, db: Session = Depends(get_db)):
-    return service.register(db, data)
+    user = service.register(db, data)
+    if user is None:
+        body = RegisterAcceptedOut(message=service.REGISTER_ACCEPTED)
+        return JSONResponse(status_code=202, content=body.model_dump())
+    return user
+
+
+@router.post(
+    "/auth/verify-email/confirm",
+    response_model=StatusOut,
+    dependencies=[Depends(limiter("verify"))],
+    responses={
+        400: {"description": "Bağlantı geçersiz, kullanılmış ya da süresi dolmuş."},
+        409: {"description": "Onaylanan yeni adres bu arada başka hesapta kayıtlı."},
+    },
+)
+def verify_email_confirm(data: VerifyEmailConfirmIn, db: Session = Depends(get_db)):
+    """E-postadaki tek kullanımlık bağlantı: kaydı doğrular ya da bekleyen e-posta değişimini
+    uygular (değişimde tüm oturumlar düşer)."""
+    service.confirm_email_verification(db, data.token)
+    return StatusOut()
+
+
+@router.post(
+    "/auth/verify-email/resend",
+    response_model=StatusOut,
+    status_code=202,
+    dependencies=[Depends(limiter("verify"))],
+)
+def verify_email_resend(data: VerifyEmailResendIn, db: Session = Depends(get_db)):
+    """Doğrulanmamış hesaba yeni bağlantı. Yanıt her durumda aynıdır (hesap varlığı sızmaz)."""
+    service.request_verification_resend(db, data.email)
+    return StatusOut()
 
 
 @router.post(
     "/auth/login",
     response_model=UserOut,
     dependencies=[Depends(limiter("login"))],
-    responses={401: {"description": "E-posta veya parola hatalı."}},
+    responses={
+        401: {"description": "E-posta veya parola hatalı."},
+        403: {"description": "Parola doğru ama e-posta doğrulanmamış (`email_not_verified`)."},
+    },
 )
 def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     user, token = service.authenticate(db, data.email, data.password, _client_ip(request))
