@@ -12,10 +12,6 @@ const sources = (name: string) => [
   { src: `/backgrounds/${name}.webm`, type: "video/webm" },
   { src: `/backgrounds/${name}.mp4`, type: "video/mp4" },
 ];
-/** Giriş ve kayıt dışındaki sayfaların arkasındaki havadan kampüs fotoğrafı. */
-const CAMPUS_PHOTO = "/backgrounds/kampus-hava.jpg";
-/** Dikey ekranlar (telefon) için Beyza'nın hazırladığı dikey fotoğraf. */
-const CAMPUS_PHOTO_PORTRAIT = "/backgrounds/kampus-hava-telefon.jpg";
 const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
 const VIDEO_PAGES = ["/login", "/register"];
 
@@ -38,8 +34,9 @@ export function videoOrientation(win: Window = window): "portrait" | "landscape"
 }
 
 /**
- * Sayfaların arkasındaki kampüs görüntüsü (bordo katmanın altında). Giriş ve kayıtta gündüzden
- * geceye kapı videosu, diğer sayfalarda havadan kampüs fotoğrafı. Süs amaçlıdır, ekran okuyucudan gizlidir.
+ * Sayfaların arka planı. Giriş ve kayıtta gündüzden geceye kampüs kapısı videosu (bordo katmanın
+ * altında); diğer sayfalarda fotoğrafsız koyu bordo zemin ve yumuşak ışık lekeleri (Beyza'nın
+ * isteği). Süs amaçlıdır, ekran okuyucudan gizlidir.
  */
 export default function PageBackground() {
   const { pathname } = useLocation();
@@ -60,14 +57,7 @@ export default function PageBackground() {
   const video = VIDEOS[orientation];
 
   if (!isAuthPage) {
-    return (
-      <div className="page-bg page-bg--photo" aria-hidden="true">
-        <picture>
-          <source media={PORTRAIT_QUERY} srcSet={CAMPUS_PHOTO_PORTRAIT} />
-          <img className="page-bg__media" src={CAMPUS_PHOTO} alt="" />
-        </picture>
-      </div>
-    );
+    return <div className="page-bg page-bg--plain" aria-hidden="true" />;
   }
 
   return (
