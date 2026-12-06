@@ -262,8 +262,9 @@ Denetim raporlarının (D-xxx) kimlik, açılış, dosya ve arama ile ilgili dü
   kilidi); eşzamanlı patlama 5 deneme sınırını aşamaz. Kilitliyken yazılan geçici kayıt geri alınır (D-021).
 - Hesap kapatma: sistem yöneticisi hesabı `close_account` ile kapatılamaz (409 `admin_delete`); açılışta etkin yönetici
   yoksa uyarı yazılır, `python -m cli.create_admin` ile kurtarılır.
-- İstek gövdesi üst sınırı (`RequestBodyLimit`): `MAX_REQUEST_BODY_BYTES` (1 MB), görsel yüklemede `MAX_UPLOAD_BODY_BYTES`
-  (6 MB); aşım uygulamaya girmeden `413 payload_too_large`. Kulüp/etkinlik açıklaması en çok 5000 karakter (D-007).
+- İstek gövdesi üst sınırı (`RequestBodyLimit`): `MAX_REQUEST_BODY_BYTES` (1 MB), yalnız görsel yükleme yollarında
+  (`middleware.UPLOAD_ROUTES`, POST) `MAX_UPLOAD_BODY_BYTES` (6 MB); sınır Content-Type'a göre seçilmez (R3-D-009).
+  Aşım uygulamaya girmeden `413 payload_too_large`. Kulüp/etkinlik açıklaması en çok 5000 karakter (D-007).
 - Yüklemeler `def` (iş parçacığı havuzu): Pillow/disk/DB işi olay döngüsünü ve `/api/health`'i bloklamaz (D-003).
   Windows'ta yarım görsel silinirken `PermissionError` asıl hatayı gizlemez (D-034).
 - Arama: Türkçe büyük/küçük harf duyarsız (İ/ı/I/i aynı harf), SQLite ve PostgreSQL'de aynı sonuç (`core/textsearch.py`);

@@ -14,6 +14,7 @@ yüzden 500'lerde güvenlik başlıkları ve CORS eksik kalıyordu. Burada:
 
 import asyncio
 import logging
+import re
 
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -59,18 +60,37 @@ class ErrorGuard:
             await JSONResponse(body, 500)(scope, receive, send)
 
 
+# Görsel yükleme uçları (POST, API önekine göre). Yalnız bunlarda `MAX_UPLOAD_BODY_BYTES` geçerli;
+# sınır istemcinin Content-Type'ına göre seçilmez (R3-D-009). Yeni yükleme ucu buraya eklenir
+# (`test_body_limit` UploadFile alan rotalarla bu listeyi karşılaştırır).
+UPLOAD_ROUTES = ("/clubs/{id}/logo", "/events/{id}/image", "/announcements/{id}/image")
+
+
 class RequestBodyLimit:
     """İstek gövdesine üst sınır koyar (D-007).
 
     - `Content-Length` sınırı aşıyorsa gövde okunmadan 413 `payload_too_large`; chunked ya da
-      yanlış bildirilen gövde okunurken sınırı aşarsa yine 413. Multipart (görsel yükleme) için
-      ayrı, daha yüksek sınır (`MAX_UPLOAD_BODY_BYTES`).
+      yanlış bildirilen gövde okunurken sınırı aşarsa yine 413. Yalnız `UPLOAD_ROUTES` yollarına
+      POST için daha yüksek sınır (`MAX_UPLOAD_BODY_BYTES`); diğer her yerde, Content-Type ne
+      olursa olsun, `MAX_REQUEST_BODY_BYTES`.
     - Gövde bellekte (en çok sınır kadar) tamponlanır ve uygulamaya tek parça verilir.
     Gövdesiz istekler (Content-Length/Transfer-Encoding yok) olduğu gibi geçer.
     """
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(
+        self, app: ASGIApp, prefix: str = "", upload_routes: tuple[str, ...] = UPLOAD_ROUTES
+    ) -> None:
         self.app = app
+        routes = "|".join(re.escape(r).replace(re.escape("{id}"), "[0-9]+") for r in upload_routes)
+        self._uploads = re.compile(f"{re.escape(prefix)}(?:{routes})")
+
+    def _is_upload(self, scope: Scope) -> bool:
+        if scope.get("method") != "POST":
+            return False
+        path = scope["path"]
+        root = scope.get("root_path", "").rstrip("/")
+        paths = (path, path[len(root) :]) if root and path.startswith(root + "/") else (path,)
+        return any(self._uploads.fullmatch(p) for p in paths)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -84,8 +104,7 @@ class RequestBodyLimit:
             return
 
         s = get_settings()
-        multipart = headers.get(b"content-type", b"").lower().startswith(b"multipart/")
-        limit = s.MAX_UPLOAD_BODY_BYTES if multipart else s.MAX_REQUEST_BODY_BYTES
+        limit = s.MAX_UPLOAD_BODY_BYTES if self._is_upload(scope) else s.MAX_REQUEST_BODY_BYTES
         try:
             if declared is not None and int(declared) > limit:
                 await self._too_large(scope, receive, send, limit)

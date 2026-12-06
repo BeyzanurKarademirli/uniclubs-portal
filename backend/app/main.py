@@ -80,7 +80,9 @@ def create_app() -> FastAPI:
     if make_url(s.DATABASE_URL).get_backend_name() == "postgresql":
         # Varsayılan havuzun 15 bağlantısından bakım işleri için pay bırak.
         app.add_middleware(PostgreSQLAdmission, prefix=API_PREFIX)
-    app.add_middleware(RequestBodyLimit)  # gövde sınırı (admission dışında, ErrorGuard içinde)
+    app.add_middleware(
+        RequestBodyLimit, prefix=API_PREFIX
+    )  # gövde sınırı (admission dışında, ErrorGuard içinde)
     app.add_middleware(ErrorGuard)
     app.add_middleware(
         CORSMiddleware,
