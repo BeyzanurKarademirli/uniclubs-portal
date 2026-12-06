@@ -17,12 +17,11 @@
   flex-direction: column;
   align-items: flex-start;
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border-width: 1px;
+  border-style: solid;
   border-radius: var(--radius);
-  background: var(--color-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow);
+  background-color: var(--color-bg);
+  /* cam yüzey (kenar rengi, bulanıklık, yansıma, gölge): theme.css "Açık kutular" */
   color: inherit;
   text-decoration: none;
   min-width: 0;
@@ -65,12 +64,11 @@ a.kpi:focus-visible {
   gap: var(--space-1);
   height: 100%;
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
+  border-width: 1px;
+  border-style: solid;
   border-radius: var(--radius);
-  background: var(--color-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow);
+  background-color: var(--color-bg);
+  /* cam yüzey (kenar rengi, bulanıklık, yansıma, gölge): theme.css "Açık kutular" */
   color: inherit;
   text-decoration: none;
 }

@@ -1311,17 +1311,19 @@ h1 {
   color: var(--color-danger);
 }
 
-/* ===== Açık kutular: kartlar, paneller ve kutucuklar sıcak beyaz =====
+/* ===== Açık kutular: kartlar, paneller ve kutucuklar buzlu beyaz cam =====
+   Zemin yarı saydam sıcak beyaz + güçlü bulanıklık; üstte hafif ışık yansıması ve
+   parlak kenar. Koyu metnin okunurluğu için saydamlık %80'in altına inmez.
    Bordo üst menü, alt bilgi ve kampüs arka planı aynı kalır. Kutuların içinde renk
    değişkenleri koyu metne göre yeniden tanımlanır; içerideki her öğe (metin, bağlantı,
    rozet, düğme, form alanı) bu değişkenlerden renk aldığı için kendiliğinden uyar. */
 :where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link, .admin-item) {
-  --color-bg: rgba(255, 250, 248, 0.97);
-  --color-surface: #f8efee;
+  --color-bg: rgba(255, 246, 244, 0.8);
+  --color-surface: rgba(255, 255, 255, 0.5);
   --color-input: #ffffff;
-  --color-border: #ead8da;
+  --color-border: rgba(128, 0, 32, 0.16);
   --color-text: #2a1116;
-  --color-text-muted: #6e4f56;
+  --color-text-muted: #5a3d44;
   --color-link: var(--brand);
   --color-primary: var(--brand);
   --color-primary-dark: #5c0017;
@@ -1335,9 +1337,21 @@ h1 {
   color: var(--color-text);
   color-scheme: light;
 }
-/* Panelin içindeki kartlar tam beyaz: panel zemininden ayrışsın */
+/* Cam yüzey: bulanıklık, üst kenardan ışık yansıması, parlak iç kenar.
+   :is() ile gerçek özgüllük: kutuların kendi kurallarındaki kenar/gölgeyi ezer. */
+:is(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 30px rgba(20, 0, 6, 0.28);
+}
+/* Panelin içindeki kartlar biraz daha opak: panel zemininden ayrışsın */
 .panel :where(.card, .slide__link, .kpi, .notif) {
-  --color-bg: #ffffff;
+  --color-bg: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 :where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) h1 {
   text-shadow: none;
@@ -1410,6 +1424,12 @@ h1 {
   background: var(--color-surface);
 }
 :not(.panel) > .admin-list > .admin-item {
-  --color-surface: #fffaf8;
-  box-shadow: var(--shadow);
+  --color-surface: rgba(255, 246, 244, 0.8);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 30px rgba(20, 0, 6, 0.28);
 }
