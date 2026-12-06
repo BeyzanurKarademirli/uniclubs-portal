@@ -23,8 +23,8 @@ Bu belge teknik bir envanterdir, hukuki görüş değildir. UniClubs bir ders pr
 |---|---|---|---|
 | Giriş denemeleri (e-posta, IP, zaman) | `login_attempts` | Kaba kuvvet koruması (M25) | 24 saat ✅ |
 | Parola sıfırlama jetonu (yalnız özet) | `password_reset_tokens` | Parola sıfırlama | Süresi dolunca 1 gün içinde silinir ✅ |
-| E-posta doğrulama jetonu (yalnız özet) ve bekleyen yeni adres | `email_verification_tokens`, `users.pending_email` | E-posta doğrulama (D-023) | Süresi dolunca 1 gün içinde silinir; doğrulanmamış kayıt 7 gün (`UNVERIFIED_ACCOUNT_DAYS`) sonra tümüyle silinir ✅ |
-| E-posta giden kutusu (alıcı, konu, gövde) | `email_outbox` | Postaların kaybolmadan gönderimi (D-027, ADR-016) | Gövde gönderilince ya da kalıcı hata olunca hemen boşaltılır; kayıt 7 gün (`EMAIL_OUTBOX_RETENTION_DAYS`) ✅ |
+| E-posta doğrulama jetonu (yalnız özet) ve bekleyen yeni adres | `email_verification_tokens`, `users.pending_email` | E-posta doğrulama (D-023) | Süresi dolunca 1 gün içinde silinir; doğrulanmamış ve HİÇ KULLANILMAMIŞ kayıt (iş verisi, canlı bağlantı, audit kaydı yok) 7 gün (`UNVERIFIED_ACCOUNT_DAYS`) sonra tümüyle silinir; yalnız `EMAIL_VERIFICATION_REQUIRED=true` iken (R4-X-001) ✅ |
+| E-posta giden kutusu (alıcı, konu, gövde) ve hesap işleri | `email_outbox` | Postaların kaybolmadan gönderimi (D-027, ADR-016); kayıt/sıfırlama/yeniden gönder istekleri (`job:*`, R4-X-006) | Gövde gönderilince/iş işlenince ya da kalıcı hata olunca hemen boşaltılır; kayıt 7 gün (`EMAIL_OUTBOX_RETENTION_DAYS`) ✅. Kayıt işinin gövdesi işlenene kadar (normalde saniyeler) ad, öğrenci no ve parola ÖZETİ (bcrypt) taşır |
 | İptal edilen oturum kimlikleri | `revoked_sessions` | Tek cihazdan çıkış (D-025) | Oturumun en uzun ömrü (12 sa) dolunca silinir ✅ |
 | Hız sınırı sayaçları (IP / kullanıcı kimliği) | Süreç belleği | M13/M15/M25 kotaları | Pencere süresince, diske yazılmaz ✅ |
 | Sohbet mesajı | Kalıcı değil | M15 | Veritabanına ve günlüğe yazılmaz ✅. **`GROQ_API_KEY` tanımlanırsa mesaj Groq'a (yurt dışı) gönderilir** (§2-5) |

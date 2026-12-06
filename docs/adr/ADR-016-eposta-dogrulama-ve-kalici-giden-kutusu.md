@@ -33,7 +33,7 @@
    `EMAIL_SEND_ATTEMPTS` deneme, sonra `failed` + hata günlüğü. Kayda yalnız hata türü/SMTP kodu
    yazılır (alıcı adresi yazılmaz).
 5. Çöken gönderici: `sending` kaydı `EMAIL_OUTBOX_LEASE_SECONDS` sonra yeniden alınır. Teslim
-   **en az bir kez**dir: posta kaybolmaz, nadir durumda iki kez gidebilir.
+   **en az bir kez**dir: posta kaybolmaz, nadir durumda iki kez gidebilir (sınır aşağıda, r6).
 6. KVKK: gönderilen ya da kalıcı başarısız kaydın gövdesi hemen boşaltılır; kayıt
    `EMAIL_OUTBOX_RETENTION_DAYS` (7) sonra günlük temizlikte silinir. Bekleyen kayıt silinmez.
 7. `EMAIL_BACKEND=memory` (yalnız testler) teslimi commit anında yapar (satır `sent` yazılır),
@@ -74,6 +74,72 @@
   (`email_verified_at = created_at`). Doğrulanmamış kayıt `UNVERIFIED_ACCOUNT_DAYS` (7) sonra
   silinir. Kayıp doğuracak geri alma (doğrulanmamış hesap, bekleyen değişim, canlı jeton) reddedilir.
 
+## r6 eki (5 Aralık 2026, `fix/meryem-guvenlik-r6`, 10-dusman-r4 bulguları)
+
+**Giden kutusu (R4-X-005, R4-X-008)**
+- Sahiplik süresi **posta başına**dır. Parti (`BATCH_SIZE` 20) tek seferde sahiplenilir, ama her postadan hemen önce
+  koşullu `renew_lease` (yalnız `claimed_by = bu gönderici` ve `status='sending'` ise süre yenilenir, deneme sayılır)
+  çalışır; sonuç (`sent/pending/failed`) da aynı koşulla yazılır. Partinin sonundaki posta yavaş SMTP yüzünden başka
+  göndericiye geçtiyse bu gönderici onu atlar (`lost` sayacı), `sent` saymaz. Deneme sayısı gerçek gönderimden önce
+  artar: sırası gelmeden başka göndericiye geçen posta deneme harcamaz.
+- **Kalan sınır (en az bir kez):** SMTP sunucusu postayı kabul ettikten SONRA ama sonuç yazılmadan ÖNCE çöken
+  gönderici, ya da tek bir gönderimi `EMAIL_OUTBOX_LEASE_SECONDS`'ı aşan (`SMTP_TIMEOUT_SECONDS` her ağ işlemi
+  içindir, toplam süreyi sınırlamaz; ayar doğrulaması LEASE ≥ 4 × TIMEOUT ister) gönderici varsa posta süre dolunca
+  bir kez daha gönderilir. Her posta her denemede aynı `Message-ID`'yi (`<outbox-<id>.<özet>@alan>`) taşır; alıcı
+  sunucular/istemciler yineleneni bununla ayırt edebilir. Tam "tam bir kez" SMTP ile mümkün değildir.
+- Postalar artık ORM satırı olarak oturuma eklenir (`enqueue` → `db.add`). SAVEPOINT geri alınınca SQLAlchemy o
+  SAVEPOINT'te eklenen satırları oturumdan atar: geri alınan SAVEPOINT'in postası gitmez (ADR-011'in SAVEPOINT hâli),
+  bırakılan SAVEPOINT'in postası dış commit'le yazılır.
+
+**Hesap işleri: zamanlama ile hesap varlığı (R4-X-006)**
+- `POST /auth/password-reset/request`, `POST /auth/verify-email/resend` ve doğrulama açıkken `POST /auth/register`
+  istekte yalnız **sabit iş** yapar: (kayıtta bcrypt +) giden kutusuna tek bir `job:<ad>` satırı + commit. Hesap
+  araması, hesap açma, jeton üretimi ve postalar göndericide, işin kendi işleminde yapılır. İşin etkileri ve
+  "işlendi" sonucu tek işlemde, sahiplik koşuluyla yazılır: bir iş en çok bir kez etkili olur (iki gönderici aynı işi
+  alsa bile). İş gövdesi işlenince boşaltılır (kayıtta ad/öğrenci no/parola özeti saniyeler içinde silinir).
+- Sonuç: yanıt süresi hesabın var olup olmamasına bağlı değildir (ölçüm: rapor 11, AUC ≈ 0,5). Kalan yan kanal:
+  aynı süreçte arka planda işlenen işin (var olan hesapta biraz daha uzun) CPU/DB payı, hemen ardından gelen başka bir
+  isteği etkileyebilir; ölçümde ayırt edilemedi. `EMAIL_OUTBOX_POLL_SECONDS=0` iken işler cron'u bekler (kayıt
+  postası en geç bir cron aralığı gecikir).
+- `EMAIL_BACKEND=memory` (testler) işleri istek içinde, commit'ten hemen sonra işler (`outbox.kick`).
+
+**Tek canlı jeton, bekleme süresi yarışı (R4-X-007)**
+- İşler adres kilidi altında denetle-yaz yapar (`lock_account_scope`: PostgreSQL'de adres başına advisory kilit,
+  SQLite'ta işlemin ilk ifadesi olan yazma ile yazıcı kilidi). `_issue_verification` ayrıca kullanıcı satırını yazma
+  kilidiyle alır (profil e-posta değişimi yolu). Aynı anda tek canlı doğrulama jetonu; parola sıfırlamada da yeni
+  bağlantı öncekileri geçersiz kılar (önceden birden çok canlı sıfırlama bağlantısı olabiliyordu). Bekleme
+  süreleri içinde fazladan posta yok.
+
+**Doğrulanmamış hesap temizliği (R4-X-001..003, R4-X-012)**
+- Yalnız `EMAIL_VERIFICATION_REQUIRED=true` iken çalışır. Ayar kapalıyken doğrulanmamış hesap giriş yapabildiği için
+  "doğrulanmamış" artık "kullanılmamış" demek değildir.
+- **true → false geçişi:** ayar kapalıyken başarılı giriş yapan hesap girişte doğrulanmış işaretlenir (kişi parolayı
+  biliyor ve hesabı kullanıyor). Ayar yeniden açılınca bu hesaplar girişe açık kalır ve temizliğe girmez. Kapalıyken
+  hiç giriş yapmamış hesap doğrulanmamış kalır: ayar yeniden açılırsa doğrulama bağlantısı ister (yeniden gönder) ve
+  hiçbir verisi yoksa 7 gün kuralına girer.
+- Silinecek hesap: doğrulanmamış, etkin, öğrenci rolünde, bekleyen değişimi yok, `UNVERIFIED_ACCOUNT_DAYS` önce açılmış,
+  canlı doğrulama/sıfırlama bağlantısı yok, audit'te hedef değil ve hesaba ya da öğrenci profiline yabancı anahtarla
+  bağlı **hiçbir** satırı yok (yalnız profil, tercih, bildirim ve jetonlar CASCADE ile gider). Bağlı tablolar meta
+  veriden bulunur: ileride eklenen tablo varsayılan olarak silmeyi engeller.
+- Koşullar silme ifadesinin kendisinde yeniden denetlenir (aday listesi sonrası doğrulanan/veri üreten hesap
+  silinmez). PostgreSQL: satır koşullarla `FOR UPDATE SKIP LOCKED` kilitlenir (kayıt/mesaj/onay yolları kullanıcı
+  satırını kilitler); SQLite: ilk yazma yazıcı kilidini alır, koşullu DELETE tek ifadedir. Her hesap kendi işleminde.
+- KVKK savunması: silmeden önce hesap kapatmadaki mesaj anonimleştirmesi çalışır; bir mesaja bile dokunursa silme
+  yapılmaz ve işlem geri alınır. Adı/içeriği açık mesaj bırakan silme hiçbir koşulda olmaz.
+- Migration 0012: `users.email_verified_at` veritabanı varsayılanı (PostgreSQL `SET DEFAULT`, SQLite'ta INSERT
+  tetikleyicisi). Ham SQL ile eklenen hesap doğrulanmış sayılır. Sınır: SQLite tetikleyicisi açıkça NULL yazılan
+  eklemeyi de doğrulanmış yapar (kayıt akışı satırı ekledikten SONRA NULL yazdığı için etkilenmez).
+
+**E-posta değişimi postası (R4-X-011):** yeni adrese giden posta kayıt postasıyla karıştırılamaz ("VAR OLAN bir
+hesabın adresini bu adres yapma isteği", hesabın maskeli mevcut adresi, "kayıt postası DEĞİLDİR", "siz istemediyseniz
+AÇMAYIN"); eski adrese ayrı bilgilendirme ("adresiniz değiştiriliyor; siz değilseniz değişikliği iptal edin, parolanızı
+değiştirin") gider. Kayıt postası da "bu adresle YENİ bir hesap açıldı" der.
+
+**Migration işlemi (R4-X-009):** `env.py` tüm adımları tek işlemde koşar (`transaction_per_migration=False`); SQLite'ta
+pysqlite'ın örtük işlem yönetimi kapatılıp BEGIN açıkça gönderilir (işlemsel DDL). Geri almada çalışacak adımların
+`downgrade_blockers(bind)` denetimleri ilk DDL'den önce çağrılır. Reddedilen geri alma şemaya dokunmaz. İstisna: 0005
+SQLite'ta tabloyu kendi işleminde yeniden kurar (`autocommit_block`), o adım kendi başına atomiktir.
+
 ## Sonuçlar
 
 - (+) Sıfırlama/doğrulama postaları yeniden başlatmada kaybolmaz; çok işçide tek gönderim.
@@ -81,6 +147,8 @@
 - (−) Bekleyen postanın gövdesi (sıfırlama/doğrulama bağlantısı dahil) gönderilene kadar
   veritabanında açık metindir; veritabanını okuyabilen biri bu kısa pencerede bağlantıyı
   kullanabilir. Jetonun kendisi `*_tokens` tablolarında yalnız özet olarak durur.
-- (−) En az bir kez teslim: sahiplik süresi içinde SMTP'yi beklerken çöken gönderici nadiren
-  aynı postayı iki kez gönderebilir.
+- (−) En az bir kez teslim: SMTP kabul ettikten sonra, sonucu yazmadan çöken (ya da tek gönderimi sahiplik
+  süresini aşan) gönderici aynı postayı bir kez daha gönderebilir; ileti aynı `Message-ID`'yi taşır (r6).
+- (−) Hesap işleri arka planda işlendiği için kayıt/sıfırlama postası göndericinin hızına bağlıdır; uygulama içi
+  gönderici kapalıysa cron aralığı kadar gecikir (r6).
 - (−) Uygulama içi gönderici kapatılırsa (`EMAIL_OUTBOX_POLL_SECONDS=0`) cron zorunludur.

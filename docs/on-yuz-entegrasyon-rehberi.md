@@ -83,6 +83,15 @@ const badges = await api
 - **Puan yorumu** `RatingOut.rated_at` (tam zaman) kaldırıldı → `rated_on` (Türkiye günü, `YYYY-MM-DD`); `utils/format.ts > formatDay` ile gösterilir.
 - **Etkinlik kilidi**: yoklaması/sertifikası olan etkinlikte `PATCH /events/{id}` başlık/tarih/saat/süre için `409 event_locked` aynen. Yalnız sistem yöneticisi `override_reason` (10–500 karakter) ile düzeltebilir; şu an ekranı yok (API/Swagger), istenirse sistem paneline eklenebilir (Beyza).
 
+## fix/meryem-guvenlik-r6 (10-dusman-r4) — ön yüze etkisi
+
+- **Kayıt (doğrulama açıkken)**: `202` yanıtı aynı, ama hesap artık arka plan göndericisinde açılır (istek yalnız iş satırı yazar). Yanıttan hemen sonraki birkaç yüz ms içinde giriş denemesi `401` alabilir; ekran zaten "Check your email" gösterdiği için akış değişmez.
+- **Çıkış**: açık oturumda `X-CSRF-Token` eksik/yanlışsa `POST /auth/logout` artık `403 csrf_failed` döner ve çerezler silinmez (başka siteden zorla çıkış yok). `api/client.ts` başlığı zaten gönderiyor; oturum zaten geçersizse çerezler eskisi gibi temizlenir (`204`).
+- **Yeni hata kodları** (`en.json > apiErrors` eklendi): `409 attendance_recorded` (yoklaması alınmış kaydın iptali), `422 override_future_date` (sistem yöneticisi override'ı yoklamalı etkinliği geleceğe taşıyamaz). `override_reason` artık normalize edilir; yalnız noktalama/görünmez karakter `422 validation_error`.
+- **Sertifika doğrulama**: başlamamış etkinliğin sertifikası `404` (normal kullanımda oluşmaz).
+- **Puan yorumları** sırası: gün (yeni önce) → puan → yorum; gün içi zaman sırası yok.
+- **E-posta değişimi postası** yeni adrese ayrı metinle gider; `/verify-email` sayfası aynı. İstenirse onay sayfası etkilenecek hesabı maskeli gösterebilir (backend'de bunun için uç yok; öneri).
+
 ## Genel
 
 - PostgreSQL kurulumunda sunucu yoğunsa herhangi bir API ucu 503 `server_busy` + `Retry-After` dönebilir (#42). `api/client.ts > busyRetry` okuma isteklerini (GET/HEAD) Retry-After kadar (en çok 5 sn) bekleyip bir kez yeniden dener; yazma isteklerinde `apiErrors.server_busy` çevirisi gösterilir.

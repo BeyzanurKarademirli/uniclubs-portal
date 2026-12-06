@@ -308,7 +308,8 @@ tablo sayısı 26 (`email_outbox`, `email_verification_tokens`, `revoked_session
   (`403 email_not_verified`, yalnız doğru parolada); `POST /auth/verify-email/confirm|resend`; profil e-posta
   değişimi `pending_email` ile onaya bağlı (`ProfileOut.pending_email`). Parola sıfırlama adresi doğrular.
 - Kayıt dışı yollarla açılan hesaplar (admin, kulüp yöneticisi, seed, CLI) ve migration öncesi tüm hesaplar doğrulanmış.
-  Doğrulanmamış kayıt 7 gün sonra prune ile silinir (`UNVERIFIED_ACCOUNT_DAYS`).
+  Doğrulanmamış ve hiç kullanılmamış kayıt 7 gün sonra prune ile silinir (`UNVERIFIED_ACCOUNT_DAYS`; r6'da daraltıldı,
+  aşağıya bakın).
 - false modunda kayıt 409'u bilinçli olarak korundu (ADR-016 "Karar"): doğrulama olmadan sabit yanıt meşru kullanıcıyı
   bozar; sızıntının çözümü doğrulamayı açmaktır. Üretimde false ise açılışta uyarı yazılır.
 - Profil ekranı e-postayı yalnız değişince gönderir; mevcut adresi göndermek bekleyen değişimi iptal eder ("Cancel email
@@ -331,6 +332,7 @@ tablo sayısı 26 (`email_outbox`, `email_verification_tokens`, `revoked_session
 `event.locked_override` (`{reason, changes: {alan: {old, new}}}`), kayıtlılara + bekleyenlere + sertifika sahiplerine
 `event_updated` bildirimi (bitmiş etkinlikte de). Sertifika PDF parmak izi başlık ve tarihi kapsadığı için PDF yeniden
 üretilir (test: `test_certificate_pdf_fingerprint_follows_the_override`). Gerekçesiz/yetersiz gerekçe: 409/422.
+r6: override etkinliği geleceğe taşıyamaz (422 `override_future_date`), gerekçe normalize edilir (aşağıda).
 
 **KVKK (D-022)**
 - Hesap kapatma mesaj İÇERİĞİNİ de maskeler (`[Silinmiş kullanıcı mesajı]`). Açık şikâyeti olan mesaj inceleme için
@@ -350,3 +352,52 @@ tablo sayısı 26 (`email_outbox`, `email_verification_tokens`, `revoked_session
 - M13.2: kapalı hesabın şikâyetli mesajında `sender_id` inceleme bitene kadar kalır; `resolve` sonrası maskeleme günlük
   temizliktedir. İstenirse `resolve` içinde anında maskeleme küçük bir değişiklikle eklenebilir. Şikâyet gerekçesi
   (`message_reports.reason`, 300 karakter) hesap kapanınca anonimleşmiyor.
+
+## fix/meryem-guvenlik-r6: davranış değişiklikleri ve bilinçli kararlar (10-dusman-r4, R4-X-001..014)
+
+Ayrıntı: [ADR-016 r6 eki](../docs/adr/ADR-016-eposta-dogrulama-ve-kalici-giden-kutusu.md). Migration 0012.
+
+**Doğrulanmamış hesap temizliği (R4-X-001..003)**
+- Yalnız `EMAIL_VERIFICATION_REQUIRED=true` iken çalışır. Ayar kapalıyken başarılı giriş hesabı doğrulanmış işaretler
+  (true → false → true geçişinde kullanılan hesap korunur).
+- Yalnız HİÇ kullanılmamış hesap silinir: etkin öğrenci, bekleyen değişim yok, canlı bağlantı yok, audit hedefi değil,
+  hesaba/öğrenci profiline bağlı hiçbir satır yok (`auth/repository.py > PURGE_CASCADE_TABLES` dışındaki her tablo
+  silmeyi engeller; yeni tablo eklenince varsayılan "koru"). Kapalı (anonim) hesaplar asla silinmez.
+- Koşullar DELETE ifadesinde yeniden denetlenir (PostgreSQL `FOR UPDATE SKIP LOCKED`, SQLite yazıcı kilidi); her hesap
+  kendi işleminde. Silmeden önce mesaj anonimleştirmesi çalışır; bir mesaja dokunursa silme yapılmaz.
+- Migration 0012: `email_verified_at` veritabanı varsayılanı (PG `SET DEFAULT`, SQLite tetikleyici; R4-X-012).
+
+**Etkinlik ve katılım (R4-X-004)**
+- Yoklaması/sertifikası olan etkinliğin admin override'ı yeni başlangıcı şimdiden sonraya koyamaz; bitmiş etkinlik
+  bitmiş kalmalıdır (422 `override_future_date`). Gerekçe: yoklama/sertifika etkinliğin GERÇEKLEŞTİĞİNİN kaydıdır;
+  override yanlış girilmiş bilgiyi geçmiş içinde düzeltir, etkinliği yeniden yaklaşan hâle getiremez (aksi halde
+  iptal/yeniden kayıt yoklamayı siler, hatırlatma/bildirim yeniden gider, sertifika olmamış tarihi doğrular).
+- Savunma: yoklaması ya da sertifikası olan kayıt iptal edilemez (409 `attendance_recorded`); yeniden kayıt yoklama
+  işaretini silmez; hesap kapatma yoklamalı/sertifikalı kaydı (tarihten bağımsız) iptal etmez, adsız bırakır;
+  `GET /certificates/verify/{kod}` başlamamış etkinliğin sertifikasına 404 döner.
+- `override_reason` (R4-X-010): NFKC, görünmez/yön değiştiren/kontrol karakterleri (Cc, Cf, Cs, Co, Cn) atılır, her
+  boşluk tek boşluğa iner; en az 10 karakter ve en az 6 harf/rakam (yalnız noktalama 422 `validation_error`).
+
+**E-posta ve hesap işleri (R4-X-005..008, R4-X-011)**
+- Giden kutusu sahipliği posta başına yenilenir; sonuç koşullu yazılır; `dispatch_due`/`drain` çıktısında yeni
+  `lost` sayacı. Deneme gerçek gönderimden önce sayılır (sahiplenip göndermeden çöken işçi deneme harcamaz;
+  `test_expired_lease_is_reclaimed_after_worker_crash` beklentisi 2 → 1). Sabit `Message-ID`. En az bir kez sınırı ADR'de.
+- Kayıt (doğrulama açıkken), doğrulama yeniden gönder ve parola sıfırlama istekleri giden kutusuna `job:*` iş satırı
+  yazar; hesap araması/jeton/posta göndericide (`auth/service.py > _job_*`, `cli.send_emails` de işler). Yanıt ve süre
+  hesaba göre değişmez. Doğrulama açıkken kayıt yanıtından hemen sonra hesap henüz yoktur (gönderici işleyince oluşur).
+- Tek canlı jeton: adres/kullanıcı kilidi altında denetle-yaz; yeni sıfırlama bağlantısı eskilerini geçersiz kılar.
+- Postalar ORM satırı: geri alınan SAVEPOINT'in postası gitmez.
+- E-posta değişimi: yeni adrese ayrı şablon (`kind=email_change`), eski adrese `email_change_notice`.
+
+**Diğer**
+- Migration'lar tek işlemde (SQLite dahil); geri alma veri kaybı denetimleri ilk DDL'den önce (`migrations/env.py`,
+  `downgrade_blockers`). Reddedilen geri alma şemaya dokunmaz (R4-X-009).
+- Puan yorumları gün → puan → yorum → öğrenci kimliği sırasıyla listelenir; gün içi zaman sırası verilmez (R4-X-013).
+- `POST /auth/logout`: geçerli oturumda CSRF doğrulanamazsa 403 `csrf_failed`, çerezler silinmez (zorla çıkış yok);
+  oturum zaten geçersizse çerezler yine temizlenir (R4-X-014).
+
+**Dilara'ya / Beyza'ya notlar**
+- `tests/test_openapi_security.py`: çıkışın 403 yanıtı artık belgeli (tek satır beklenti değişikliği).
+- Ön yüz: `en.json > apiErrors` altına `override_future_date`, `attendance_recorded` eklendi; `schema.d.ts` yeniden
+  üretildi (çıkış 403). Davranış değişikliği yok: doğrulama ekranları ve kayıt 202 akışı aynı. İstenirse
+  `/verify-email` onay sayfası e-posta değişiminde hangi hesabın etkileneceğini (maskeli) gösterebilir.

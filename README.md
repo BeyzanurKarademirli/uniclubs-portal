@@ -55,8 +55,19 @@ kayıtlı adres `409` döner). **Üretimde `true` önerilir** (false ise açıl�
 gider; doğrulanmamış hesap giriş yapamaz; profilde e-posta değişimi yeni adres onaylanınca uygulanır
 (ADR-016). **E-postalar** veritabanındaki giden kutusuna (`email_outbox`) iş verisiyle aynı işlemde yazılır ve uygulama
 içindeki gönderici tarafından yollanır; sunucu yeniden başlasa da kaybolmaz, hata olursa üstel aralıklarla yeniden
-denenir (`EMAIL_SEND_ATTEMPTS`). Çok işçide her posta tek kez gönderilir. **Çıkış** yalnız o cihazı kapatır; profildeki
-"Sign out of all devices" tüm cihazları kapatır.
+denenir (`EMAIL_SEND_ATTEMPTS`). Çok işçide her posta tek kez gönderilir (sahiplik posta başına yenilenir; sınır:
+SMTP kabul ettikten sonra çöken gönderici aynı postayı bir kez daha gönderebilir, ileti aynı `Message-ID`'yi taşır).
+Kayıt (doğrulama açıkken), doğrulama yeniden gönder ve parola sıfırlama istekleri de bu kuyruğa **iş** olarak yazılır;
+hesap araması ve postalar göndericide yapılır (yanıt süresi hesabın varlığını göstermez). Uygulama içi gönderici
+kapalıysa (`EMAIL_OUTBOX_POLL_SECONDS=0`) bu işler de `python -m cli.send_emails` (cron) ile işlenir.
+Doğrulanmamış kayıtların temizliği yalnız doğrulama açıkken çalışır ve iş verisi olan hesaba dokunmaz; ayar
+kapalıyken giriş yapan hesap doğrulanmış sayılır. **Çıkış** yalnız o cihazı kapatır (CSRF'siz çıkış isteği açık
+oturumu kapatamaz, 403); profildeki "Sign out of all devices" tüm cihazları kapatır.
+
+**Migration geri alma:** bir `alembic downgrade` komutunun tüm adımları tek işlemde koşar (SQLite dahil) ve veri
+kaybı denetimleri ilk DDL'den önce yapılır; reddedilen geri alma veritabanına dokunmaz. 0009/0010'u geri almadan
+önce `python -m cli.send_emails` ile bekleyen posta ve işleri gönderin, doğrulama bekleyen hesapların doğrulanmasını
+ya da bağlantılarının dolmasını bekleyin.
 
 PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler (`API_DB_CONCURRENCY`). Aktif ve
 bekleyen isteklerin toplamı 128'e (`API_DB_QUEUE`) ulaştığında veya kuyrukta 5 saniye
