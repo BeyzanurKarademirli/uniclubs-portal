@@ -73,6 +73,16 @@ const badges = await api
 - Aynı kökenli bağlantı yeterli (dosya adı `club-{id}-{kind}.{format}`). Fetch kullanılırsa başarı Blob, 4xx ortak JSON hata gövdesi.
 - Boş aralıkta başlıklı boş dosya döner. Dosyalarda e-posta ve öğrenci numarası yoktur. 401 · 403 (başka kulüp) · 404 · 422.
 
+## Hesap ve oturum (fix/meryem-guvenlik-r4: D-022, D-023, D-025; ekranlar bu dalda yapıldı)
+
+- **Kayıt** `POST /auth/register`: `EMAIL_VERIFICATION_REQUIRED=false` (demo) iken eskisi gibi `201 UserOut` / `409 duplicate_user`. `true` iken HER durumda `202 {status: "verification_sent", message}`; ön yüz girişi denemez, "Check your email" ekranı gösterir (`AuthContext.register` → `"verification_sent"`).
+- **Doğrulama** `/verify-email?token=` sayfası (`pages/VerifyEmailPage.tsx`): jeton düğmeyle `POST /auth/verify-email/confirm {token}`; `400 invalid_verification_token`, `409 duplicate_email`. Jetonsuz açılırsa `POST /auth/verify-email/resend {email}` (her durumda `202 {status:"ok"}`).
+- **Giriş** doğru parolada doğrulanmamış hesap `403 email_not_verified` (yanlış parolada her zaman `401`); giriş ekranı yeniden gönder bağlantısı gösterir.
+- **Profil**: `ProfileOut.pending_email` (doğrulama açıkken onay bekleyen yeni adres); `PATCH /users/me` e-posta değişiminde adres hemen değişmez.
+- **Çıkış** `POST /auth/logout` artık yalnız BU cihazı kapatır; `POST /auth/logout-all` (oturum + CSRF) tüm cihazları kapatır, profilde "Sign out of all devices".
+- **Puan yorumu** `RatingOut.rated_at` (tam zaman) kaldırıldı → `rated_on` (Türkiye günü, `YYYY-MM-DD`); `utils/format.ts > formatDay` ile gösterilir.
+- **Etkinlik kilidi**: yoklaması/sertifikası olan etkinlikte `PATCH /events/{id}` başlık/tarih/saat/süre için `409 event_locked` aynen. Yalnız sistem yöneticisi `override_reason` (10–500 karakter) ile düzeltebilir; şu an ekranı yok (API/Swagger), istenirse sistem paneline eklenebilir (Beyza).
+
 ## Genel
 
 - PostgreSQL kurulumunda sunucu yoğunsa herhangi bir API ucu 503 `server_busy` + `Retry-After` dönebilir (#42). `api/client.ts > busyRetry` okuma isteklerini (GET/HEAD) Retry-After kadar (en çok 5 sn) bekleyip bir kez yeniden dener; yazma isteklerinde `apiErrors.server_busy` çevirisi gösterilir.

@@ -49,6 +49,15 @@ açık hız sınırı ister. SMTP bağlantısında sertifika ve sunucu adı doğ
 Sistem yöneticisi hesabı kapatılamaz/silinemez; etkin yönetici kalmadıysa açılışta uyarı yazılır
 (`python -m cli.create_admin` ile eklenir).
 
+**E-posta doğrulaması** (`EMAIL_VERIFICATION_REQUIRED`): geliştirme/demo varsayılanı `false` (kayıt hemen açılır,
+kayıtlı adres `409` döner). **Üretimde `true` önerilir** (false ise açılışta uyarı yazılır): kayıt her durumda aynı
+`202` yanıtını verir, yeni hesaba tek kullanımlık doğrulama bağlantısı, adres zaten kayıtlıysa sahibine bilgilendirme
+gider; doğrulanmamış hesap giriş yapamaz; profilde e-posta değişimi yeni adres onaylanınca uygulanır
+(ADR-016). **E-postalar** veritabanındaki giden kutusuna (`email_outbox`) iş verisiyle aynı işlemde yazılır ve uygulama
+içindeki gönderici tarafından yollanır; sunucu yeniden başlasa da kaybolmaz, hata olursa üstel aralıklarla yeniden
+denenir (`EMAIL_SEND_ATTEMPTS`). Çok işçide her posta tek kez gönderilir. **Çıkış** yalnız o cihazı kapatır; profildeki
+"Sign out of all devices" tüm cihazları kapatır.
+
 PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler (`API_DB_CONCURRENCY`). Aktif ve
 bekleyen isteklerin toplamı 128'e (`API_DB_QUEUE`) ulaştığında veya kuyrukta 5 saniye
 (`API_DB_WAIT_SECONDS`) dolduğunda API `503` ve `Retry-After` döner. Sağlık uçları, statik dosyalar,
@@ -78,7 +87,8 @@ Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları 
 Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir,
 etkinlik hatırlatmaları saatte bir, saklama temizliği (bildirim 90 gün, mesaj ve audit log 1 yıl) günde bir çalışır;
 ayrı bir zamanlayıcı gerekmez. `MAINTENANCE_INTERVAL_SECONDS=0` ile kapatılırsa `cli.maintenance`,
-`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır. Mimari kararlar: `docs/adr/`.
+`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır.
+E-posta göndericisi `EMAIL_OUTBOX_POLL_SECONDS=0` ile kapatılırsa `cli.send_emails` dakikada bir cron ile çalıştırılır. Mimari kararlar: `docs/adr/`.
 
 **Ön yüz** (http://localhost:5173):
 

@@ -14,8 +14,9 @@ ve işlem sınırı (commit/rollback), repository yalnızca sorgular. Servis ve 
 Liste uç noktaları ortak `app/core/pagination.py` (`page` ≤ 100000, `size` ≤ 100; denetim günlüğü uç noktası istisna: `size` ≤ 200; yanıt `{items, total, page, size}`) kullanır.
 
 ## Dokümandan sapmalar / ek kararlar
-- **ADR-011** (ADR-007'nin yerine geçti): e-posta `BackgroundTasks` yerine `after_commit` kancası + küçük thread
-  havuzu ile gönderilir. Rollback'te gitmez; CLI ve arka plan işinde de çalışır.
+- **ADR-011** (ADR-007'nin yerine geçti) + **ADR-016**: e-posta iş verisiyle aynı commit'te kalıcı giden kutusuna
+  (`email_outbox`) yazılır, arka plan göndericisi yollar. Rollback'te gitmez; CLI ve arka plan işinde de çalışır;
+  sunucu yeniden başlasa da kaybolmaz.
 - **ADR-012**: etkinlik durumu her okumada saatten hesaplanır (`events.starts_at/ends_at`, migration 0003);
   **GET istekleri iş verisi yazmaz** (§4; tek istisna oturum çerezlerinin kayan yenilenmesidir, veritabanına yazmaz). Zamana bağlı yazmalar `app/jobs.py` bakım işinde:
   saklanan `status` sütunu, başlamış etkinliğin bekleme listesinin kapanması ve **penceresi kendiliğinden dolan
@@ -163,6 +164,7 @@ python -m cli.create_admin admin@firat.edu.tr "Parola123!"
 python -m cli.maintenance             # bakım işi (uygulama içinde zaten dakikada bir çalışır; MAINTENANCE_INTERVAL_SECONDS=0 ise cron)
 python -m cli.send_reminders          # saatlik
 python -m cli.prune_notifications     # günlük (--all: mesaj + audit 1 yıl)
+python -m cli.send_emails             # e-posta giden kutusu (uygulama içi gönderici kapalıysa cron, dakikada bir)
 python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check: CI kontrolü)
 ```
 
@@ -190,8 +192,9 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
   artık çalışma dizinine değil `backend/` dizinine göre çözülür (cron/CLI nereden başlatılırsa başlatılsın aynı yer).
   `seed` production'da çalışmaz. Yeni ayarlar: `SESSION_MAX_HOURS` (12, mutlak oturum sınırı), `PASSWORD_RESET_MINUTES`,
   `BCRYPT_ROUNDS`, `RATE_LIMIT_*`, `LOGIN_MAX_ATTEMPTS_PER_EMAIL`.
-- **Oturum**: JWT'de `tv` (token_version) var; çıkış, parola/e-posta değişimi, sıfırlama ve hesap kapatma kullanıcının
-  TÜM oturumlarını düşürür. Çıkış yalnızca geçerli CSRF ile iptal eder. CSRF çerezi erişim çerezi ile birlikte yenilenir.
+- **Oturum**: JWT'de `tv` (token_version) var; parola/e-posta değişimi, sıfırlama, hesap kapatma ve
+  `POST /auth/logout-all` kullanıcının TÜM oturumlarını düşürür. `POST /auth/logout` r4'ten beri yalnız bu cihazı
+  kapatır (`sid`, aşağıda). Çıkış yalnızca geçerli CSRF ile iptal eder. CSRF çerezi erişim çerezi ile birlikte yenilenir.
 - **Giriş kilidi** (e-posta, IP) çiftine göredir; ayrıca e-posta başına genel eşik vardır. Bilinmeyen/pasif hesapta da
   sahte bcrypt doğrulaması yapılır (zamanlama sızıntısı yok). Hız sınırlayıcı süreç içidir (çok işçili dağıtımda
   işçi başına sayılır); bilinçli olarak slowapi/Redis eklenmedi.
@@ -257,7 +260,8 @@ Denetim raporlarının (D-xxx) kimlik, açılış, dosya ve arama ile ilgili dü
 - Oturum: jetondaki `orig_iat` sayı değilse ya da gelecekteyse oturum süresi dolmuş sayılır (401); geçersiz tipin
   sessizce `iat`'a düşmesiyle mutlak oturum ömrü atlatılamaz (D-004).
 - SMTP: STARTTLS/SSL'de sertifika ve sunucu adı doğrulanır (`SMTP_SECURITY=starttls|ssl|none`); bekleyen posta
-  kuyruğu sınırlıdır (`EMAIL_QUEUE_MAX`), geçici hatada `EMAIL_SEND_ATTEMPTS` kez denenir (D-006).
+  kuyruğu sınırlıdır (`EMAIL_QUEUE_MAX`), geçici hatada `EMAIL_SEND_ATTEMPTS` kez denenir (D-006). (r4: kuyruk
+  kalıcı giden kutusuna taşındı, `EMAIL_QUEUE_MAX` kaldırıldı; aşağıya bakın.)
 - Giriş kilidi: deneme bcrypt'ten ÖNCE yazılır ve e-posta başına serileştirilir (PostgreSQL advisory kilidi, SQLite yazıcı
   kilidi); eşzamanlı patlama 5 deneme sınırını aşamaz. Kilitliyken yazılan geçici kayıt geri alınır (D-021).
 - Hesap kapatma: sistem yöneticisi hesabı `close_account` ile kapatılamaz (409 `admin_delete`); açılışta etkin yönetici
@@ -280,8 +284,69 @@ Denetim raporlarının (D-xxx) kimlik, açılış, dosya ve arama ile ilgili dü
 - `calistir_windows.bat` tarayıcıyı sunucu ayağa kalkınca açar; CI'da Windows işi (Python 3.12, SQLite) eklendi (D-029).
 
 **Bilinçli kabuller (tasarım kararı; gerekçe)**
-- D-023 e-posta doğrulaması ve kayıtta hesap varlığı sızıntısı: ders projesi kapsamı dışı (doğrulama akışı ürün kararı).
-- D-025 tek yönlü kilitler (`event_locked`, rozet geri alınmaz): beklenen iş kuralları; admin geçersiz kılma ürün kararı.
-- D-022 (KVKK): mesaj içeriğinin hesap kapanışında boşaltılması ve yorum şikâyeti ekip kararı.
-- D-027 kalıcı e-posta kuyruğu: kuyruk sınırlı ve yeniden denemeli; süreç kapanırken bekleyenler kaybolabilir.
+- D-022, D-023, D-025, D-027: `fix/meryem-guvenlik-r4` ile uygulandı (aşağıda). Rozetlerin geri alınmaması (M22) ve
+  yorum şikâyeti / dışa aktarma audit'i (M23) Dilara'da açık.
 - D-012/D-019 (sertifika PDF `PermissionError`, `_drop_pdfs` öneki) `main`'de zaten düzeltilmişti; bu dalda yalnız D-020 eklendi.
+
+## fix/meryem-guvenlik-r4: davranış değişiklikleri ve bilinçli kararlar (D-022, D-023, D-025, D-027)
+
+Ayrıntı ve gerekçe: [ADR-016](../docs/adr/ADR-016-eposta-dogrulama-ve-kalici-giden-kutusu.md). Migration 0009–0011;
+tablo sayısı 26 (`email_outbox`, `email_verification_tokens`, `revoked_sessions`).
+
+**E-posta (D-027)**
+- Süreç içi thread havuzu ve `EMAIL_QUEUE_MAX` kaldırıldı; tek mekanizma `email_outbox`. Uygulama içi gönderici
+  (`OutboxWorker`, `EMAIL_OUTBOX_POLL_SECONDS`, varsayılan 5 sn; commit sonrası hemen uyanır) ya da cron ile
+  `python -m cli.send_emails`. Yeniden deneme üstel (`EMAIL_RETRY_BASE_SECONDS` 30 sn, en çok `EMAIL_SEND_ATTEMPTS` 5),
+  sonra `failed` + `uniclubs.mail` hata günlüğü. Gönderilen/başarısız kaydın gövdesi hemen boşaltılır, kayıt 7 gün sonra
+  silinir. Teslim en az bir kez (çöken göndericinin postası `EMAIL_OUTBOX_LEASE_SECONDS` sonra yeniden alınır).
+- `EMAIL_BACKEND=memory` (testler) commit anında teslim eder; `mailer.outbox` davranışı değişmedi.
+- Seed/CLI gibi süreçlerde yazılan postalar o süreçte gönderilmez, çalışan uygulamanın göndericisi (ya da
+  `cli.send_emails`) yollar.
+
+**E-posta doğrulaması (D-023)**: `EMAIL_VERIFICATION_REQUIRED` (varsayılan false: demo ve ön yüz sözleşmesi aynen).
+- true: kayıt her durumda `202 {status:"verification_sent", message}`; doğrulanmamış hesap giriş yapamaz
+  (`403 email_not_verified`, yalnız doğru parolada); `POST /auth/verify-email/confirm|resend`; profil e-posta
+  değişimi `pending_email` ile onaya bağlı (`ProfileOut.pending_email`). Parola sıfırlama adresi doğrular.
+- Kayıt dışı yollarla açılan hesaplar (admin, kulüp yöneticisi, seed, CLI) ve migration öncesi tüm hesaplar doğrulanmış.
+  Doğrulanmamış kayıt 7 gün sonra prune ile silinir (`UNVERIFIED_ACCOUNT_DAYS`).
+- false modunda kayıt 409'u bilinçli olarak korundu (ADR-016 "Karar"): doğrulama olmadan sabit yanıt meşru kullanıcıyı
+  bozar; sızıntının çözümü doğrulamayı açmaktır. Üretimde false ise açılışta uyarı yazılır.
+- Profil ekranı e-postayı yalnız değişince gönderir; mevcut adresi göndermek bekleyen değişimi iptal eder ("Cancel email
+  change"). Bağlantısı kullanılmış/süresi dolmuş bekleyen değişim günlük temizlikte düşer (`stale_pending_emails`).
+- Profilde e-posta değişiminde çakışan adres için `409 duplicate_email` korunur (oturum + mevcut parola + giriş kilidi
+  arkasında; anonim sızıntı değil).
+
+**Oturumlar (D-025)**
+- JWT'ye `sid` (oturum/cihaz kimliği) eklendi: girişte üretilir, kayan yenilemede korunur. `jti` yerine oturum kimliği
+  seçildi: yenileme jetonu değiştirdiği için jeton başına `jti` iptali, yenilemeden önceki kopyayı açık bırakırdı.
+- `POST /auth/logout` yalnız bu oturumu `revoked_sessions`'a yazar (oturumun mutlak ömrü sonuna kadar; prune siler).
+  İptal denetimi kullanıcı sorgusuyla birleşik TEK sorgudur (istek başına ek sorgu yok; NFR-06 sayımları aynı).
+- `POST /auth/logout-all`: `token_version` artar, bu cihaz dahil hepsi düşer.
+- Geçiş: `sid` taşımayan (r4 öncesi) jetonlar ömürleri dolana kadar (en çok `SESSION_MAX_HOURS`) geçerli; bunlarla
+  çıkış eski davranışla tüm oturumları kapatır. Biçimi bozuk `sid` 401.
+- 0011 geri alınırsa canlı iptaller kaybolmaz: ilgili kullanıcıların `token_version` değeri artırılır.
+
+**Etkinlik kilidi (D-025)**: `event_locked` kulüp yöneticisi için aynen. Sistem yöneticisi `PATCH /events/{id}` gövdesine
+`override_reason` (10–500 karakter, kırpılır) ekleyerek kilitli alanları düzeltebilir: satır kilidi, audit
+`event.locked_override` (`{reason, changes: {alan: {old, new}}}`), kayıtlılara + bekleyenlere + sertifika sahiplerine
+`event_updated` bildirimi (bitmiş etkinlikte de). Sertifika PDF parmak izi başlık ve tarihi kapsadığı için PDF yeniden
+üretilir (test: `test_certificate_pdf_fingerprint_follows_the_override`). Gerekçesiz/yetersiz gerekçe: 409/422.
+
+**KVKK (D-022)**
+- Hesap kapatma mesaj İÇERİĞİNİ de maskeler (`[Silinmiş kullanıcı mesajı]`). Açık şikâyeti olan mesaj inceleme için
+  korunur (gönderen bağı kapalı/adsız hesapta kalır); şikâyet sonuçlanınca günlük temizlik maskeler
+  (`auth/repository.py > erase_closed_sender_messages`, `prune_notifications` çıktısında `closed_account_messages`).
+  En geç 24 saat gecikme bilinçli: mesaj modülünün `resolve` akışına dokunulmadı.
+- `RatingOut.rated_at` → `rated_on` (Türkiye günü). Ön yüz güncellendi.
+
+**Dilara'ya notlar**
+- `tests/test_messages.py::test_unusable_sessions_cannot_read_or_write[logout]`: çıkış artık `token_version`
+  artırmıyor, oturumu iptal ediyor; beklenti buna göre güncellendi (tek değişiklik).
+- `tests/test_badge_migration.py`: 0005 şemasında kullanıcı ham SQL ile ekleniyor (ORM `User` yeni sütunları da
+  yazmaya çalışıyordu); test mantığı aynı.
+- M22: yoklama sonradan kaldırılınca rozet geri alınmıyor (D-025); rozet yeniden hesaplama işi önerilir.
+- M23: dışa aktarmada `export.download` audit kaydı (kulüp, tür, biçim, satır sayısı) ve herkese açık puan yorumları
+  için şikâyet yolu hâlâ yok (D-022).
+- M13.2: kapalı hesabın şikâyetli mesajında `sender_id` inceleme bitene kadar kalır; `resolve` sonrası maskeleme günlük
+  temizliktedir. İstenirse `resolve` içinde anında maskeleme küçük bir değişiklikle eklenebilir. Şikâyet gerekçesi
+  (`message_reports.reason`, 300 karakter) hesap kapanınca anonimleşmiyor.

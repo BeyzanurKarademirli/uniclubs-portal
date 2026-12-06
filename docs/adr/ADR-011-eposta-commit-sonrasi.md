@@ -1,6 +1,8 @@
 # ADR-011: Bildirim e-postaları commit sonrası, işlem kancasıyla gönderilir
 
-- **Durum:** Kabul edildi (2026-11-30)
+- **Durum:** Kabul edildi (2026-11-30); gönderim kısmı (thread havuzu) [ADR-016](ADR-016-eposta-dogrulama-ve-kalici-giden-kutusu.md)
+  ile **yerine geçildi** (5 Aralık 2026): postalar aynı commit'te kalıcı giden kutusuna yazılır.
+  "Rollback'te posta gitmez" kuralı aynen geçerli.
 - **Yerine geçtiği karar:** ADR-007 "E-posta FastAPI `BackgroundTasks` ile gönderilir" → **Yerine geçildi**
 - **Karar veren:** Meryem Tekeli (backend çekirdek), ekip onayıyla
 - **İlgili:** FR-38–FR-41 (bildirimler), M20, `app/modules/notifications/service.py`, `app/core/mailer.py`
