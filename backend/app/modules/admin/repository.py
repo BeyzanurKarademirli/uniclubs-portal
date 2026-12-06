@@ -7,6 +7,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, contains_eager, selectinload
 
 from app.core.database import count
+from app.core.textsearch import contains_folded
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import Student, User
 from app.modules.certificates.models import Certificate
@@ -85,11 +86,10 @@ def students_stmt(q: str | None) -> Select[Any]:
         .options(contains_eager(Student.user))
     )
     if q:
-        like = q.lower()
         stmt = stmt.where(
-            func.lower(Student.full_name).contains(like, autoescape=True)
-            | func.lower(Student.email).contains(like, autoescape=True)
-            | func.lower(func.coalesce(Student.student_id, "")).contains(like, autoescape=True)
+            contains_folded(Student.full_name, q)
+            | contains_folded(Student.email, q)
+            | contains_folded(func.coalesce(Student.student_id, ""), q)
         )
     return stmt.order_by(Student.full_name, Student.id)
 

@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.core.database import count, rows_affected
 from app.core.pagination import AnySelect
+from app.core.textsearch import contains_folded
 from app.modules.auth.models import Student
 from app.modules.events.models import Event, EventRegistration, EventWaitlist
 
@@ -212,11 +213,10 @@ def attendees_stmt(event_id: int, q: str | None = None) -> Select[EventRegistrat
         .where(EventRegistration.event_id == event_id, EventRegistration.status == "registered")
     )
     if q:
-        like = q.lower()
         stmt = stmt.where(
-            func.lower(Student.full_name).contains(like, autoescape=True)
-            | func.lower(func.coalesce(Student.student_id, "")).contains(like, autoescape=True)
-            | func.lower(Student.department).contains(like, autoescape=True)
+            contains_folded(Student.full_name, q)
+            | contains_folded(func.coalesce(Student.student_id, ""), q)
+            | contains_folded(Student.department, q)
         )
     return stmt.order_by(Student.full_name, Student.id)
 
