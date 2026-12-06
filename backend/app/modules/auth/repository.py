@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.clock import utcnow
@@ -61,11 +61,55 @@ def has_managed_club(db: Session, user_id: int) -> bool:
     return bool(db.scalar(select(Club.id).where(Club.manager_id == user_id)))
 
 
+DELETED_SENDER_NAME = "Silinmiş Kullanıcı"
+DELETED_MESSAGE_TEXT = "[Silinmiş kullanıcı mesajı]"
+
+
+def _open_report_exists() -> ColumnElement[bool]:
+    from app.modules.messages.models import Message, MessageReport
+
+    return (
+        select(MessageReport.id)
+        .where(MessageReport.message_id == Message.id, MessageReport.status == "open")
+        .exists()
+    )
+
+
 def anonymize_messages(db: Session, user_id: int) -> None:
+    """Hesap kapanınca (D-022, KVKK) kullanıcının gönderdiği mesajlarda ad anonimleşir ve
+    İÇERİK maskelenir, gönderen bağı kalkar.
+
+    İstisna (ADR-013 / M13.2): AÇIK şikâyeti olan mesajın içeriği inceleme için korunur ve
+    gönderen bağı (kapalı, adsız hesap) kalır; şikâyet sonuçlanınca bir sonraki saklama
+    temizliği (`erase_closed_sender_messages`, günlük) içeriği maskeler."""
     from app.modules.messages.models import Message
 
-    db.query(Message).filter(Message.sender_id == user_id).update(
-        {"sender_name": "Silinmiş Kullanıcı", "sender_id": None}
+    db.execute(
+        update(Message)
+        .where(Message.sender_id == user_id)
+        .values(sender_name=DELETED_SENDER_NAME)
+        .execution_options(synchronize_session="fetch")
+    )
+    db.execute(
+        update(Message)
+        .where(Message.sender_id == user_id, ~_open_report_exists())
+        .values(content=DELETED_MESSAGE_TEXT, sender_id=None)
+        .execution_options(synchronize_session="fetch")
+    )
+
+
+def erase_closed_sender_messages(db: Session) -> int:
+    """İnceleme için bekletilen (kapalı hesabın, açık şikâyeti kalmamış) mesajları maskeler."""
+    from app.modules.messages.models import Message
+
+    closed = select(User.id).where(User.is_active.is_(False))
+    return rows_affected(
+        db.execute(
+            update(Message)
+            .where(Message.sender_id.in_(closed), ~_open_report_exists())
+            .values(content=DELETED_MESSAGE_TEXT, sender_name=DELETED_SENDER_NAME, sender_id=None)
+            .execution_options(synchronize_session=False)
+        )
     )
 
 

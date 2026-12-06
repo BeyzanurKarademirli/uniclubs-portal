@@ -50,6 +50,14 @@ export function formatDate(timestamp: string, locale: string): string {
   return parseUtc(timestamp).toLocaleDateString(locale, { timeZone: APP_TIME_ZONE });
 }
 
+/**
+ * Saat bilgisi olmayan gün ("2026-12-01", ör. puan yorumunun `rated_on` alanı, zaten Türkiye
+ * günüdür). Saat dilimi dönüşümü yapılmaz; aksi halde UTC'nin gerisindeki tarayıcıda bir gün kayardı.
+ */
+export function formatDay(date: string, locale: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, { timeZone: "UTC" });
+}
+
 /** Türkiye 2016'dan beri yaz saati uygulamıyor: sabit UTC+3. */
 const ISTANBUL_OFFSET_MS = 3 * 60 * 60 * 1000;
 

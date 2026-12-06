@@ -300,7 +300,8 @@ def test_rate_updates_single_row_and_average(client, db_session):
     assert db_session.query(EventRating).count() == 2  # ikinci denemede güncellendi
     out = client.get(f"/api/v1/events/{ev.id}/ratings").json()
     assert out["average"] == 3.5 and out["count"] == 2
-    assert all(set(i) == {"score", "comment", "rated_at"} for i in out["items"])  # kimlik yok
+    # kimlik yok; zaman yalnız gün düzeyinde (D-022)
+    assert all(set(i) == {"score", "comment", "rated_on"} for i in out["items"])
     ev_json = client.get(f"/api/v1/events/{ev.id}").json()
     assert ev_json["average_rating"] == 3.5 and ev_json["rating_count"] == 2
 

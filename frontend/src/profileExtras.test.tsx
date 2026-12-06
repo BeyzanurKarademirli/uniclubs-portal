@@ -64,5 +64,7 @@ test("kayıt ekranında aydınlatma metni bağlantısı; metin sayfası Türkçe
   const article = (await screen.findByRole("heading", { name: /Aydınlatma Metni/ })).closest("article")!;
   expect(article).toHaveAttribute("lang", "tr");
   expect(within(article).getByText(/Groq Inc\. \(ABD\)/)).toBeInTheDocument();
+  // D-022: hesap silinince mesaj içeriği de silinir
+  expect(within(article).getByText(/gönderdiğiniz mesajların içeriği silinir/)).toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: "Privacy notice (KVKK)" }).length).toBeGreaterThan(0);
 });

@@ -512,10 +512,10 @@ def close_account(db: Session, user: User) -> None:
         release_all(db, st)
         repo.drop_club_ties(db, st.id)
         purge_student_pdfs(db, st.id)
-        st.full_name, st.student_id, st.email = "Silinmiş Kullanıcı", None, anon
+        st.full_name, st.student_id, st.email = repo.DELETED_SENDER_NAME, None, anon
         st.department, st.faculty, st.grade, st.year = "", "", None, None
         repo.clear_rating_comments(db, st.id)  # serbest metin kişisel veri içerebilir; puan kalır
-    repo.anonymize_messages(db, user.id)
+    repo.anonymize_messages(db, user.id)  # içerik de maskelenir; açık şikâyetteki korunur
     repo.delete_notifications(db, user.id)
     user.email, user.is_active, user.pending_email = anon, False, None
     user.hashed_password = hash_password(secrets.token_urlsafe(32))

@@ -14629,19 +14629,21 @@
       "type": "string",
       "title": "Comment"
      },
-     "rated_at": {
+     "rated_on": {
       "type": "string",
-      "format": "date-time",
-      "title": "Rated At"
+      "format": "date",
+      "title": "Rated On",
+      "description": "Türkiye günü (YYYY-MM-DD)"
      }
     },
     "type": "object",
     "required": [
      "score",
      "comment",
-     "rated_at"
+     "rated_on"
     ],
-    "title": "RatingOut"
+    "title": "RatingOut",
+    "description": "Yorumlar adsız yayımlanır; zaman damgası yalnız GÜN düzeyinde verilir (D-022, KVKK):\nsaat/dakika, adsız yorumu kayıt/yoklama saatleriyle eşleştirip kişiyi belirlemeye yarardı."
    },
    "RecentRegistration": {
     "properties": {

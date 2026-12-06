@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.core.clock import TR
 from app.core.database import get_db
 from app.core.deps import current_student
 from app.core.pagination import Paging
@@ -20,10 +21,19 @@ class RatingIn(InputModel):
 
 
 class RatingOut(BaseModel):
+    """Yorumlar adsız yayımlanır; zaman damgası yalnız GÜN düzeyinde verilir (D-022, KVKK):
+    saat/dakika, adsız yorumu kayıt/yoklama saatleriyle eşleştirip kişiyi belirlemeye yarardı."""
+
     model_config = ConfigDict(from_attributes=True)
     score: int
     comment: str
-    rated_at: datetime
+    rated_on: date = Field(validation_alias="rated_at", description="Türkiye günü (YYYY-MM-DD)")
+
+    @field_validator("rated_on", mode="before")
+    @classmethod
+    def _istanbul_day(cls, v):
+        # veritabanında UTC-naive zaman damgası; gün Türkiye saatine göre (UTC+3)
+        return (v + TR).date() if isinstance(v, datetime) else v
 
 
 class RatingList(BaseModel):

@@ -2782,17 +2782,22 @@ export interface components {
             /** Size */
             size: number;
         };
-        /** RatingOut */
+        /**
+         * RatingOut
+         * @description Yorumlar adsız yayımlanır; zaman damgası yalnız GÜN düzeyinde verilir (D-022, KVKK):
+         *     saat/dakika, adsız yorumu kayıt/yoklama saatleriyle eşleştirip kişiyi belirlemeye yarardı.
+         */
         RatingOut: {
             /** Score */
             score: number;
             /** Comment */
             comment: string;
             /**
-             * Rated At
-             * Format: date-time
+             * Rated On
+             * Format: date
+             * @description Türkiye günü (YYYY-MM-DD)
              */
-            rated_at: string;
+            rated_on: string;
         };
         /** RecentRegistration */
         RecentRegistration: {
