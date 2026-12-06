@@ -63,8 +63,15 @@ class Settings(BaseSettings):
     # starttls (587) | ssl (465, SMTPS) | none (yalnız geliştirme: şifresiz). Sertifika doğrulanır.
     SMTP_SECURITY: Literal["starttls", "ssl", "none"] = "starttls"
     SMTP_TIMEOUT_SECONDS: float = 10.0
-    EMAIL_QUEUE_MAX: int = 500  # bekleyen e-posta üst sınırı; dolunca yenisi günlüğe yazılıp atılır
-    EMAIL_SEND_ATTEMPTS: int = 3
+    # Kalıcı giden kutusu (ADR-016): en çok deneme, üstel geri çekilmenin tabanı (sn; 30, 60,
+    # 120... en çok 1 sa), gönderici yoklama aralığı (sn; 0 = uygulama içinde gönderici yok,
+    # cron ile `python -m cli.send_emails`), sahiplik süresi (çöken işçinin postası bu kadar
+    # sonra yeniden alınır) ve gönderilmiş kayıtların saklama süresi (gün; gövde zaten boşaltılır).
+    EMAIL_SEND_ATTEMPTS: int = 5
+    EMAIL_RETRY_BASE_SECONDS: float = 30.0
+    EMAIL_OUTBOX_POLL_SECONDS: float = 5.0
+    EMAIL_OUTBOX_LEASE_SECONDS: int = 300
+    EMAIL_OUTBOX_RETENTION_DAYS: int = 7
     STATS_CACHE_SECONDS: int = 300
     # bakım işi (durum sütunu, bekleme listesi kapanışı, süresi dolan yoklamanın sertifikaları)
     # uygulama içinde bu aralıkla çalışır; 0 = kapalı (cron ile `python -m cli.maintenance`)
@@ -144,12 +151,18 @@ class Settings(BaseSettings):
             "MAX_REQUEST_BODY_BYTES",
             "MAX_UPLOAD_BODY_BYTES",
             "SMTP_TIMEOUT_SECONDS",
-            "EMAIL_QUEUE_MAX",
             "EMAIL_SEND_ATTEMPTS",
+            "EMAIL_RETRY_BASE_SECONDS",
+            "EMAIL_OUTBOX_RETENTION_DAYS",
         )
         bad = [name for name in positive if getattr(self, name) <= 0]
         if bad:
             raise ValueError(f"Şu ayarlar pozitif olmalı: {', '.join(bad)}")
+        if self.EMAIL_OUTBOX_POLL_SECONDS < 0:
+            raise ValueError("EMAIL_OUTBOX_POLL_SECONDS negatif olamaz (0 = uygulama içi kapalı)")
+        if self.EMAIL_OUTBOX_LEASE_SECONDS < 4 * self.SMTP_TIMEOUT_SECONDS:
+            # Gönderim sürerken sahiplik dolarsa başka işçi aynı postayı yeniden gönderirdi
+            raise ValueError("EMAIL_OUTBOX_LEASE_SECONDS en az 4 × SMTP_TIMEOUT_SECONDS olmalı")
         if self.MAX_UPLOAD_BODY_BYTES < self.MAX_REQUEST_BODY_BYTES:
             raise ValueError("MAX_UPLOAD_BODY_BYTES, MAX_REQUEST_BODY_BYTES'tan küçük olamaz")
         return self

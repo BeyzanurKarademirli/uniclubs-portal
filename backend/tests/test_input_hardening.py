@@ -105,6 +105,9 @@ COVERED_ELSEWHERE = {
     ("project_teams", "competition"), ("project_teams", "needed_roles"),
     ("project_teams", "status"), ("team_join_requests", "status"),
     ("meeting_summaries", "title"), ("project_teams", "title"),  # test_meeting_and_team_titles
+    # ADR-016: adres users.email ile aynı, konu [:300] kırpılır, diğerleri sunucunun
+    ("email_outbox", "to_addr"), ("email_outbox", "subject"), ("email_outbox", "kind"),
+    ("email_outbox", "claimed_by"), ("email_outbox", "last_error"),
 }  # fmt: skip
 
 

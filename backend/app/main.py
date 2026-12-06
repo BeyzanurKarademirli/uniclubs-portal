@@ -41,17 +41,27 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     from app.core.database import SessionLocal
     from app.core.startup import run_startup_checks
     from app.jobs import MaintenanceLoop
+    from app.modules.notifications.outbox import OutboxWorker
 
     run_startup_checks(SessionLocal)
-    interval = get_settings().MAINTENANCE_INTERVAL_SECONDS
+    s = get_settings()
+    interval = s.MAINTENANCE_INTERVAL_SECONDS
     loop = MaintenanceLoop(SessionLocal, interval) if interval > 0 else None
-    if loop:
-        loop.start()
+    # memory (testler) commit anında teslim eder; diğerlerinde kalıcı giden kutusu göndericisi
+    sender = (
+        OutboxWorker(SessionLocal, s.EMAIL_OUTBOX_POLL_SECONDS)
+        if s.EMAIL_OUTBOX_POLL_SECONDS > 0 and s.EMAIL_BACKEND != "memory"
+        else None
+    )
+    for worker in (loop, sender):
+        if worker:
+            worker.start()
     try:
         yield
     finally:
-        if loop:
-            loop.stop()
+        for worker in (sender, loop):
+            if worker:
+                worker.stop()
 
 
 def _configure_logging() -> None:

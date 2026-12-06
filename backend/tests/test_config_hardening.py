@@ -280,7 +280,7 @@ def smtp_env(monkeypatch):
 
 
 def test_starttls_verifies_certificates_and_hostname(smtp_env):
-    mailer._send("a@x.edu", "Konu", "Gövde")
+    mailer.deliver("a@x.edu", "Konu", "Gövde")
     (client,) = FakeSMTP.instances
     assert client.calls == ["starttls", "login", "send"]
     ctx = client.starttls_context
@@ -290,7 +290,7 @@ def test_starttls_verifies_certificates_and_hostname(smtp_env):
 
 def test_ssl_mode_uses_verified_context_without_starttls(smtp_env, monkeypatch):
     monkeypatch.setattr(smtp_env, "SMTP_SECURITY", "ssl")
-    mailer._send("a@x.edu", "Konu", "Gövde")
+    mailer.deliver("a@x.edu", "Konu", "Gövde")
     (client,) = FakeSMTP.instances
     assert "starttls" not in client.calls and client.calls[-1] == "send"
     assert client.context.verify_mode == ssl.CERT_REQUIRED
@@ -298,29 +298,20 @@ def test_ssl_mode_uses_verified_context_without_starttls(smtp_env, monkeypatch):
 
 def test_none_mode_sends_without_tls(smtp_env, monkeypatch):
     monkeypatch.setattr(smtp_env, "SMTP_SECURITY", "none")
-    mailer._send("a@x.edu", "Konu", "Gövde")
+    mailer.deliver("a@x.edu", "Konu", "Gövde")
     assert FakeSMTP.instances[0].calls == ["login", "send"]
 
 
-def test_transient_smtp_failure_is_retried_then_given_up(smtp_env, caplog):
-    FakeSMTP.fail_times = 2
-    mailer._send("a@x.edu", "Konu", "Gövde")
-    assert FakeSMTP.instances[-1].calls[-1] == "send" and len(FakeSMTP.instances) == 3
-    FakeSMTP.instances.clear()
-    FakeSMTP.fail_times = 99
-    with caplog.at_level(logging.ERROR, logger="uniclubs.mail"):
-        mailer._send("a@x.edu", "Konu", "Gövde")  # istisna fırlatmaz (NFR-16)
-    assert len(FakeSMTP.instances) == smtp_env.EMAIL_SEND_ATTEMPTS
-    assert any("gönderilemedi" in r.message for r in caplog.records)
+def test_smtp_failure_raises_for_outbox_retry(smtp_env):
+    """Teslim tek denemedir ve hatayı yükseltir; yeniden deneme giden kutusundadır (ADR-016)."""
+    FakeSMTP.fail_times = 1
+    with pytest.raises(smtplib.SMTPServerDisconnected):
+        mailer.deliver("a@x.edu", "Konu", "Gövde")
+    assert len(FakeSMTP.instances) == 1
 
 
-def test_mail_queue_is_bounded(smtp_env, monkeypatch, caplog):
-    submitted = []
-    monkeypatch.setattr(mailer._pool, "submit", lambda fn, *a: submitted.append(a))
-    monkeypatch.setattr(smtp_env, "EMAIL_QUEUE_MAX", 2)
-    monkeypatch.setattr(mailer, "_pending", 0)
-    with caplog.at_level(logging.ERROR, logger="uniclubs.mail"):
-        for i in range(5):
-            mailer.send_async(f"u{i}@x.edu", "K", "G")
-    assert len(submitted) == 2
-    assert sum("kuyruğu dolu" in r.message for r in caplog.records) == 3
+def test_outbox_lease_must_cover_smtp_timeout():
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, SMTP_TIMEOUT_SECONDS=30, EMAIL_OUTBOX_LEASE_SECONDS=60)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, EMAIL_OUTBOX_POLL_SECONDS=-1)

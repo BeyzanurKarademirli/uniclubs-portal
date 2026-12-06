@@ -617,7 +617,7 @@ def test_reset_email_not_sent_on_rollback(db_session):
 # ---------- #21 mailer ----------
 def test_mail_subject_crlf_stripped():
     mailer.outbox.clear()
-    mailer.send_async("a@x.edu", "Merhaba\r\nBcc: kurban@x.edu\nX", "gövde")
+    mailer.deliver("a@x.edu", "Merhaba\r\nBcc: kurban@x.edu\nX", "gövde")
     assert mailer.outbox[0]["subject"] == "Merhaba Bcc: kurban@x.edu X"
     assert "\n" not in mailer.outbox[0]["subject"] and "\r" not in mailer.outbox[0]["subject"]
 

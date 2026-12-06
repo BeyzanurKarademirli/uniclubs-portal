@@ -1,6 +1,8 @@
 """Saklama süreleri (NFR-15, KVKK envanteri): bildirimler okunma durumundan bağımsız 90 gün
 (ADR-015); --all ile mesajlar ve audit log 1 yıl.
-Her çalışmada ayrıca 24 saatten eski giriş denemeleri ile süresi dolmuş sıfırlama jetonları silinir.
+Her çalışmada ayrıca 24 saatten eski giriş denemeleri ile süresi dolmuş sıfırlama jetonları
+silinir; gönderilmiş/kalıcı başarısız e-posta giden kutusu kayıtları
+`EMAIL_OUTBOX_RETENTION_DAYS` sonra silinir.
 
 python -m cli.prune_notifications [--all]
 """
@@ -10,11 +12,13 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, text
 
+from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.modules.audit.models import PG_RETENTION_SETTING, RETENTION_FLAG, AuditLog
 from app.modules.auth import repository as auth_repo
 from app.modules.certificates.service import purge_stale_tmp
 from app.modules.messages.models import Message
+from app.modules.notifications import repository as notif_repo
 from app.modules.notifications.models import Notification
 
 
@@ -26,6 +30,8 @@ def run(db, include_all: bool = False, now: datetime | None = None) -> dict:
     out["login_attempts"] = auth_repo.prune_login_attempts(db, now - timedelta(hours=24))
     out["certificate_tmp"] = purge_stale_tmp()  # çöken indirmelerden kalan geçici dosyalar
     out["reset_tokens"] = auth_repo.purge_reset_tokens(db, now - timedelta(days=1))
+    retention = timedelta(days=get_settings().EMAIL_OUTBOX_RETENTION_DAYS)
+    out["email_outbox"] = notif_repo.prune_outbox(db, now - retention)
     if include_all:
         year = now - timedelta(days=365)
         out["messages"] = db.execute(delete(Message).where(Message.sent_at < year)).rowcount

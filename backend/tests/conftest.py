@@ -3,6 +3,7 @@ import tempfile
 
 os.environ.setdefault("MEDIA_DIR", tempfile.mkdtemp(prefix="uc-media-"))
 os.environ["MAINTENANCE_INTERVAL_SECONDS"] = "0"  # testlerde arka plan bakım döngüsü kapalı
+os.environ["EMAIL_OUTBOX_POLL_SECONDS"] = "0"  # testlerde arka plan e-posta göndericisi kapalı
 os.environ["BCRYPT_ROUNDS"] = "4"  # testlerde hızlı parola özeti (üretim varsayılanı 12)
 os.environ["RATE_LIMIT_ENABLED"] = "false"  # süreç-içi sınırlayıcı testlerde kapalı
 os.environ.setdefault("ENV", "test")

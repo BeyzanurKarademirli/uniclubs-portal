@@ -1,13 +1,14 @@
 """Bildirim veri erişimi (ADR-005)."""
 
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, func, select, update
+from sqlalchemy import ColumnElement, Select, and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.core.database import count
+from app.core.database import count, rows_affected
 from app.modules.auth.models import User
-from app.modules.notifications.models import Notification, NotificationPreference
+from app.modules.notifications.models import EmailOutbox, Notification, NotificationPreference
 
 
 def dedupe_exists(db: Session, user_id: int, key: str) -> bool:
@@ -65,3 +66,113 @@ def get_prefs(db: Session, user_id: int) -> NotificationPreference | None:
     return db.scalar(
         select(NotificationPreference).where(NotificationPreference.user_id == user_id)
     )
+
+
+# ---------- kalıcı e-posta giden kutusu (ADR-016) ----------
+def _due(now: datetime) -> ColumnElement[bool]:
+    """Gönderilebilir: zamanı gelmiş bekleyen ya da sahipliği dolmuş (işçisi çökmüş) kayıt."""
+    return or_(
+        and_(EmailOutbox.status == "pending", EmailOutbox.next_attempt_at <= now),
+        and_(EmailOutbox.status == "sending", EmailOutbox.lease_until < now),
+    )
+
+
+def claim_due(
+    db: Session, now: datetime, lease_until: datetime, token: str, limit: int
+) -> list[EmailOutbox]:
+    """Zamanı gelen kayıtları bu çağrıya (`token`) sahiplendirir. Commit etmez.
+
+    PostgreSQL: adaylar `FOR UPDATE SKIP LOCKED` ile seçilir; başka işçinin kilitlediği satır
+    atlanır (beklemez). Her iki veritabanında da UPDATE koşulu (`_due`) yeniden denetlenir:
+    SQLite'ta (SKIP LOCKED yok) iki işçi aynı adayı seçse bile yalnız biri sahiplenir.
+    """
+    candidates = (
+        select(EmailOutbox.id)
+        .where(_due(now))
+        .order_by(EmailOutbox.next_attempt_at, EmailOutbox.id)
+        .limit(limit)
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        candidates = candidates.with_for_update(skip_locked=True)
+    ids = list(db.scalars(candidates))
+    if not ids:
+        return []
+    db.execute(
+        update(EmailOutbox)
+        .where(EmailOutbox.id.in_(ids), _due(now))
+        .values(
+            status="sending",
+            claimed_by=token,
+            lease_until=lease_until,
+            attempts=EmailOutbox.attempts + 1,
+        )
+        .execution_options(synchronize_session=False)
+    )
+    return list(
+        db.scalars(
+            select(EmailOutbox)
+            .where(EmailOutbox.claimed_by == token, EmailOutbox.status == "sending")
+            .order_by(EmailOutbox.id)
+            .execution_options(populate_existing=True)
+        )
+    )
+
+
+def finish_outbox(
+    db: Session,
+    outbox_id: int,
+    token: str,
+    *,
+    status: str,
+    now: datetime,
+    next_attempt_at: datetime | None = None,
+    error: str | None = None,
+) -> bool:
+    """Sahiplenen gönderici sonucu yazar. `sent`/`failed`: gövde boşaltılır (KVKK, jeton);
+    `pending`: yeniden deneme zamanı. Sahiplik başka işçiye geçtiyse (süre doldu) 0 satır."""
+    values: dict = {"status": status, "claimed_by": None, "lease_until": None}
+    if error is not None:
+        values["last_error"] = error[:300]
+    if status == "pending":
+        values["next_attempt_at"] = next_attempt_at or now
+    else:
+        values.update(body="", finished_at=now)
+    r = db.execute(
+        update(EmailOutbox)
+        .where(EmailOutbox.id == outbox_id, EmailOutbox.claimed_by == token)
+        .values(**values)
+        .execution_options(synchronize_session=False)
+    )
+    return rows_affected(r) == 1
+
+
+def recent_mail_exists(db: Session, to: str, kind: str, since: datetime) -> bool:
+    """Aynı adrese aynı türde posta yakın zamanda yazıldı mı (posta bombası koruması)."""
+    return bool(
+        db.scalar(
+            select(EmailOutbox.id)
+            .where(
+                EmailOutbox.to_addr == to.lower(),
+                EmailOutbox.kind == kind,
+                EmailOutbox.created_at >= since,
+            )
+            .limit(1)
+        )
+    )
+
+
+def prune_outbox(db: Session, older_than: datetime) -> int:
+    """Gönderilmiş/kalıcı başarısız kayıtlar saklama süresi sonunda silinir; bekleyenler
+    (henüz gönderilmemiş posta) silinmez."""
+    return rows_affected(
+        db.execute(
+            delete(EmailOutbox).where(
+                EmailOutbox.status.in_(("sent", "failed")), EmailOutbox.finished_at < older_than
+            )
+        )
+    )
+
+
+def outbox_counts(db: Session) -> dict[str, int]:
+    rows = db.execute(select(EmailOutbox.status, func.count()).group_by(EmailOutbox.status)).all()
+    return {status: int(n) for status, n in rows}
