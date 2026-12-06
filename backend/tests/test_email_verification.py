@@ -194,7 +194,7 @@ def test_on_email_change_waits_for_new_address_confirmation(client, db_session, 
     assert other.get("/api/v1/users/me").status_code == 200  # oturumlar düşmedi (henüz değişmedi)
     (verify_mail,) = _mails_to("yeni@x.edu")
     (notice,) = _mails_to("s@x.edu")
-    assert "değişikliği istendi" in notice["subject"] and "y***@x.edu" in notice["body"]
+    assert "değiştiriliyor" in notice["subject"] and "y***@x.edu" in notice["body"]
     assert _login(client, "yeni@x.edu").status_code == 401  # yeni adres henüz geçerli değil
     client.cookies.clear()
     ok = client.post(f"{VERIFY}/confirm", json={"token": _token_from(verify_mail)})
@@ -296,6 +296,11 @@ def test_prune_deletes_stale_unverified_registrations_only(client, db_session, v
     old = utcnow() - timedelta(days=get_settings().UNVERIFIED_ACCOUNT_DAYS, minutes=1)
     for email in ("a@x.edu", "eski-dogrulanmis@x.edu"):
         db_session.scalar(select(User).where(User.email == email)).created_at = old
+    a = db_session.scalar(select(User).where(User.email == "a@x.edu"))
+    for tok in db_session.scalars(
+        select(EmailVerificationToken).where(EmailVerificationToken.user_id == a.id)
+    ):
+        tok.expires_at = old  # R4-X-001: canlı bağlantısı olan hesap silinmez
     db_session.commit()
     out = prune_notifications.run(db_session)
     assert out["unverified_accounts"] == 1

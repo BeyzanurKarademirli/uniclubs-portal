@@ -75,7 +75,7 @@ def _open_report_exists() -> ColumnElement[bool]:
     )
 
 
-def anonymize_messages(db: Session, user_id: int) -> None:
+def anonymize_messages(db: Session, user_id: int) -> int:
     """Hesap kapanınca (D-022, KVKK) kullanıcının gönderdiği mesajlarda ad anonimleşir ve
     İÇERİK maskelenir, gönderen bağı kalkar.
 
@@ -84,11 +84,13 @@ def anonymize_messages(db: Session, user_id: int) -> None:
     temizliği (`erase_closed_sender_messages`, günlük) içeriği maskeler."""
     from app.modules.messages.models import Message
 
-    db.execute(
-        update(Message)
-        .where(Message.sender_id == user_id)
-        .values(sender_name=DELETED_SENDER_NAME)
-        .execution_options(synchronize_session="fetch")
+    touched = rows_affected(
+        db.execute(
+            update(Message)
+            .where(Message.sender_id == user_id)
+            .values(sender_name=DELETED_SENDER_NAME)
+            .execution_options(synchronize_session="fetch")
+        )
     )
     db.execute(
         update(Message)
@@ -96,6 +98,7 @@ def anonymize_messages(db: Session, user_id: int) -> None:
         .values(content=DELETED_MESSAGE_TEXT, sender_id=None)
         .execution_options(synchronize_session="fetch")
     )
+    return touched
 
 
 def erase_closed_sender_messages(db: Session) -> int:
@@ -304,25 +307,149 @@ def clear_stale_pending_emails(db: Session, now: datetime) -> int:
 
 
 def stale_unverified_user_ids(db: Session, created_before: datetime) -> list[int]:
-    """Süresinde doğrulanmamış öğrenci kayıtları (hiç giriş yapamamış; kulüp yöneticisi değil)."""
-    from app.modules.clubs.models import Club
-
+    """Temizlik ADAYLARI: süresinde doğrulanmamış etkin öğrenci hesapları. Kesin karar burada
+    değil, silme ifadesinin kendisindedir (`delete_unused_unverified_user`): aday listesi alındıktan
+    sonra doğrulanan ya da veri üreten hesap silinmez (R4-X-002)."""
     return list(
         db.scalars(
-            select(User.id).where(
+            select(User.id)
+            .where(
                 User.email_verified_at.is_(None),
+                User.is_active.is_(True),
                 User.role == "student",
                 User.created_at < created_before,
-                ~select(Club.id).where(Club.manager_id == User.id).exists(),
             )
+            .order_by(User.id)
         )
     )
 
 
-def delete_user_row(db: Session, user_id: int) -> None:
-    """Kalıcı silme (yalnız hiç doğrulanmamış kayıt için): öğrenci profili, tercih ve jetonlar
-    veritabanı CASCADE ile gider."""
-    db.execute(delete(User).where(User.id == user_id))
+# Doğrulanmamış hesap silinirken CASCADE ile gitmesine izin verilen tablolar: hesabın kendisi
+# (profil, tercih, bildirim) ve süresi dolmuş jetonlar. Başka HER tablo (kayıt, bekleme, yoklama,
+# sertifika, puan, rozet, üyelik, başvuru, ekip, mesaj, şikâyet, audit, oturum iptali, toplantı
+# notu, kulüp yöneticiliği; ileride eklenecekler dahil) silmeyi ENGELLER (R4-X-001).
+PURGE_CASCADE_TABLES = frozenset(
+    {
+        "students",
+        "notification_preferences",
+        "notifications",
+        "email_verification_tokens",
+        "password_reset_tokens",
+    }
+)
+
+
+def _unused_account_conditions(now: datetime) -> list[ColumnElement[bool]]:
+    """Hiç kullanılmamış doğrulanmamış hesap: kullanıcıya ya da öğrenci profiline bağlı hiçbir
+    iş verisi yok, canlı doğrulama/sıfırlama bağlantısı yok, audit'te hedef değil.
+
+    Bağlı tablolar meta veriden (yabancı anahtarlardan) bulunur: yeni bir tablo eklendiğinde
+    varsayılan davranış "silme" değil "koru"dur."""
+    from app.core.database import Base
+    from app.modules.audit.models import AuditLog
+
+    students = Student.__table__
+    conds: list[ColumnElement[bool]] = [
+        User.email_verified_at.is_(None),
+        User.is_active.is_(True),
+        User.role == "student",
+        User.pending_email.is_(None),
+    ]
+    for table in Base.metadata.sorted_tables:
+        if table.name in PURGE_CASCADE_TABLES:
+            continue
+        for fk in table.foreign_keys:
+            parent = fk.column.table.name
+            if parent == "users":
+                conds.append(~select(fk.parent).where(fk.parent == User.id).exists())
+            elif parent == "students":
+                conds.append(
+                    ~select(fk.parent)
+                    .where(fk.parent == students.c.id, students.c.user_id == User.id)
+                    .exists()
+                )
+    for token in (EmailVerificationToken, PasswordResetToken):
+        conds.append(
+            ~select(token.id)
+            .where(token.user_id == User.id, token.used_at.is_(None), token.expires_at > now)
+            .exists()
+        )
+    conds.append(
+        ~select(AuditLog.id)
+        .where(AuditLog.target_type == "user", AuditLog.target_id == User.id)
+        .exists()
+    )
+    conds.append(
+        ~select(AuditLog.id)
+        .where(
+            AuditLog.target_type == "student",
+            AuditLog.target_id == students.c.id,
+            students.c.user_id == User.id,
+        )
+        .exists()
+    )
+    return conds
+
+
+def delete_unused_unverified_user(
+    db: Session, user_id: int, created_before: datetime, now: datetime
+) -> bool:
+    """Hiç kullanılmamış doğrulanmamış hesabı siler; koşullar SİLME ANINDA yeniden denetlenir
+    (R4-X-002, TOCTOU yok). Commit etmez; False dönerse çağıran geri almalıdır.
+
+    PostgreSQL: satır koşullarla birlikte `FOR UPDATE SKIP LOCKED` ile kilitlenir; kayıt, mesaj,
+    doğrulama ve kapanış yolları kullanıcı satırını kilitlediği için eşzamanlı işlem ya beklenir
+    ya da hesap atlanır. DELETE koşulları yeni anlık görüntüyle bir kez daha denetler.
+    SQLite: ilk yazma veritabanı yazıcı kilidini alır; koşullu DELETE tek ifadedir.
+
+    Savunma (R4-X-003): koşullar mesajı olan hesabı zaten dışarıda bırakır; yine de silmeden önce
+    hesap kapatmadaki anonimleştirme yolu çalıştırılır ve bir mesaja bile dokunursa silme YAPILMAZ
+    (False; çağıranın geri alması anonimleştirmeyi de geri alır). Böylece adı/içeriği açık mesaj
+    bırakan bir silme hiçbir koşulda olmaz."""
+    conds = [
+        User.id == user_id,
+        User.created_at < created_before,
+        *_unused_account_conditions(now),
+    ]
+    if db.get_bind().dialect.name == "postgresql":
+        locked = db.scalar(select(User.id).where(*conds).with_for_update(skip_locked=True))
+        if locked is None:
+            return False
+    if anonymize_messages(db, user_id):
+        return False
+    r = db.execute(delete(User).where(*conds).execution_options(synchronize_session=False))
+    return rows_affected(r) == 1
+
+
+def lock_account_scope(db: Session, email: str) -> None:
+    """Bir e-posta adresine ait hesap işlemlerini (doğrulama/sıfırlama jetonu, hesap
+    bilgilendirmesi, kayıt) serileştirir; hesap henüz yoksa da çalışır (R4-X-007).
+
+    PostgreSQL: işlem düzeyinde advisory kilit. SQLite: işlemin İLK ifadesi bir yazma olmalı
+    (yazıcı kilidi işlem sonuna kadar tutulur); bu yüzden çağıran bunu ilk iş olarak yapar."""
+    key = email.lower()
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"account:{key}"))))
+    else:
+        db.execute(
+            update(User)
+            .where(User.email == key)
+            .values(token_version=User.token_version)
+            .execution_options(synchronize_session=False)
+        )
+
+
+def lock_user_for_write(db: Session, user_id: int) -> None:
+    """Kullanıcı satırına yazma kilidi (PostgreSQL FOR UPDATE; SQLite'ta yazıcı kilidi)."""
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(select(User.id).where(User.id == user_id).with_for_update())
+    else:
+        db.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(token_version=User.token_version)
+            .execution_options(synchronize_session=False)
+        )
 
 
 def drop_club_ties(db: Session, student_id: int) -> None:
