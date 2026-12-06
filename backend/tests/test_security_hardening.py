@@ -178,11 +178,14 @@ def test_logout_revokes_old_token(client, db_session):
 
 
 def test_logout_without_csrf_does_not_revoke(client, db_session):
-    """Sahte siteden gelen çıkış isteği jetonu iptal edemez (yalnızca çerez silinir)."""
+    """Sahte siteden gelen çıkış isteği jetonu iptal edemez; R4-X-014'ten beri geçerli oturumun
+    çerezlerini de silemez (403, zorla çıkış yok)."""
     mk_student(db_session, "s@x.edu")
     login(client, "s@x.edu")
     old = _session_token(client)
-    assert client.post("/api/v1/auth/logout").status_code == 204
+    r = client.post("/api/v1/auth/logout")
+    assert r.status_code == 403 and r.json()["code"] == "csrf_failed"
+    assert "set-cookie" not in r.headers
     client.cookies.clear()
     client.cookies.set("access_token", old)
     assert client.get("/api/v1/users/me").status_code == 200

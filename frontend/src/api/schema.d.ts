@@ -90,12 +90,12 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description Bu cihazdan çıkış. Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi
-         *     bırakmaz).
+         * @description Bu cihazdan çıkış. Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal
+         *     edilir (`sid`); kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`).
          *
-         *     Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal edilir (`sid`);
-         *     kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`). Sahte bir
-         *     siteden gelen çıkış isteği jetonu iptal edemez.
+         *     R4-X-014: CSRF doğrulanamazsa ve oturum hâlâ geçerliyse 403 döner, çerezlere dokunulmaz:
+         *     sahte bir siteden gelen form isteği kullanıcıyı çıkışa zorlayamaz. Oturum zaten geçersizse
+         *     (süresi dolmuş, iptal edilmiş, jeton yok) çerezler yine temizlenir (401 dönüp bırakmaz).
          */
         post: operations["logout_api_v1_auth_logout_post"];
         delete?: never;
@@ -3462,6 +3462,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Geçerli bir çerez oturumu var ama CSRF doğrulanamadı: oturum açık kalır, çerezler silinmez (başka siteden zorla çıkış yok). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description İstek gövdesi çok büyük (`payload_too_large`). */
             413: {

@@ -332,7 +332,7 @@
      "auth"
     ],
     "summary": "Logout",
-    "description": "Bu cihazdan çıkış. Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi\nbırakmaz).\n\nGeçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal edilir (`sid`);\nkullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`). Sahte bir\nsiteden gelen çıkış isteği jetonu iptal edemez.",
+    "description": "Bu cihazdan çıkış. Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal\nedilir (`sid`); kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`).\n\nR4-X-014: CSRF doğrulanamazsa ve oturum hâlâ geçerliyse 403 döner, çerezlere dokunulmaz:\nsahte bir siteden gelen form isteği kullanıcıyı çıkışa zorlayamaz. Oturum zaten geçersizse\n(süresi dolmuş, iptal edilmiş, jeton yok) çerezler yine temizlenir (401 dönüp bırakmaz).",
     "operationId": "logout_api_v1_auth_logout_post",
     "responses": {
      "204": {
@@ -359,6 +359,16 @@
         }
        }
       },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Geçerli bir çerez oturumu var ama CSRF doğrulanamadı: oturum açık kalır, çerezler silinmez (başka siteden zorla çıkış yok).",
       "content": {
        "application/json": {
         "schema": {

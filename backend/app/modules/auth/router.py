@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import check_csrf, current_user, manager_club_id, oauth2
+from app.core.deps import check_csrf, current_user, live_session_user, manager_club_id, oauth2
 from app.core.errors import AppError
 from app.core.openapi_security import BEARER, SESSION, SESSION_CSRF
 from app.core.ratelimit import limiter
@@ -129,6 +129,12 @@ def login(data: LoginIn, request: Request, response: Response, db: Session = Dep
     "/auth/logout",
     status_code=204,
     openapi_extra={"security": [BEARER, {**SESSION, **SESSION_CSRF}, {}]},
+    responses={
+        403: {
+            "description": "Geçerli bir çerez oturumu var ama CSRF doğrulanamadı: oturum açık "
+            "kalır, çerezler silinmez (başka siteden zorla çıkış yok)."
+        }
+    },
 )
 def logout(
     request: Request,
@@ -136,19 +142,20 @@ def logout(
     db: Session = Depends(get_db),
     bearer: str | None = Depends(oauth2),
 ):
-    """Bu cihazdan çıkış. Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi
-    bırakmaz).
+    """Bu cihazdan çıkış. Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal
+    edilir (`sid`); kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`).
 
-    Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal edilir (`sid`);
-    kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`). Sahte bir
-    siteden gelen çıkış isteği jetonu iptal edemez.
-    """
+    R4-X-014: CSRF doğrulanamazsa ve oturum hâlâ geçerliyse 403 döner, çerezlere dokunulmaz:
+    sahte bir siteden gelen form isteği kullanıcıyı çıkışa zorlayamaz. Oturum zaten geçersizse
+    (süresi dolmuş, iptal edilmiş, jeton yok) çerezler yine temizlenir (401 dönüp bırakmaz)."""
     request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
     try:
         check_csrf(request, bearer)
-        service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
     except AppError:
-        pass  # CSRF doğrulanamadı: yalnızca bu tarayıcının çerezleri temizlenir
+        if live_session_user(request, db, bearer) is not None:
+            raise
+    else:
+        service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
 

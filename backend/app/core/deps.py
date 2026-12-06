@@ -93,6 +93,15 @@ def current_user(
     return user
 
 
+def live_session_user(request: Request, db: Session, bearer: str | None) -> User | None:
+    """Jeton geçerli ve iptal edilmemiş bir oturuma aitse kullanıcı, değilse None (CSRF'ye
+    bakmaz; yalnız çıkışın "geçersiz oturumda çerez temizliği" kararı için)."""
+    try:
+        return _resolve_user(request, db, bearer)[0]
+    except AppError:
+        return None
+
+
 def optional_user(
     request: Request, db: Session = Depends(get_db), bearer: str | None = Depends(oauth2)
 ) -> User | None:

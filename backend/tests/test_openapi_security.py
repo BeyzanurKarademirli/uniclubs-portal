@@ -43,7 +43,8 @@ def test_security_requirements_are_declared_in_alternatives():
     assert paths[CLUBS]["post"]["security"] == [BEARER, SESSION_WRITE]
     assert paths[LOGOUT]["post"]["security"] == [BEARER, SESSION_WRITE, {}]
     assert "401" not in paths[LOGOUT]["post"]["responses"]
-    assert "403" not in paths[LOGOUT]["post"]["responses"]
+    # R4-X-014: geçerli oturumda CSRF'siz çıkış 403 (çerezler silinmez)
+    assert "403" in paths[LOGOUT]["post"]["responses"]
     for path, method in (
         (LOGIN, "post"),
         (TOKEN, "post"),
