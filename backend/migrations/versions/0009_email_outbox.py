@@ -53,15 +53,23 @@ def upgrade() -> None:
     op.create_index("ix_email_outbox_finished_at", "email_outbox", ["finished_at"])
 
 
-def downgrade() -> None:
-    unsent = op.get_bind().scalar(
+def downgrade_blockers(bind) -> list[str]:
+    """Geri almanın kaybettireceği veri (env.py bunu HİÇBİR DDL'den önce de çağırır)."""
+    unsent = bind.scalar(
         sa.text("SELECT COUNT(*) FROM email_outbox WHERE status IN ('pending', 'sending')")
     )
-    if unsent:
-        raise RuntimeError(
-            f"email_outbox içinde gönderilmemiş {unsent} posta var; geri alma postaları "
-            "kaybettirir. Önce `python -m cli.send_emails` çalıştırın."
-        )
+    if not unsent:
+        return []
+    return [
+        f"email_outbox içinde gönderilmemiş {unsent} posta/iş var; geri alma bunları "
+        "kaybettirir. Önce `python -m cli.send_emails` çalıştırın"
+    ]
+
+
+def downgrade() -> None:
+    blockers = downgrade_blockers(op.get_bind())
+    if blockers:
+        raise RuntimeError("0009 geri alınamaz: " + "; ".join(blockers) + ".")
     op.drop_index("ix_email_outbox_finished_at", "email_outbox")
     op.drop_index("ix_email_outbox_to_addr", "email_outbox")
     op.drop_index("ix_email_outbox_due", "email_outbox")

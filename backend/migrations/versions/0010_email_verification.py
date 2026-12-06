@@ -47,7 +47,8 @@ def upgrade() -> None:
     )
 
 
-def _blockers(bind) -> list[str]:
+def downgrade_blockers(bind) -> list[str]:
+    """Geri almanın kaybettireceği doğrulama durumu (env.py bunu HİÇBİR DDL'den önce de çağırır)."""
     checks = {
         "doğrulanmamış etkin hesap": (
             "SELECT COUNT(*) FROM users WHERE email_verified_at IS NULL AND is_active"
@@ -69,7 +70,7 @@ def _blockers(bind) -> list[str]:
 
 def downgrade() -> None:
     bind = op.get_bind()
-    blockers = _blockers(bind)
+    blockers = downgrade_blockers(bind)
     if blockers:
         raise RuntimeError(
             "0010 geri alınamaz, doğrulama durumu kaybolur: " + ", ".join(blockers) + ". "
