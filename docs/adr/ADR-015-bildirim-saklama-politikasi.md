@@ -9,9 +9,9 @@
 ## Bağlam ve çelişki
 
 NFR-15 ve KVKK envanteri bildirimler için 90 gün, mesajlar ve audit log için bir yıl öngörüyor.
-§11.5 ve [mevcut temizlik komutu](../../backend/cli/prune_notifications.py) 90 günden eski
-bildirimlerde yalnızca `is_read=True` kayıtlarını temizliyor. Okunmamış kayıtlar bu komutla
-süre sınırına tabi tutulmuyor. `--all` ayrıca mesajları `sent_at`, audit log kayıtlarını
+Çelişki giderildi (4 Aralık 2026): önceden §11.5 ve [temizlik komutu](../../backend/cli/prune_notifications.py)
+90 günden eski bildirimlerde yalnızca `is_read=True` kayıtlarını temizliyor, okunmamış kayıtları
+süre sınırına tabi tutmuyordu; artık okunma durumundan bağımsız `created_at` esas alınır. `--all` ayrıca mesajları `sent_at`, audit log kayıtlarını
 `created_at` üzerinden mevcut 365 günlük eşikle temizliyor.
 
 ## Alternatifler
@@ -54,6 +54,10 @@ kurumun veri sorumlusuyla gözden geçirilir.
 - **Karar (4 Aralık 2026):** tekrar üretim sorunu kapanır. Hatırlatma yalnızca etkinlik
   başlangıcından 23–25 saat önceki pencerede üretildiği için ([send_reminders](../../backend/cli/send_reminders.py)),
   bildirim satırı 90 gün sonra silinse bile aynı etkinlik için yeniden üretilmez.
+- `(user_id, dedupe_key)` tekilliği, satır 90 günde silinince biter; bu yüzden saklama süresinden eski bir
+  etkinlik için hatırlatma zaten üretilmez (pencere 23–25 saat). Ertelenen bir etkinliğin ikinci hatırlatması
+  ise anahtar etkinlik başlangıcını içerdiğinde (`reminder:{etkinlik}:{başlangıç}:{kullanıcı}`) üretilir;
+  anahtar bu biçime geçene kadar erteleme sonrası hatırlatma bastırılır (açık madde, #46 takibi).
 - Uygulama (#46): bildirim 90 gün, mesaj ve audit log 1 yıl; uygulama içi bakım döngüsü günde bir
   temizler, saatte bir hatırlatma üretir (`backend/app/periodic.py`). Başarısız temizlik 24 saat
   değil 1 saat sonra yeniden denenir.

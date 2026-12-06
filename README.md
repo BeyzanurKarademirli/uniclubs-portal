@@ -39,6 +39,16 @@ uvicorn app.main:app --reload
 vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
 (çok işçili kurulumda işçi başına sayılır).
 
+`SECRET_KEY` üretimde (`ENV=production`) zorunludur ve en az 32 karakterlik güçlü bir değer olmalıdır; boş,
+varsayılan ya da zayıfsa uygulama BAŞLAMAZ. Geliştirmede (`ENV` verilmeden ya da `development`) varsayılan anahtar
+kullanılmaz: makineye özgü rastgele bir anahtar `backend/.dev_secret_key` dosyasına yazılır (git'te yok; oturumlar
+yeniden başlatmada korunur, çok işçili/kalıcı kurulum için `.env`'e kendi anahtarınızı yazın). Üretim ayrıca
+`EMAIL_BACKEND=smtp` (+ `SMTP_HOST`, yerel olmayan `SMTP_FROM`, `SMTP_SECURITY=starttls|ssl`), `BCRYPT_ROUNDS>=10` ve
+açık hız sınırı ister. SMTP bağlantısında sertifika ve sunucu adı doğrulanır. İstek gövdesi `MAX_REQUEST_BODY_BYTES`
+(1 MB; görsel yükleme için `MAX_UPLOAD_BODY_BYTES`, 6 MB) üstündeyse uygulamaya girmeden `413 payload_too_large` döner.
+Sistem yöneticisi hesabı kapatılamaz/silinemez; etkin yönetici kalmadıysa açılışta uyarı yazılır
+(`python -m cli.create_admin` ile eklenir).
+
 PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler (`API_DB_CONCURRENCY`). Aktif ve
 bekleyen isteklerin toplamı 128'e (`API_DB_QUEUE`) ulaştığında veya kuyrukta 5 saniye
 (`API_DB_WAIT_SECONDS`) dolduğunda API `503` ve `Retry-After` döner. Sağlık uçları, statik dosyalar,
