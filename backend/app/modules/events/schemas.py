@@ -1,9 +1,10 @@
+import unicodedata
 from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 from app.core.errors import ErrorResponse
-from app.core.validation import InputModel, naive_time, url_len
+from app.core.validation import DESCRIPTION_MAX, InputModel, naive_time, url_len
 
 
 def _drive_only(v):
@@ -50,7 +51,7 @@ class EventOut(BaseModel):
 class EventCreate(InputModel):
     club_id: int | None = None  # kulüp yöneticisi için yok sayılır
     title: str = Field(min_length=2, max_length=200)
-    description: str = ""
+    description: str = Field(default="", max_length=DESCRIPTION_MAX)
     location: str = Field(default="", max_length=200)
     event_date: date = Field(ge=MIN_DATE, le=MAX_DATE)
     event_time: time
@@ -64,9 +65,30 @@ class EventCreate(InputModel):
     _tz = field_validator("event_time")(naive_time)
 
 
+MIN_REASON_ALNUM = 6
+# Görünmez/denetim karakterleri: Cc (kontrol), Cf (biçim: sıfır genişlikli boşluk/birleştirici,
+# RTL/LTR işaretleri ve geçersiz kılmaları, BOM), Cs/Co/Cn (vekil, özel kullanım, atanmamış)
+_DROPPED_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Cn"})
+
+
+def normalize_reason(v: str) -> str:
+    """R4-X-010: audit'e yazılan gerekçe okunur olmalı. NFKC (tam genişlikli/uyumluluk biçimleri
+    sade karaktere), görünmez ve yön değiştiren karakterler atılır, her tür boşluk (NBSP, satır
+    sonu, sekme) tek boşluğa iner, baş/son boşluk kırpılır."""
+    v = unicodedata.normalize("NFKC", v)
+    kept = []
+    for ch in v:
+        cat = unicodedata.category(ch)
+        if ch in "\t\n\r\v\f" or cat.startswith("Z"):
+            kept.append(" ")
+        elif cat not in _DROPPED_CATEGORIES:
+            kept.append(ch)
+    return " ".join("".join(kept).split())
+
+
 class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
     location: str | None = Field(default=None, max_length=200)
     event_date: date | None = Field(default=None, ge=MIN_DATE, le=MAX_DATE)
     event_time: time | None = None
@@ -74,10 +96,28 @@ class EventUpdate(InputModel):
     max_participants: int | None = Field(default=None, ge=1, le=100000)
     gallery_url: HttpUrl | None = None
     confirm_conflict: bool = False
+    # D-025: yalnız sistem yöneticisi, yoklaması/sertifikası olan etkinliğin başlık/tarih/saat/
+    # süresini bu açık gerekçeyle düzeltebilir (audit'e eski→yeni değerlerle yazılır).
+    override_reason: str | None = Field(default=None, min_length=10, max_length=500)
 
     _chk = field_validator("gallery_url")(_drive_only)
     _len = field_validator("gallery_url")(url_len(500))
     _tz = field_validator("event_time")(naive_time)
+
+    @field_validator("override_reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, v):
+        return normalize_reason(v) if isinstance(v, str) else v
+
+    @field_validator("override_reason")
+    @classmethod
+    def _meaningful_reason(cls, v):
+        if v is not None and sum(ch.isalnum() for ch in v) < MIN_REASON_ALNUM:
+            raise ValueError(
+                f"Gerekçe en az {MIN_REASON_ALNUM} harf veya rakam içermeli; yalnız noktalama, "
+                "boşluk ya da görünmez karakterden oluşan gerekçe kabul edilmez"
+            )
+        return v
 
 
 class EventPage(BaseModel):

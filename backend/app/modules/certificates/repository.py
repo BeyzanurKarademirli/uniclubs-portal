@@ -67,7 +67,7 @@ def mine_stmt(student_id: int) -> Select[Certificate, Event]:
 
 def verify_row(db: Session, code: str):
     return db.execute(
-        select(Student.full_name, Event.title, Event.event_date)
+        select(Student.full_name, Event.title, Event.event_date, Event.event_time)
         .select_from(Certificate)
         .join(Student, Student.id == Certificate.student_id)
         .join(Event, Event.id == Certificate.event_id)
@@ -77,3 +77,18 @@ def verify_row(db: Session, code: str):
 
 def codes_of_student(db: Session, student_id: int) -> list[str]:
     return list(db.scalars(select(Certificate.code).where(Certificate.student_id == student_id)))
+
+
+def holder_user_ids(db: Session, event_id: int) -> list[int]:
+    """Etkinliğin sertifika sahiplerinin (etkin hesaplı) kullanıcı kimlikleri; bildirim için."""
+    from app.modules.auth.models import User
+
+    return list(
+        db.scalars(
+            select(User.id)
+            .join(Student, Student.user_id == User.id)
+            .join(Certificate, Certificate.student_id == Student.id)
+            .where(Certificate.event_id == event_id, User.is_active.is_(True))
+            .order_by(User.id)
+        )
+    )

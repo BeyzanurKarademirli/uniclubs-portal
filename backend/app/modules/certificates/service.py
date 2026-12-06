@@ -3,6 +3,7 @@ import logging
 import os
 import tempfile
 import time
+from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from reportlab.pdfgen import canvas
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.clock import now_tr
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.images import URL_PREFIX, images_root
@@ -91,6 +93,30 @@ def purge_stale_tmp(max_age_seconds: int = 3600) -> int:
     return n
 
 
+TEMPLATE_VERSION = "1"  # yazı tipi/yerleşim değişince artırılır: eski PDF'ler yeniden üretilir
+
+
+def _logo_path(url: str | None) -> Path | None:
+    if not url or not url.startswith(URL_PREFIX + "/"):
+        return None
+    root = images_root().resolve()
+    path = (root / url[len(URL_PREFIX) + 1 :]).resolve()
+    return path if root in path.parents and path.is_file() else None
+
+
+def _logo_state(url: str | None) -> str:
+    """Logo dosyasının sürümü (boyut+değişim zamanı): dosya değişir ya da sonradan yerine konursa
+    parmak izi değişir (D-020)."""
+    path = _logo_path(url)
+    if path is None:
+        return "yok"
+    try:
+        st = path.stat()
+    except OSError:
+        return "yok"
+    return f"{st.st_size}:{st.st_mtime_ns}"
+
+
 def _fingerprint(student: Student, e: Event, club: Club) -> str:
     """PDF'e basılan her şeyin özeti: ad, etkinlik, tarih, kulüp veya logo değişirse PDF yeniden
     üretilir (eski adla kalmış sertifika dağıtılmaz)."""
@@ -101,6 +127,8 @@ def _fingerprint(student: Student, e: Event, club: Club) -> str:
             e.event_date.isoformat(),
             club.name,
             club.logo or "",
+            _logo_state(club.logo),
+            TEMPLATE_VERSION,
             get_settings().FRONTEND_URL,
         ]
     )
@@ -115,11 +143,8 @@ def purge_student_pdfs(db: Session, student_id: int) -> None:
 
 def _logo_reader(url: str | None) -> ImageReader | None:
     """Kulüp logosu (yalnızca kendi media/images klasörümüzden); okunamazsa logosuz basılır."""
-    if not url or not url.startswith(URL_PREFIX + "/"):
-        return None
-    root = images_root().resolve()
-    path = (root / url[len(URL_PREFIX) + 1 :]).resolve()
-    if root not in path.parents or not path.is_file():
+    path = _logo_path(url)
+    if path is None:
         return None
     try:
         return ImageReader(str(path))
@@ -248,6 +273,10 @@ def get_pdf(db: Session, user: User, code: str) -> bytes:
         # ilk indirme, eşzamanlı temizlik ya da (Windows) o an yerine konan dosya: yeniden üretilir
         pass
     data = _render(c, student, e, club)
+    if club.logo and _logo_reader(club.logo) is None:
+        # Logo geçici okunamıyor (Windows kilidi/antivirüs) ya da henüz yok: logosuz PDF
+        # önbelleğe YAZILMAZ; sonraki indirme logoyla yeniden üretilir (D-020).
+        return data
     _write_atomic(path, data)
     _drop_pdfs(code, keep=path)  # eski içerikli kopyalar kalmaz
     return data  # yazılan baytlar doğrudan döner: araya giren silme okuma hatasına yol açmaz
@@ -272,6 +301,7 @@ def my_certificates(db: Session, user: User, p: PageParams) -> tuple[list[dict],
 
 def verify(db: Session, code: str) -> dict:
     row = repo.verify_row(db, code)
-    if not row:
+    # R4-X-004: henüz başlamamış etkinliğin sertifikası geçerli sayılmaz (gerçekleşmemiş katılım)
+    if not row or datetime.combine(row[2], row[3]) > now_tr():
         raise AppError(404, "not_found", "Sertifika bulunamadı")
     return {"valid": True, "full_name": row[0], "event_title": row[1], "event_date": row[2]}

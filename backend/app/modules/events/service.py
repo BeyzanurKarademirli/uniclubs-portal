@@ -177,24 +177,34 @@ def _notify_participants(
         notify(db, uid, type, title, body, url, dedupe_key=f"{key}:{uid}" if key else None)
 
 
-def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
+def update(
+    db: Session, user: User, event_id: int, data: EventUpdate, request: Request | None = None
+) -> Event:
     e = _get(db, event_id)
     _authorize_write(db, user, e)
     changes = changes_of(data, nullable=frozenset({"gallery_url"}))
     confirm = changes.pop("confirm_conflict", False)
+    reason = changes.pop("override_reason", None)
     changed = {
         k
         for k, v in changes.items()
         if getattr(e, k) != (str(v) if k == "gallery_url" and v else v)
     }
-    if changed & LOCKED_AFTER_PARTICIPATION and repo.has_participation_records(db, event_id=e.id):
-        # yoklama/sertifika kaydı olan etkinliğin adı veya zamanı değişirse sertifika yanlış olur
-        raise AppError(
-            409,
-            "event_locked",
-            "Yoklaması veya sertifikası olan etkinliğin başlığı, tarihi, saati ve süresi "
-            "değiştirilemez",
-        )
+    override: dict[str, dict[str, str]] = {}
+    locked = changed & LOCKED_AFTER_PARTICIPATION
+    if locked and repo.has_participation_records(db, event_id=e.id):
+        # yoklama/sertifika kaydı olan etkinliğin adı veya zamanı değişirse sertifika yanlış olur;
+        # yalnız sistem yöneticisi açık gerekçeyle düzeltebilir (D-025), kulüp yöneticisi asla.
+        if user.role != "admin" or not reason:
+            raise AppError(
+                409,
+                "event_locked",
+                "Yoklaması veya sertifikası olan etkinliğin başlığı, tarihi, saati ve süresi "
+                "değiştirilemez",
+            )
+        e = repo.lock(db, event_id) or e  # yoklama/sertifika üretimiyle serileşir
+        _check_override_keeps_past(db, e, changes)
+        override = {k: {"old": str(getattr(e, k)), "new": str(changes[k])} for k in sorted(locked)}
     if changes.get("max_participants") is not None:
         # kontenjan değişirken eşzamanlı kayıtlara karşı satır kilidi (FR-17)
         e = repo.lock(db, event_id) or e
@@ -223,9 +233,43 @@ def update(db: Session, user: User, event_id: int, data: EventUpdate) -> Event:
 
         db.flush()
         promote_waiting(db, e)
-    _after_update_notifications(db, user, e, changed, before)
+    if override:
+        audit.log(
+            db,
+            user,
+            "event.locked_override",
+            "event",
+            e.id,
+            e.title,
+            request,
+            {"reason": reason, "changes": override},
+        )
+    _after_update_notifications(db, user, e, changed, before, overridden=bool(override))
     db.commit()
     return e
+
+
+def _check_override_keeps_past(db: Session, e: Event, changes: dict) -> None:
+    """R4-X-004: yoklaması/sertifikası olan etkinlik GERÇEKLEŞMİŞTİR; override yalnız yanlış
+    girilmiş bilgiyi düzeltir, etkinliği geleceğe taşıyamaz. Yeni başlangıç şimdiden sonra
+    olamaz; bitmiş etkinlik düzeltmeden sonra da bitmiş kalmalıdır (geçmiş içinde tarih/saat/süre
+    düzeltmesi serbest). Aksi halde etkinlik "yaklaşan" görünür: kayıt iptali/yeniden kayıt
+    yoklamayı siler, hesap kapatma yoklamalı kaydı iptal eder, sertifika doğrulama henüz olmamış
+    tarihi "geçerli" gösterir, hatırlatma ve bildirimler yeniden gider."""
+    start = datetime.combine(
+        changes.get("event_date", e.event_date), changes.get("event_time", e.event_time)
+    )
+    end = start + timedelta(minutes=changes.get("duration_minutes", e.duration_minutes))
+    now = now_tr()
+    if start > now or (compute_status(e, now) == "past" and end > now):
+        db.rollback()
+        raise AppError(
+            422,
+            "override_future_date",
+            "Yoklaması veya sertifikası olan etkinlik geleceğe taşınamaz: yeni başlangıç şimdiden "
+            "sonra olamaz ve bitmiş etkinlik bitmiş kalmalıdır (yalnız geçmiş içinde düzeltme "
+            "yapılabilir)",
+        )
 
 
 def _content_state(e: Event) -> str:
@@ -260,15 +304,33 @@ def _reapproval_applies(db: Session, user: User, e: Event, changed: set[str]) ->
 
 
 def _after_update_notifications(
-    db: Session, user: User, e: Event, changed: set[str], before: str
+    db: Session, user: User, e: Event, changed: set[str], before: str, overridden: bool = False
 ) -> None:
+    from app.modules.certificates.repository import holder_user_ids
     from app.modules.notifications.service import notify
 
     # Yinelenen bildirim anahtarı: eski + yeni içerik özeti (aynı düzenlemenin eşzamanlı
     # tekrarı tek bildirim üretir; farklı düzenlemeler kaybolmaz) ve dakika (A->B->A->B döngüsü).
     digest = hashlib.sha1(f"{before}=>{_content_state(e)}".encode()).hexdigest()[:12]
     minute = utcnow().strftime("%Y%m%d%H%M")
-    if NOTIFY_FIELDS & changed and compute_status(e) != "past":  # bitmiş etkinlik için haber yok
+    if overridden:
+        # Kilitli bilgi düzeltildi: bitmiş etkinlik dahil kayıtlılara ve sertifika sahiplerine
+        # haber verilir (sertifika PDF'i parmak iziyle yeni bilgilerle yeniden üretilir).
+        recipients = sorted(
+            set(reg_repo.participant_user_ids(db, e.id)) | set(holder_user_ids(db, e.id))
+        )
+        when = f"{e.event_date:%d.%m.%Y} {e.event_time:%H:%M}"
+        for uid in recipients:
+            notify(
+                db,
+                uid,
+                "event_updated",
+                f"Etkinlik bilgisi düzeltildi: {e.title}",
+                f"{when} · Sertifikanız varsa güncel bilgilerle yeniden üretilir.",
+                f"/events/{e.id}",
+                dedupe_key=f"event_override:{e.id}:{minute}:{digest}:{uid}",
+            )
+    elif NOTIFY_FIELDS & changed and compute_status(e) != "past":  # bitmiş etkinlik için yok
         when = f"{e.event_date:%d.%m.%Y} {e.event_time:%H:%M}"
         _notify_participants(
             db,

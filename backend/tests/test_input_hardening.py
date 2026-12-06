@@ -105,6 +105,12 @@ COVERED_ELSEWHERE = {
     ("project_teams", "competition"), ("project_teams", "needed_roles"),
     ("project_teams", "status"), ("team_join_requests", "status"),
     ("meeting_summaries", "title"), ("project_teams", "title"),  # test_meeting_and_team_titles
+    # ADR-016: adresler EmailStr (users.email ile aynı), konu [:300] kırpılır, diğerleri sunucunun
+    ("users", "pending_email"), ("email_verification_tokens", "email"),
+    ("email_verification_tokens", "token_hash"),
+    ("email_outbox", "to_addr"), ("email_outbox", "subject"), ("email_outbox", "kind"),
+    ("email_outbox", "claimed_by"), ("email_outbox", "last_error"),
+    ("revoked_sessions", "sid"),  # sunucunun ürettiği oturum kimliği; JWT'de <= 64 denetlenir
 }  # fmt: skip
 
 

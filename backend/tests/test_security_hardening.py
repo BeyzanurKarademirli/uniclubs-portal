@@ -27,6 +27,10 @@ GOOD = {
     "FRONTEND_URL": "https://uniclubs.example.edu",
     "ALLOWED_ORIGINS": "https://uniclubs.example.edu",
     "EMAIL_BACKEND": "smtp",
+    "SMTP_HOST": "smtp.example.edu",
+    "SMTP_FROM": "UniClubs <no-reply@example.edu>",
+    "BCRYPT_ROUNDS": 12,  # testlerde ortam 4 verir; üretim kuralı en az 10 ister
+    "RATE_LIMIT_ENABLED": True,
 }
 
 
@@ -174,11 +178,14 @@ def test_logout_revokes_old_token(client, db_session):
 
 
 def test_logout_without_csrf_does_not_revoke(client, db_session):
-    """Sahte siteden gelen çıkış isteği jetonu iptal edemez (yalnızca çerez silinir)."""
+    """Sahte siteden gelen çıkış isteği jetonu iptal edemez; R4-X-014'ten beri geçerli oturumun
+    çerezlerini de silemez (403, zorla çıkış yok)."""
     mk_student(db_session, "s@x.edu")
     login(client, "s@x.edu")
     old = _session_token(client)
-    assert client.post("/api/v1/auth/logout").status_code == 204
+    r = client.post("/api/v1/auth/logout")
+    assert r.status_code == 403 and r.json()["code"] == "csrf_failed"
+    assert "set-cookie" not in r.headers
     client.cookies.clear()
     client.cookies.set("access_token", old)
     assert client.get("/api/v1/users/me").status_code == 200
@@ -613,7 +620,7 @@ def test_reset_email_not_sent_on_rollback(db_session):
 # ---------- #21 mailer ----------
 def test_mail_subject_crlf_stripped():
     mailer.outbox.clear()
-    mailer.send_async("a@x.edu", "Merhaba\r\nBcc: kurban@x.edu\nX", "gövde")
+    mailer.deliver("a@x.edu", "Merhaba\r\nBcc: kurban@x.edu\nX", "gövde")
     assert mailer.outbox[0]["subject"] == "Merhaba Bcc: kurban@x.edu X"
     assert "\n" not in mailer.outbox[0]["subject"] and "\r" not in mailer.outbox[0]["subject"]
 

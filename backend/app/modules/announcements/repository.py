@@ -17,10 +17,6 @@ def club_exists(db: Session, club_id: int) -> bool:
     return db.get(Club, club_id) is not None
 
 
-def manages(db: Session, user_id: int, club_id: int) -> bool:
-    return bool(db.scalar(select(Club.id).where(Club.id == club_id, Club.manager_id == user_id)))
-
-
 def managed_club(db: Session, user_id: int) -> Club | None:
     return db.scalar(select(Club).where(Club.manager_id == user_id))
 

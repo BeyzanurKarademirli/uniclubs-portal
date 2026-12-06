@@ -5,11 +5,13 @@
 - EXIF yönü uygulanır (telefon fotoğrafı yan çıkmaz), sonra yeniden kodlanır: EXIF ve gömülü veri
   atılır.
 - Animasyonlu WEBP/APNG yalnızca İLK KAREYE indirgenir (bilinçli; GIF zaten kabul edilmez).
-- Çözme/yeniden kodlama CPU işidir: uç noktalar `async` olduğundan iş parçacığı havuzunda çalışır.
+- Çözme/yeniden kodlama CPU işidir: yükleme uç noktaları `def` (iş parçacığı havuzu) olmalıdır;
+  `async def` + senkron Session olay döngüsünü bloklar (tests/test_event_loop_safety.py denetler).
 - Eski dosya silme işlemi DB commit'inden SONRA yapılır (`schedule_delete`): commit başarısız olursa
   kayıt eski görseli göstermeye devam eder, dosya kaybolmaz.
 """
 
+import contextlib
 import logging
 import uuid
 from io import BytesIO
@@ -19,7 +21,6 @@ from fastapi import UploadFile
 from PIL import Image, ImageOps
 from sqlalchemy import event
 from sqlalchemy.orm import Session
-from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -66,7 +67,8 @@ def _process(data: bytes, subdir: str) -> str:
         try:
             img.save(target, format=fmt)  # yeniden kodlama: EXIF ve gömülü veri temizlenir
         except Exception:
-            target.unlink(missing_ok=True)  # yarım dosya kalmasın
+            with contextlib.suppress(OSError):  # Windows'ta kilitli dosya asıl hatayı gizlemesin
+                target.unlink(missing_ok=True)  # yarım dosya kalmasın
             raise
     except AppError:
         raise
@@ -75,11 +77,13 @@ def _process(data: bytes, subdir: str) -> str:
     return f"{URL_PREFIX}/{subdir}/{name}"
 
 
-async def save_image(file: UploadFile, subdir: str) -> str:
-    data = await file.read(MAX_BYTES + 1)
+def save_image(file: UploadFile, subdir: str) -> str:
+    """Senkron: uç noktalar `def` olduğundan Starlette iş parçacığı havuzunda çalışır; Pillow,
+    disk ve (çağıran tarafta) DB işi olay döngüsünü bloklamaz (D-003)."""
+    data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise AppError(413, "image_too_large", "Görsel en fazla 5 MB olabilir")
-    return await run_in_threadpool(_process, data, subdir)
+    return _process(data, subdir)
 
 
 def delete_image(url: str | None) -> None:
@@ -115,7 +119,10 @@ def attach_image(db: Session, obj, attr: str, url: str) -> None:
         db.commit()
     except Exception:
         db.rollback()
-        delete_image(url)
+        with contextlib.suppress(
+            OSError
+        ):  # temizlik hatası (Windows kilidi) özgün hatayı gizlemesin
+            delete_image(url)
         raise
 
 

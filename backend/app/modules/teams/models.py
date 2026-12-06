@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 
 class ProjectTeam(Base):
@@ -19,9 +19,7 @@ class ProjectTeam(Base):
     needed_roles: Mapped[str] = mapped_column(String(300), default="")
     needed_count: Mapped[int] = mapped_column(Integer, default=1)
     status: Mapped[str] = mapped_column(String(20), default="open")
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
 
 
 class TeamJoinRequest(Base):
@@ -33,6 +31,4 @@ class TeamJoinRequest(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     message: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(20), default="pending")
-    applied_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    applied_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())

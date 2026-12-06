@@ -16,6 +16,7 @@ Başkasının alanındaki koda dokunmadan önce kullanıcıya sor. Gerekirse kü
 - M13 temel mesaj gizliliği ve M13.2 moderasyon dilimi **Accepted** (5 Aralık 2026; şikâyet, admin incelemesi, gizleme; ekran #65). [ADR-013](docs/adr/ADR-013-mesaj-gizliligi-ve-moderasyon.md)
 - Herkese açık AI asistanı güvenliği **Accepted** (5 Aralık 2026; demo kapsamı, anahtar yalnız yerel `backend/.env`). [ADR-014](docs/adr/ADR-014-herkese-acik-yapay-zeka-guvenligi.md)
 - Bildirim saklama politikası **Accepted** (4 Aralık 2026, #46 ile uygulandı). [ADR-015](docs/adr/ADR-015-bildirim-saklama-politikasi.md)
+- E-posta doğrulaması (`EMAIL_VERIFICATION_REQUIRED`) ve kalıcı e-posta giden kutusu **Accepted** (5 Aralık 2026). [ADR-016](docs/adr/ADR-016-eposta-dogrulama-ve-kalici-giden-kutusu.md)
 
 ## Git ve PR kuralları
 - `main` korumalı: doğrudan push yok, PR zorunlu, CI (backend, backend-postgres, frontend, security) yeşil olmalı. **Onay zorunlu değil**; PR'ı açan kişi CI yeşil olunca kendisi merge eder.

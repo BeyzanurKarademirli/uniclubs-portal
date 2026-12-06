@@ -12,6 +12,8 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ full_name: "", email: "", password: "", student_id: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Doğrulama açıksa: "e-postanı kontrol et" ekranı (adres bilgisi yalnız bu tarayıcıda)
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -21,16 +23,41 @@ export default function RegisterPage() {
     setError(null);
     setBusy(true);
     try {
-      await register({
+      const result = await register({
         full_name: form.full_name.trim(),
         email: form.email.trim(),
         password: form.password,
         student_id: form.student_id.trim() || undefined,
       });
+      if (result === "verification_sent") {
+        setSentTo(form.email.trim());
+        setForm((f) => ({ ...f, password: "" }));
+        setBusy(false);
+      }
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <section className="auth-card">
+        <h1>{t("verifyEmail.checkTitle")}</h1>
+        <p className="alert alert--success" role="status">
+          {t("verifyEmail.checkText", { email: sentTo })}
+        </p>
+        <p className="field-hint">{t("verifyEmail.checkHint")}</p>
+        <p className="auth-card__switch">
+          <Link to="/verify-email" state={{ email: sentTo }}>
+            {t("verifyEmail.resendLink")}
+          </Link>
+        </p>
+        <p className="auth-card__switch">
+          <Link to="/login">{t("auth.backToLogin")}</Link>
+        </p>
+      </section>
+    );
   }
 
   return (

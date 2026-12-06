@@ -24,11 +24,14 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const [form, setForm] = useState<Form | null>(null);
   const [originalEmail, setOriginalEmail] = useState("");
+  // E-posta doğrulaması açıkken onay bekleyen yeni adres (D-023)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
   );
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [sessionsError, setSessionsError] = useState<string | null>(null);
   const [pw, setPw] = useState({ current: "", next: "", again: "" });
   const [pwMessage, setPwMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
@@ -41,6 +44,7 @@ export default function ProfilePage() {
       .then(unwrap)
       .then((me) => {
         setOriginalEmail(me.email);
+        setPendingEmail(me.pending_email ?? null);
         setForm({
           full_name: me.full_name ?? "",
           email: me.email,
@@ -77,24 +81,46 @@ export default function ProfilePage() {
         await api.PATCH("/api/v1/users/me", {
           body: {
             full_name: form.full_name.trim(),
-            email: form.email.trim(),
             student_id: form.student_id.trim() || null,
             department: form.department.trim(),
             faculty: form.faculty.trim(),
             grade: form.grade ? Number(form.grade) : null,
-            ...(emailChanging ? { current_password: form.current_password } : {}),
+            // E-posta yalnız değişince gönderilir: aynı adresi göndermek bekleyen değişimi iptal eder
+            ...(emailChanging
+              ? { email: form.email.trim(), current_password: form.current_password }
+              : {}),
           },
         }),
       );
       // Kaydedilen e-posta yeni referanstır; mevcut parola alanı gizlenir ve bellekte tutulmaz.
       setOriginalEmail(saved.email);
+      setPendingEmail(saved.pending_email ?? null);
       setForm((f) => (f ? { ...f, email: saved.email, current_password: "" } : f));
       await refresh();
-      setMessage({ kind: "success", text: t("profile.saved") });
+      // Doğrulama açıksa adres hemen değişmez: onay bağlantısı yeni adrese gider.
+      const waiting = emailChanging && saved.pending_email;
+      setMessage({
+        kind: "success",
+        text: waiting
+          ? t("profile.emailPending", { email: saved.pending_email })
+          : t("profile.saved"),
+      });
     } catch (err) {
       setMessage({ kind: "error", text: errorText(err) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Onay bekleyen e-posta değişimini iptal eder (mevcut adres yeniden gönderilir). */
+  async function cancelEmailChange() {
+    setMessage(null);
+    try {
+      const saved = unwrap(await api.PATCH("/api/v1/users/me", { body: { email: originalEmail } }));
+      setPendingEmail(saved.pending_email ?? null);
+      setMessage({ kind: "success", text: t("profile.emailChangeCancelled") });
+    } catch (err) {
+      setMessage({ kind: "error", text: errorText(err) });
     }
   }
 
@@ -130,6 +156,21 @@ export default function ProfilePage() {
         navigate("/login", { replace: true });
         clear();
       });
+    }
+  }
+
+  /** Tüm cihazlardan çıkış (D-025): normal çıkış yalnız bu cihazı kapatır. */
+  async function logoutEverywhere() {
+    if (!window.confirm(t("profile.logoutAllConfirm"))) return;
+    setSessionsError(null);
+    try {
+      unwrap(await api.POST("/api/v1/auth/logout-all"));
+      startTransition(() => {
+        navigate("/login", { replace: true });
+        clear();
+      });
+    } catch (err) {
+      setSessionsError(errorText(err));
     }
   }
 
@@ -169,6 +210,14 @@ export default function ProfilePage() {
           <span>{t("auth.email")}</span>
           <input type="email" required value={form.email} onChange={set("email")} />
         </label>
+        {pendingEmail && (
+          <div className="field-hint">
+            <p role="status">{t("profile.pendingEmail", { email: pendingEmail })}</p>
+            <button type="button" className="btn btn--ghost" onClick={cancelEmailChange}>
+              {t("profile.cancelEmailChange")}
+            </button>
+          </div>
+        )}
         {form.email.trim().toLowerCase() !== originalEmail.toLowerCase() && (
           <label className="field">
             <span>{t("profile.currentPassword")}</span>
@@ -266,6 +315,19 @@ export default function ProfilePage() {
       </form>
 
       <BadgeList />
+
+      <section className="panel" aria-labelledby="sessions-title">
+        <h2 id="sessions-title">{t("profile.sessionsTitle")}</h2>
+        <p className="field-hint">{t("profile.sessionsText")}</p>
+        {sessionsError && (
+          <p className="alert alert--error" role="alert">
+            {sessionsError}
+          </p>
+        )}
+        <button type="button" className="btn btn--ghost" onClick={logoutEverywhere}>
+          {t("profile.logoutAllButton")}
+        </button>
+      </section>
 
       <section className="panel danger-zone">
         <h2>{t("profile.deleteTitle")}</h2>

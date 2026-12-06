@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func, text
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 ROLES = ("student", "club_manager", "admin")
 
@@ -19,9 +19,15 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     # Jeton iptali: çıkış, parola değişimi/sıfırlama, hesap kapatmada artar; JWT `tv` ile eşleşir
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+    # E-posta doğrulaması (D-023): kayıt dışındaki yollar (admin, seed, CLI, kulüp yöneticisi,
+    # ham SQL; R4-X-012: veritabanı varsayılanı, migration 0012) hesabı doğrulanmış açar.
+    # `EMAIL_VERIFICATION_REQUIRED` açıkken kayıt NULL yazar; doğrulanmamış hesap giriş yapamaz.
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime, default=utcnow, server_default=utc_now()
     )
+    # Doğrulama açıkken profilde istenen yeni adres; bağlantı onaylanana kadar `email` değişmez.
+    pending_email: Mapped[str | None] = mapped_column(String(255))
 
     student: Mapped["Student | None"] = relationship(back_populates="user", uselist=False)
 
@@ -52,7 +58,7 @@ class LoginAttempt(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), index=True)
     attempted_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now(), index=True
+        DateTime, default=utcnow, server_default=utc_now(), index=True
     )
     success: Mapped[bool] = mapped_column(default=False)
     ip_address: Mapped[str | None] = mapped_column(String(64))
@@ -68,6 +74,34 @@ class PasswordResetToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used_at: Mapped[datetime | None] = mapped_column(DateTime)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+
+
+class EmailVerificationToken(Base):
+    """E-posta doğrulama jetonu (D-023): parola sıfırlama jetonuyla aynı özellikler (secrets,
+    yalnız SHA-256 özeti, tek kullanım, süre). `email`, jetonun doğruladığı adrestir (kayıtta
+    hesabın adresi, profil değişiminde `pending_email`)."""
+
+    __tablename__ = "email_verification_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    email: Mapped[str] = mapped_column(String(255))
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+
+
+class RevokedSession(Base):
+    """Tek cihazdan çıkış (D-025): iptal edilen oturum kimlikleri (JWT `sid`). Oturumun en uzun
+    ömrü (`expires_at` = ilk giriş + SESSION_MAX_HOURS) dolana kadar tutulur, sonra prune siler.
+    Tüm cihazlardan çıkış ayrıca `users.token_version` ile yapılır."""
+
+    __tablename__ = "revoked_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sid: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())

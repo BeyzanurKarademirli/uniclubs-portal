@@ -39,6 +39,36 @@ uvicorn app.main:app --reload
 vekilin IP'sini paylaşır; IP bazlı hız sınırı ve giriş kilidi herkesi birlikte etkiler. Hız sınırlayıcı süreç içidir
 (çok işçili kurulumda işçi başına sayılır).
 
+`SECRET_KEY` üretimde (`ENV=production`) zorunludur ve en az 32 karakterlik güçlü bir değer olmalıdır; boş,
+varsayılan ya da zayıfsa uygulama BAŞLAMAZ. Geliştirmede (`ENV` verilmeden ya da `development`) varsayılan anahtar
+kullanılmaz: makineye özgü rastgele bir anahtar `backend/.dev_secret_key` dosyasına yazılır (git'te yok; oturumlar
+yeniden başlatmada korunur, çok işçili/kalıcı kurulum için `.env`'e kendi anahtarınızı yazın). Üretim ayrıca
+`EMAIL_BACKEND=smtp` (+ `SMTP_HOST`, yerel olmayan `SMTP_FROM`, `SMTP_SECURITY=starttls|ssl`), `BCRYPT_ROUNDS>=10` ve
+açık hız sınırı ister. SMTP bağlantısında sertifika ve sunucu adı doğrulanır. İstek gövdesi `MAX_REQUEST_BODY_BYTES`
+(1 MB; görsel yükleme için `MAX_UPLOAD_BODY_BYTES`, 6 MB) üstündeyse uygulamaya girmeden `413 payload_too_large` döner.
+Sistem yöneticisi hesabı kapatılamaz/silinemez; etkin yönetici kalmadıysa açılışta uyarı yazılır
+(`python -m cli.create_admin` ile eklenir).
+
+**E-posta doğrulaması** (`EMAIL_VERIFICATION_REQUIRED`): geliştirme/demo varsayılanı `false` (kayıt hemen açılır,
+kayıtlı adres `409` döner). **Üretimde `true` önerilir** (false ise açılışta uyarı yazılır): kayıt her durumda aynı
+`202` yanıtını verir, yeni hesaba tek kullanımlık doğrulama bağlantısı, adres zaten kayıtlıysa sahibine bilgilendirme
+gider; doğrulanmamış hesap giriş yapamaz; profilde e-posta değişimi yeni adres onaylanınca uygulanır
+(ADR-016). **E-postalar** veritabanındaki giden kutusuna (`email_outbox`) iş verisiyle aynı işlemde yazılır ve uygulama
+içindeki gönderici tarafından yollanır; sunucu yeniden başlasa da kaybolmaz, hata olursa üstel aralıklarla yeniden
+denenir (`EMAIL_SEND_ATTEMPTS`). Çok işçide her posta tek kez gönderilir (sahiplik posta başına yenilenir; sınır:
+SMTP kabul ettikten sonra çöken gönderici aynı postayı bir kez daha gönderebilir, ileti aynı `Message-ID`'yi taşır).
+Kayıt (doğrulama açıkken), doğrulama yeniden gönder ve parola sıfırlama istekleri de bu kuyruğa **iş** olarak yazılır;
+hesap araması ve postalar göndericide yapılır (yanıt süresi hesabın varlığını göstermez). Uygulama içi gönderici
+kapalıysa (`EMAIL_OUTBOX_POLL_SECONDS=0`) bu işler de `python -m cli.send_emails` (cron) ile işlenir.
+Doğrulanmamış kayıtların temizliği yalnız doğrulama açıkken çalışır ve iş verisi olan hesaba dokunmaz; ayar
+kapalıyken giriş yapan hesap doğrulanmış sayılır. **Çıkış** yalnız o cihazı kapatır (CSRF'siz çıkış isteği açık
+oturumu kapatamaz, 403); profildeki "Sign out of all devices" tüm cihazları kapatır.
+
+**Migration geri alma:** bir `alembic downgrade` komutunun tüm adımları tek işlemde koşar (SQLite dahil) ve veri
+kaybı denetimleri ilk DDL'den önce yapılır; reddedilen geri alma veritabanına dokunmaz. 0009/0010'u geri almadan
+önce `python -m cli.send_emails` ile bekleyen posta ve işleri gönderin, doğrulama bekleyen hesapların doğrulanmasını
+ya da bağlantılarının dolmasını bekleyin.
+
 PostgreSQL'de her işçi en fazla 10 API isteğini aynı anda işler (`API_DB_CONCURRENCY`). Aktif ve
 bekleyen isteklerin toplamı 128'e (`API_DB_QUEUE`) ulaştığında veya kuyrukta 5 saniye
 (`API_DB_WAIT_SECONDS`) dolduğunda API `503` ve `Retry-After` döner. Sağlık uçları, statik dosyalar,
@@ -68,7 +98,8 @@ Swagger'da **Authorize** → kullanıcı adı = e-posta. Backend ayrıntıları 
 Zamana bağlı işler (etkinlik durumu, süresi dolan yoklamanın sertifikaları) uygulama içinde dakikada bir,
 etkinlik hatırlatmaları saatte bir, saklama temizliği (bildirim 90 gün, mesaj ve audit log 1 yıl) günde bir çalışır;
 ayrı bir zamanlayıcı gerekmez. `MAINTENANCE_INTERVAL_SECONDS=0` ile kapatılırsa `cli.maintenance`,
-`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır. Mimari kararlar: `docs/adr/`.
+`cli.send_reminders` (saatlik) ve `cli.prune_notifications --all` (günlük) cron ile çalıştırılmalıdır.
+E-posta göndericisi `EMAIL_OUTBOX_POLL_SECONDS=0` ile kapatılırsa `cli.send_emails` dakikada bir cron ile çalıştırılır. Mimari kararlar: `docs/adr/`.
 
 **Ön yüz** (http://localhost:5173):
 

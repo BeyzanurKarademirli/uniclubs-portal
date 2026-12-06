@@ -10,7 +10,7 @@ from sqlalchemy.engine import make_url
 from app.core.config import get_settings
 from app.core.errors import register_handlers
 from app.core.images import images_root
-from app.core.middleware import ErrorGuard, PostgreSQLAdmission, SessionAndHeaders
+from app.core.middleware import ErrorGuard, PostgreSQLAdmission, RequestBodyLimit, SessionAndHeaders
 from app.core.openapi import ErrorContractFastAPI
 from app.core.rate_limit import register_rate_limits
 from app.modules.admin.router import router as admin_router
@@ -39,17 +39,29 @@ API_PREFIX = "/api/v1"
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     from app.core.database import SessionLocal
+    from app.core.startup import run_startup_checks
     from app.jobs import MaintenanceLoop
+    from app.modules.notifications.outbox import OutboxWorker
 
-    interval = get_settings().MAINTENANCE_INTERVAL_SECONDS
+    run_startup_checks(SessionLocal)
+    s = get_settings()
+    interval = s.MAINTENANCE_INTERVAL_SECONDS
     loop = MaintenanceLoop(SessionLocal, interval) if interval > 0 else None
-    if loop:
-        loop.start()
+    # memory (testler) commit anında teslim eder; diğerlerinde kalıcı giden kutusu göndericisi
+    sender = (
+        OutboxWorker(SessionLocal, s.EMAIL_OUTBOX_POLL_SECONDS)
+        if s.EMAIL_OUTBOX_POLL_SECONDS > 0 and s.EMAIL_BACKEND != "memory"
+        else None
+    )
+    for worker in (loop, sender):
+        if worker:
+            worker.start()
     try:
         yield
     finally:
-        if loop:
-            loop.stop()
+        for worker in (sender, loop):
+            if worker:
+                worker.stop()
 
 
 def _configure_logging() -> None:
@@ -78,6 +90,9 @@ def create_app() -> FastAPI:
     if make_url(s.DATABASE_URL).get_backend_name() == "postgresql":
         # Varsayılan havuzun 15 bağlantısından bakım işleri için pay bırak.
         app.add_middleware(PostgreSQLAdmission, prefix=API_PREFIX)
+    app.add_middleware(
+        RequestBodyLimit, prefix=API_PREFIX
+    )  # gövde sınırı (admission dışında, ErrorGuard içinde)
     app.add_middleware(ErrorGuard)
     app.add_middleware(
         CORSMiddleware,
@@ -93,6 +108,7 @@ def create_app() -> FastAPI:
     api = APIRouter(
         prefix=API_PREFIX,
         responses={
+            413: {"description": "İstek gövdesi çok büyük (`payload_too_large`)."},
             503: {
                 "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
                 "headers": {
@@ -101,7 +117,7 @@ def create_app() -> FastAPI:
                         "schema": {"type": "integer", "minimum": 1},
                     }
                 },
-            }
+            },
         },
     )
     api.include_router(auth_router)

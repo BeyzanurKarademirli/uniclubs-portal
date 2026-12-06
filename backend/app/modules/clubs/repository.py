@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import count
+from app.core.textsearch import contains_folded
 from app.modules.clubs.models import Club
 
 
@@ -27,7 +28,7 @@ def list_clubs(
     if is_recruiting is not None:
         stmt = stmt.where(Club.is_recruiting.is_(is_recruiting))
     if q:
-        stmt = stmt.where(func.lower(Club.name).contains(q.lower(), autoescape=True))
+        stmt = stmt.where(contains_folded(Club.name, q))
     total = count(db, select(func.count()).select_from(stmt.subquery()))
     rows = db.scalars(stmt.order_by(Club.name).offset((page - 1) * size).limit(size)).all()
     return list(rows), total

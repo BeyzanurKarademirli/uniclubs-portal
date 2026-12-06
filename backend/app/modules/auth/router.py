@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.deps import check_csrf, current_user, manager_club_id, oauth2
+from app.core.deps import check_csrf, current_user, live_session_user, manager_club_id, oauth2
 from app.core.errors import AppError
 from app.core.openapi_security import BEARER, SESSION, SESSION_CSRF
 from app.core.ratelimit import limiter
@@ -19,10 +20,13 @@ from app.modules.auth.schemas import (
     PasswordResetRequestIn,
     ProfileOut,
     ProfileUpdate,
+    RegisterAcceptedOut,
     RegisterIn,
     StatusOut,
     TokenOut,
     UserOut,
+    VerifyEmailConfirmIn,
+    VerifyEmailResendIn,
 )
 
 router = APIRouter(tags=["auth"])
@@ -40,6 +44,7 @@ def _profile(db: Session, user: User) -> ProfileOut:
         faculty=st.faculty if st else None,
         grade=st.grade if st else None,
         managed_club_id=manager_club_id(db, user) if user.role == "club_manager" else None,
+        pending_email=user.pending_email,
     )
 
 
@@ -59,16 +64,59 @@ def _start_session(request: Request, response: Response, user: User) -> None:
     response_model=UserOut,
     status_code=201,
     dependencies=[Depends(limiter("register"))],
+    responses={
+        202: {
+            "model": RegisterAcceptedOut,
+            "description": "EMAIL_VERIFICATION_REQUIRED açıkken: her durumda aynı yanıt "
+            "(hesap varlığı sızmaz); doğrulama bağlantısı e-postayla gider.",
+        },
+        409: {"description": "Yalnız doğrulama kapalıyken: e-posta veya öğrenci no kayıtlı."},
+    },
 )
 def register(data: RegisterIn, db: Session = Depends(get_db)):
-    return service.register(db, data)
+    user = service.register(db, data)
+    if user is None:
+        body = RegisterAcceptedOut(message=service.REGISTER_ACCEPTED)
+        return JSONResponse(status_code=202, content=body.model_dump())
+    return user
+
+
+@router.post(
+    "/auth/verify-email/confirm",
+    response_model=StatusOut,
+    dependencies=[Depends(limiter("verify"))],
+    responses={
+        400: {"description": "Bağlantı geçersiz, kullanılmış ya da süresi dolmuş."},
+        409: {"description": "Onaylanan yeni adres bu arada başka hesapta kayıtlı."},
+    },
+)
+def verify_email_confirm(data: VerifyEmailConfirmIn, db: Session = Depends(get_db)):
+    """E-postadaki tek kullanımlık bağlantı: kaydı doğrular ya da bekleyen e-posta değişimini
+    uygular (değişimde tüm oturumlar düşer)."""
+    service.confirm_email_verification(db, data.token)
+    return StatusOut()
+
+
+@router.post(
+    "/auth/verify-email/resend",
+    response_model=StatusOut,
+    status_code=202,
+    dependencies=[Depends(limiter("verify"))],
+)
+def verify_email_resend(data: VerifyEmailResendIn, db: Session = Depends(get_db)):
+    """Doğrulanmamış hesaba yeni bağlantı. Yanıt her durumda aynıdır (hesap varlığı sızmaz)."""
+    service.request_verification_resend(db, data.email)
+    return StatusOut()
 
 
 @router.post(
     "/auth/login",
     response_model=UserOut,
     dependencies=[Depends(limiter("login"))],
-    responses={401: {"description": "E-posta veya parola hatalı."}},
+    responses={
+        401: {"description": "E-posta veya parola hatalı."},
+        403: {"description": "Parola doğru ama e-posta doğrulanmamış (`email_not_verified`)."},
+    },
 )
 def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     user, token = service.authenticate(db, data.email, data.password, _client_ip(request))
@@ -81,6 +129,12 @@ def login(data: LoginIn, request: Request, response: Response, db: Session = Dep
     "/auth/logout",
     status_code=204,
     openapi_extra={"security": [BEARER, {**SESSION, **SESSION_CSRF}, {}]},
+    responses={
+        403: {
+            "description": "Geçerli bir çerez oturumu var ama CSRF doğrulanamadı: oturum açık "
+            "kalır, çerezler silinmez (başka siteden zorla çıkış yok)."
+        }
+    },
 )
 def logout(
     request: Request,
@@ -88,17 +142,34 @@ def logout(
     db: Session = Depends(get_db),
     bearer: str | None = Depends(oauth2),
 ):
-    """Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).
+    """Bu cihazdan çıkış. Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal
+    edilir (`sid`); kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`).
 
-    Geçerli jeton (çerezde CSRF doğrulanmışsa) iptal edilir: aynı kullanıcının tüm oturumları
-    düşer (`token_version`). Sahte bir siteden gelen çıkış isteği jetonu iptal edemez.
-    """
+    R4-X-014: CSRF doğrulanamazsa ve oturum hâlâ geçerliyse 403 döner, çerezlere dokunulmaz:
+    sahte bir siteden gelen form isteği kullanıcıyı çıkışa zorlayamaz. Oturum zaten geçersizse
+    (süresi dolmuş, iptal edilmiş, jeton yok) çerezler yine temizlenir (401 dönüp bırakmaz)."""
     request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
     try:
         check_csrf(request, bearer)
-        service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
     except AppError:
-        pass  # CSRF doğrulanamadı: yalnızca bu tarayıcının çerezleri temizlenir
+        if live_session_user(request, db, bearer) is not None:
+            raise
+    else:
+        service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
+    response.delete_cookie(ACCESS_COOKIE, path="/")
+    response.delete_cookie(CSRF_COOKIE, path="/")
+
+
+@router.post("/auth/logout-all", status_code=204)
+def logout_all(
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Tüm cihazlardan çıkış: kullanıcının bütün oturumları (bu cihaz dahil) düşer."""
+    request.state.renew_token = None
+    service.logout_everywhere(db, user)
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
 

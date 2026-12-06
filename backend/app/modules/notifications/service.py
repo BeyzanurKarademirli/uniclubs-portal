@@ -1,13 +1,15 @@
-from sqlalchemy import event
+from datetime import timedelta
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core import mailer
+from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.pagination import PageParams, paginate_scalars
 from app.modules.notifications import repository as repo
 from app.modules.notifications.models import Notification, NotificationPreference
+from app.modules.notifications.outbox import enqueue
 
 TYPES = {
     "core_team_result",
@@ -33,7 +35,8 @@ def notify(
     url: str = "",
     dedupe_key: str | None = None,
 ) -> Notification | None:
-    """Tek giriş noktası (ADR-007). Uygulama içi her zaman; e-posta commit SONRASI."""
+    """Tek giriş noktası (ADR-011/016). Uygulama içi her zaman; e-posta aynı işlemde kalıcı
+    giden kutusuna yazılır ve commit SONRASI gönderilir."""
     assert type in TYPES, type
     # sütun sınırları (title 200, url 300, dedupe_key 120): uzun etkinlik başlığı + önek
     # PostgreSQL'de "value too long" ile 500 verirdi
@@ -59,26 +62,20 @@ def notify(
     if repo.email_enabled(db, user_id) is not False:
         email = repo.email_of(db, user_id)
         if email:
-            db.info.setdefault("pending_emails", []).append((email, title, body))
+            enqueue(db, email, title, body, "notification")
     return n
 
 
-def queue_email(db: Session, to: str, subject: str, body: str) -> None:
-    """Uygulama içi bildirim olmadan e-posta (ör. parola sıfırlama); commit SONRASI gider,
-    rollback'te atılır (ADR-011). Bildirim tercihine bakmaz: güvenlik postasıdır."""
-    db.info.setdefault("pending_emails", []).append((to, subject, body))
+def queue_email(db: Session, to: str, subject: str, body: str, kind: str = "security") -> None:
+    """Uygulama içi bildirim olmadan e-posta (ör. parola sıfırlama, e-posta doğrulama); aynı
+    işlemde giden kutusuna yazılır, rollback'te atılır (ADR-011/016). Bildirim tercihine bakmaz:
+    güvenlik/hesap postasıdır."""
+    enqueue(db, to, subject, body, kind)
 
 
-@event.listens_for(Session, "after_commit")
-def _flush_emails(session: Session) -> None:
-    pending = session.info.pop("pending_emails", [])
-    for to, subject, body in pending:
-        mailer.send_async(to, subject, body)
-
-
-@event.listens_for(Session, "after_rollback")
-def _drop_emails(session: Session) -> None:
-    session.info.pop("pending_emails", None)
+def recently_mailed(db: Session, to: str, kind: str, within: timedelta) -> bool:
+    """Aynı adrese aynı türde posta `within` içinde giden kutusuna yazıldı mı."""
+    return repo.recent_mail_exists(db, to, kind, utcnow() - within)
 
 
 def unread_count(db: Session, user_id: int) -> int:

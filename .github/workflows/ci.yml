@@ -36,6 +36,39 @@ jobs:
       - name: OpenAPI şeması güncel mi (ön yüz TS istemcisi buradan üretilir)
         run: python -m cli.export_openapi --check
 
+  backend-windows:
+    # Demo Windows'ta çalışır: PermissionError/yol/CRLF farkları yalnız burada görünür
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Migration (SQLite)
+        env:
+          DATABASE_URL: sqlite:///./ci.db
+        run: |
+          alembic upgrade head
+          alembic check
+      - name: Seed (demo yolu; ikinci çalıştırma dolu DB'de 1 ile çıkar)
+        env:
+          DATABASE_URL: sqlite:///./ci.db
+        # SECRET_KEY verilmez: .dev_secret_key oluşturma yolu Windows'ta da denenir
+        run: |
+          python -m cli.seed
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python -m cli.seed
+          if ($LASTEXITCODE -ne 1) { Write-Error "ikinci seed 1 ile çıkmalıydı ($LASTEXITCODE)"; exit 1 }
+          exit 0
+      - name: Test
+        run: pytest -q
+
   backend-postgres:
     # CI adım 3 (doküman §16): kontenjan/ekip kilitleri gerçek PostgreSQL'de, çok bağlantıyla
     runs-on: ubuntu-latest

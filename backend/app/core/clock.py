@@ -12,6 +12,10 @@ TR = timedelta(hours=3)
 
 
 def utcnow() -> datetime:
+    """Python tarafı UTC-naive şimdi (modelde `default=utcnow`, servislerde karşılaştırma).
+
+    Adı benzeyen `app.core.database.utc_now()` bunun SQL karşılığıdır (`server_default=`).
+    """
     return datetime.now(UTC).replace(tzinfo=None)
 
 

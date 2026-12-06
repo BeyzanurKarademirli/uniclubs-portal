@@ -87,7 +87,7 @@ def document_security(
 
     # A description-only error uses the shared body. Explicit content or references win.
     references: list[dict[str, str]] = []
-    for status in ("401", "403", "503"):
+    for status in ("401", "403", "413", "503"):
         response = responses.get(status)
         if response is not None and "content" not in response and "$ref" not in response:
             schema: dict[str, str] = {}

@@ -48,6 +48,8 @@ class ProfileOut(BaseModel):
     grade: int | None = None
     # Kulüp yöneticisinin yönettiği kulüp (ön yüz kulüp panelini buna göre açar); diğerlerinde None
     managed_club_id: int | None = None
+    # E-posta doğrulaması açıkken onay bekleyen yeni adres (onaylanınca `email` olur)
+    pending_email: str | None = None
 
 
 class ProfileUpdate(InputModel):
@@ -77,3 +79,18 @@ class PasswordResetConfirmIn(InputModel):
 
 class StatusOut(BaseModel):
     status: Literal["ok"] = "ok"
+
+
+class RegisterAcceptedOut(BaseModel):
+    """Doğrulama açıkken kaydın SABİT yanıtı: hesap var olsun olmasın aynıdır (D-023)."""
+
+    status: Literal["verification_sent"] = "verification_sent"
+    message: str
+
+
+class VerifyEmailConfirmIn(InputModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+class VerifyEmailResendIn(InputModel):
+    email: EmailStr

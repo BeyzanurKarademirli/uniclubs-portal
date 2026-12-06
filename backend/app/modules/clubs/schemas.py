@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator
 
-from app.core.validation import InputModel, Password, url_len
+from app.core.validation import DESCRIPTION_MAX, InputModel, Password, url_len
 
 
 def _http_only(v):
@@ -28,7 +28,7 @@ class ClubOut(BaseModel):
 
 class ClubCreate(InputModel):
     name: str = Field(min_length=2, max_length=150)
-    description: str = ""
+    description: str = Field(default="", max_length=DESCRIPTION_MAX)
     category: str = Field(default="General", min_length=1, max_length=60)
     website_url: HttpUrl | None = None
     manager_email: EmailStr
@@ -42,7 +42,7 @@ class ClubCreate(InputModel):
 
 class ClubUpdate(InputModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
     category: str | None = Field(default=None, min_length=1, max_length=60)
     website_url: HttpUrl | None = None
     is_recruiting: bool | None = None

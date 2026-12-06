@@ -31,13 +31,13 @@ const PAST = {
   my_attended: null as boolean | null,
 };
 
-type Rating = { score: number; comment: string; rated_at: string };
+type Rating = { score: number; comment: string; rated_on: string };
 
 /** Puanları tutan sahte backend. attended: öğrencinin yoklaması işaretli mi. */
 function mockRatings(opts: { attended?: boolean; registered?: boolean } = {}) {
   const ratings: Rating[] = [
-    { score: 5, comment: "Harikaydı", rated_at: "2026-11-23T10:00:00Z" },
-    { score: 4, comment: "", rated_at: "2026-11-23T11:00:00Z" },
+    { score: 5, comment: "Harikaydı", rated_on: "2026-11-23" },
+    { score: 4, comment: "", rated_on: "2026-11-23" },
   ];
   let mine: Rating | null = null;
   const all = () => (mine ? [mine, ...ratings] : ratings);
@@ -59,7 +59,7 @@ function mockRatings(opts: { attended?: boolean; registered?: boolean } = {}) {
     }
     if (path === "/api/v1/events/1/ratings" && method === "POST") {
       const b = body as { score: number; comment: string };
-      mine = { ...b, rated_at: "2026-11-30T09:00:00Z" };
+      mine = { ...b, rated_on: "2026-11-30" };
       return { body: mine };
     }
     return { status: 404 };
@@ -88,6 +88,9 @@ test("ziyaretçi ortalamayı ve yorumları görür, yorum sahibi gösterilmez, f
   const section = (await screen.findByRole("heading", { name: "Ratings" })).closest("section")!;
   expect(await within(section).findByRole("img", { name: "Rated 4.5 out of 5 by 2 people" })).toBeInTheDocument();
   expect(within(section).getByText("Harikaydı")).toBeInTheDocument();
+  // Adsız yorumda zaman yalnız gün düzeyinde (D-022): saat yok, gün kaymaz
+  const dates = within(section).getAllByText("11/23/2026");
+  expect(dates[0]).toHaveAttribute("datetime", "2026-11-23");
   expect(within(section).queryByRole("button", { name: "Submit rating" })).not.toBeInTheDocument();
 });
 

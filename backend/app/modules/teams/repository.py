@@ -8,6 +8,7 @@ from sqlalchemy import Select, func, literal, select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import count
+from app.core.textsearch import contains_folded
 from app.modules.auth.models import Student
 from app.modules.teams.models import ProjectTeam, TeamJoinRequest
 
@@ -49,11 +50,14 @@ def list_stmt(*, competition: str | None, role: str | None, status: str | None) 
         stmt = stmt.where(ProjectTeam.competition == competition)
     if status:
         stmt = stmt.where(ProjectTeam.status == status)
-    wanted = (role or "").replace(",", " ").strip().lower()  # roller virgülsüz saklanır
+    wanted = (role or "").replace(",", " ").strip()  # roller virgülsüz saklanır
     if wanted:
         # tam öğe eşleşmesi: "back" "Backend"i getirmez; "%" ve "_" joker değildir
-        listed = func.lower(literal(",") + ProjectTeam.needed_roles + literal(","))
-        stmt = stmt.where(listed.contains("," + wanted + ",", autoescape=True))
+        stmt = stmt.where(
+            contains_folded(
+                literal(",") + ProjectTeam.needed_roles + literal(","), "," + wanted + ","
+            )
+        )
     return stmt.order_by(ProjectTeam.created_at.desc(), ProjectTeam.id.desc())
 
 

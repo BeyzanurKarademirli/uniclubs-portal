@@ -121,11 +121,25 @@ def create_event(data: EventCreate, user: User = Depends(MGR), db: Session = Dep
     return _with_ratings(db, [service.create(db, user, data)])[0]
 
 
-@router.patch("/{event_id}", response_model=EventOut)
+@router.patch(
+    "/{event_id}",
+    response_model=EventOut,
+    responses={
+        409: {
+            "description": "Yoklaması/sertifikası olan etkinlikte başlık/tarih/saat/süre "
+            "(`event_locked`; sistem yöneticisi `override_reason` ile düzeltebilir), "
+            "kontenjan veya çakışma."
+        }
+    },
+)
 def update_event(
-    event_id: IdPath, data: EventUpdate, user: User = Depends(MGR), db: Session = Depends(get_db)
+    event_id: IdPath,
+    data: EventUpdate,
+    request: Request,
+    user: User = Depends(MGR),
+    db: Session = Depends(get_db),
 ):
-    return _with_ratings(db, [service.update(db, user, event_id, data)])[0]
+    return _with_ratings(db, [service.update(db, user, event_id, data, request)])[0]
 
 
 @router.delete("/{event_id}", status_code=204)
@@ -146,7 +160,7 @@ def approve_event(
 
 
 @router.post("/{event_id}/image", response_model=EventOut)
-async def upload_image(
+def upload_image(
     event_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(MGR),
@@ -155,5 +169,5 @@ async def upload_image(
     from app.core.images import attach_image, save_image
 
     e = service.get_manageable(db, user, event_id)
-    attach_image(db, e, "image", await save_image(file, "events"))
+    attach_image(db, e, "image", save_image(file, "events"))
     return _with_ratings(db, [e])[0]

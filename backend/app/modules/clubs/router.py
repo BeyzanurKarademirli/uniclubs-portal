@@ -93,7 +93,7 @@ def delete_club(
 
 
 @router.post("/{club_id}/logo", response_model=ClubOut)
-async def upload_logo(
+def upload_logo(
     club_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(require_role("admin", "club_manager")),
@@ -102,7 +102,7 @@ async def upload_logo(
     from app.core.images import attach_image, save_image
 
     club = service.get_manageable(db, user, club_id)
-    attach_image(db, club, "logo", await save_image(file, "clubs"))
+    attach_image(db, club, "logo", save_image(file, "clubs"))
     return service.to_out(db, [club], user)[0]
 
 

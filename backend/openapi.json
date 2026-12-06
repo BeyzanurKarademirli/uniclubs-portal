@@ -33,6 +33,177 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "202": {
+      "description": "EMAIL_VERIFICATION_REQUIRED açıkken: her durumda aynı yanıt (hesap varlığı sızmaz); doğrulama bağlantısı e-postayla gider.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RegisterAcceptedOut"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Yalnız doğrulama kapalıyken: e-posta veya öğrenci no kayıtlı."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/verify-email/confirm": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Verify Email Confirm",
+    "description": "E-postadaki tek kullanımlık bağlantı: kaydı doğrular ya da bekleyen e-posta değişimini\nuygular (değişimde tüm oturumlar düşer).",
+    "operationId": "verify_email_confirm_api_v1_auth_verify_email_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyEmailConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bağlantı geçersiz, kullanılmış ya da süresi dolmuş."
+     },
+     "409": {
+      "description": "Onaylanan yeni adres bu arada başka hesapta kayıtlı."
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/verify-email/resend": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Verify Email Resend",
+    "description": "Doğrulanmamış hesaba yeni bağlantı. Yanıt her durumda aynıdır (hesap varlığı sızmaz).",
+    "operationId": "verify_email_resend_api_v1_auth_verify_email_resend_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyEmailResendIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -93,6 +264,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -122,6 +303,16 @@
        }
       }
      },
+     "403": {
+      "description": "Parola doğru ama e-posta doğrulanmamış (`email_not_verified`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "422": {
       "description": "Validation Error",
       "content": {
@@ -141,11 +332,21 @@
      "auth"
     ],
     "summary": "Logout",
-    "description": "Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).\n\nGeçerli jeton (çerezde CSRF doğrulanmışsa) iptal edilir: aynı kullanıcının tüm oturumları\ndüşer (`token_version`). Sahte bir siteden gelen çıkış isteği jetonu iptal edemez.",
+    "description": "Bu cihazdan çıkış. Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal\nedilir (`sid`); kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`).\n\nR4-X-014: CSRF doğrulanamazsa ve oturum hâlâ geçerliyse 403 döner, çerezlere dokunulmaz:\nsahte bir siteden gelen form isteği kullanıcıyı çıkışa zorlayamaz. Oturum zaten geçersizse\n(süresi dolmuş, iptal edilmiş, jeton yok) çerezler yine temizlenir (401 dönüp bırakmaz).",
     "operationId": "logout_api_v1_auth_logout_post",
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -158,6 +359,16 @@
         }
        }
       },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Geçerli bir çerez oturumu var ama CSRF doğrulanamadı: oturum açık kalır, çerezler silinmez (başka siteden zorla çıkış yok).",
       "content": {
        "application/json": {
         "schema": {
@@ -180,6 +391,80 @@
     ]
    }
   },
+  "/api/v1/auth/logout-all": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout All",
+    "description": "Tüm cihazlardan çıkış: kullanıcının bütün oturumları (bu cihaz dahil) düşer.",
+    "operationId": "logout_all_api_v1_auth_logout_all_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
+      "headers": {
+       "Retry-After": {
+        "description": "Yeniden denemeden önce beklenecek saniye.",
+        "schema": {
+         "type": "integer",
+         "minimum": 1.0
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Geçerli oturum gerekli.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Yetki veya CSRF doğrulaması başarısız.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     },
+     {
+      "SessionCookie": [],
+      "SessionCsrfCookie": [],
+      "CsrfHeader": []
+     }
+    ]
+   }
+  },
   "/api/v1/users/me": {
    "get": {
     "tags": [
@@ -194,6 +479,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -246,6 +541,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -321,6 +626,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -408,6 +723,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -500,6 +825,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -556,6 +891,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -621,6 +966,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -682,6 +1037,16 @@
          },
          "type": "array",
          "title": "Response Categories Api V1 Clubs Categories Get"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -823,6 +1188,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -887,6 +1262,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -983,6 +1368,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -1060,6 +1455,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1147,6 +1552,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -1237,6 +1652,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1340,6 +1765,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -1448,6 +1883,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -1541,6 +1986,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -1626,6 +2081,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -1742,6 +2207,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -1838,6 +2313,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -1938,6 +2423,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/CoreApplicationOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2074,6 +2569,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2197,6 +2702,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2290,6 +2805,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2379,6 +2904,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/CoreApplicationOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2552,6 +3087,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2616,6 +3161,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2751,6 +3306,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2819,6 +3384,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -2904,6 +3479,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -2922,6 +3507,9 @@
         }
        }
       }
+     },
+     "409": {
+      "description": "Yoklaması/sertifikası olan etkinlikte başlık/tarih/saat/süre (`event_locked`; sistem yöneticisi `override_reason` ile düzeltebilir), kontenjan veya çakışma."
      },
      "422": {
       "description": "Validation Error",
@@ -2987,6 +3575,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -3081,6 +3679,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -3160,6 +3768,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/EventOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3267,6 +3885,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -3356,6 +3984,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/RegOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -3501,6 +4139,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -3586,6 +4234,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -3691,6 +4349,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -3784,6 +4452,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -3869,6 +4547,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -3959,6 +4647,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -4038,6 +4736,16 @@
        "image/png": {}
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -4107,6 +4815,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceOpenOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4204,6 +4922,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -4291,6 +5019,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceTokenOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4394,6 +5132,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AttendanceMarkOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4512,6 +5260,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -4612,6 +5370,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Page_BadgeOut_"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4720,6 +5488,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -4788,6 +5566,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/VerifyOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -4864,6 +5652,16 @@
          "type": "string"
         },
         "example": "attachment; filename=\"sertifika-01234567.pdf\""
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
        }
       }
      },
@@ -4966,6 +5764,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/RatingOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5075,6 +5883,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5151,6 +5969,16 @@
           }
          ],
          "title": "Response Mine Api V1 Events  Event Id  Ratings Me Get"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5269,6 +6097,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5352,6 +6190,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5414,6 +6262,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -5485,6 +6343,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5547,6 +6415,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Prefs"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5718,6 +6596,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5782,6 +6670,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AnnouncementOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -5878,6 +6776,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -5955,6 +6863,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AnnouncementOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6042,6 +6960,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -6146,6 +7074,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -6212,6 +7150,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/HomeStats"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6290,6 +7238,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -6360,6 +7318,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -6424,6 +7392,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/PendingOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -6528,6 +7506,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -6719,6 +7707,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -6840,6 +7838,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -6924,6 +7932,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StudentOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7015,6 +8033,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/StudentOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7120,6 +8148,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -7203,6 +8241,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -7320,6 +8368,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -7397,6 +8455,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MeetingOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7504,6 +8572,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -7587,6 +8665,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -7748,6 +8836,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -7812,6 +8910,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -7908,6 +9016,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -7971,6 +9089,16 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
      },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
@@ -8071,6 +9199,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamJoinPendingOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -8190,6 +9328,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -8283,6 +9431,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -8372,6 +9530,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/TeamJoinRejectedOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -8475,6 +9643,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -8635,6 +9813,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -8734,6 +9922,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -8847,6 +10045,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -8968,6 +10176,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -9129,6 +10347,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -9219,6 +10447,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageReportReviewOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -9333,6 +10571,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/MessageReportOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -9482,6 +10730,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ClubAnalytics"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -9668,6 +10926,16 @@
        }
       }
      },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "503": {
       "description": "PostgreSQL üzerinde istek kapasitesi geçici olarak dolu.",
       "headers": {
@@ -9745,6 +11013,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/VisitorCsrfOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -9842,6 +11120,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/ChatOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "İstek gövdesi çok büyük (`payload_too_large`).",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }
@@ -10865,6 +12153,7 @@
      },
      "description": {
       "type": "string",
+      "maxLength": 5000,
       "title": "Description",
       "default": ""
      },
@@ -11032,7 +12321,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 5000
        },
        {
         "type": "null"
@@ -11194,6 +12484,7 @@
      },
      "description": {
       "type": "string",
+      "maxLength": 5000,
       "title": "Description",
       "default": ""
      },
@@ -11458,7 +12749,8 @@
      "description": {
       "anyOf": [
        {
-        "type": "string"
+        "type": "string",
+        "maxLength": 5000
        },
        {
         "type": "null"
@@ -11546,6 +12838,19 @@
       "type": "boolean",
       "title": "Confirm Conflict",
       "default": false
+     },
+     "override_reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Override Reason"
      }
     },
     "type": "object",
@@ -13063,6 +14368,17 @@
        }
       ],
       "title": "Managed Club Id"
+     },
+     "pending_email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pending Email"
      }
     },
     "type": "object",
@@ -13323,19 +14639,21 @@
       "type": "string",
       "title": "Comment"
      },
-     "rated_at": {
+     "rated_on": {
       "type": "string",
-      "format": "date-time",
-      "title": "Rated At"
+      "format": "date",
+      "title": "Rated On",
+      "description": "Türkiye günü (YYYY-MM-DD)"
      }
     },
     "type": "object",
     "required": [
      "score",
      "comment",
-     "rated_at"
+     "rated_on"
     ],
-    "title": "RatingOut"
+    "title": "RatingOut",
+    "description": "Yorumlar adsız yayımlanır; zaman damgası yalnız GÜN düzeyinde verilir (D-022, KVKK):\nsaat/dakika, adsız yorumu kayıt/yoklama saatleriyle eşleştirip kişiyi belirlemeye yarardı."
    },
    "RecentRegistration": {
     "properties": {
@@ -13396,6 +14714,26 @@
      "status"
     ],
     "title": "RegOut"
+   },
+   "RegisterAcceptedOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "verification_sent",
+      "title": "Status",
+      "default": "verification_sent"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "RegisterAcceptedOut",
+    "description": "Doğrulama açıkken kaydın SABİT yanıtı: hesap var olsun olmasın aynıdır (D-023)."
    },
    "RegisterIn": {
     "properties": {
@@ -14107,6 +15445,35 @@
      "role"
     ],
     "title": "UserOut"
+   },
+   "VerifyEmailConfirmIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 20,
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "VerifyEmailConfirmIn"
+   },
+   "VerifyEmailResendIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email"
+    ],
+    "title": "VerifyEmailResendIn"
    },
    "VerifyOut": {
     "properties": {

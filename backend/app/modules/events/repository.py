@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Select, func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.textsearch import contains_folded
 from app.modules.clubs.models import Club
 from app.modules.events.models import Event, EventWaitlist
 
@@ -65,7 +66,7 @@ def list_stmt(
     if club_id:
         stmt = stmt.where(Event.club_id == club_id)
     if q:
-        stmt = stmt.where(func.lower(Event.title).contains(q.lower(), autoescape=True))
+        stmt = stmt.where(contains_folded(Event.title, q))
     order = Event.starts_at.desc() if archive else Event.starts_at.asc()
     return stmt.order_by(order, Event.id)
 

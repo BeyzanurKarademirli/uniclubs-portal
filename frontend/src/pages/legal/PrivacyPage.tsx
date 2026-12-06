@@ -38,8 +38,11 @@ export default function PrivacyPage() {
       </p>
       <h2>Saklama</h2>
       <p>
-        Hesap verileri hesap süresince; mesajlar ve işlem kayıtları 1 yıl; bildirimler 90 gün; giriş denemeleri 24 saat.
-        Hesap silindiğinde kişisel veriler anonimleştirilir; sertifika doğrulama kaydı ad içermeden kalır.
+        Hesap verileri hesap süresince; mesajlar ve işlem kayıtları 1 yıl; bildirimler 90 gün; giriş denemeleri 24 saat;
+        e-posta gönderim kayıtları 7 gün (ileti metni gönderilir gönderilmez silinir); doğrulanmamış kayıtlar 7 gün.
+        Hesap silindiğinde kişisel veriler anonimleştirilir ve gönderdiğiniz mesajların içeriği silinir (yalnız
+        incelemesi süren bir şikâyete konu mesaj, inceleme bitene kadar saklanır); sertifika doğrulama kaydı ad
+        içermeden kalır.
       </p>
       <h2>Haklarınız</h2>
       <p>

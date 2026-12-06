@@ -18,7 +18,7 @@ from app.core.errors import ErrorResponse
 from app.core.rate_limit import RateLimiter
 from app.core.security import ACCESS_COOKIE, CSRF_COOKIE, create_access_token
 from app.main import create_app
-from app.modules.auth.models import User
+from app.modules.auth.models import RevokedSession, User
 from app.modules.clubs.models import Club
 from app.modules.messages.models import Message
 from app.modules.messages.schemas import MessageOut, MessagePage
@@ -204,10 +204,12 @@ def test_unusable_sessions_cannot_read_or_write(messaging, db_session, parties, 
     headers = {"Authorization": f"Bearer {auth.json()['access_token']}"}
     assert _page(_list(client, parties.manager, scope="inbox")).items == [root]
     if loss == "logout":
+        # D-025: çıkış yalnız bu oturumu (sid) iptal eder; token_version değişmez
         token_version = parties.manager.token_version
         assert client.post("/api/v1/auth/logout", headers=headers).status_code == 204
         db_session.refresh(parties.manager)
-        assert parties.manager.token_version == token_version + 1
+        assert parties.manager.token_version == token_version
+        assert db_session.scalar(select(func.count()).select_from(RevokedSession)) == 1
     elif loss == "inactive":
         parties.manager.is_active = False
         db_session.commit()

@@ -56,7 +56,8 @@ def _upsert_registration(db: Session, event_id: int, student_id: int) -> EventRe
     reg = repo.get_registration(db, event_id, student_id)
     if reg:
         reg.status, reg.registered_at = "registered", _now()
-        reg.attended, reg.attended_at = False, None
+        if not reg.attended:  # R4-X-004: yoklama kanıtı yeniden kayıtta silinmez
+            reg.attended_at = None
     else:
         reg = EventRegistration(event_id=event_id, student_id=student_id)
         db.add(reg)
@@ -134,6 +135,10 @@ def cancel(db: Session, student: Student, event_id: int) -> list[int]:
     if not reg:
         db.rollback()
         raise AppError(404, "not_found", "Kayıt bulunamadı")
+    if reg.attended or repo.has_certificate(db, event_id, student.id):
+        # R4-X-004: yoklama/sertifika kaydı olan katılım iptal edilemez (kanıt korunur)
+        db.rollback()
+        raise conflict("Yoklaması alınmış kayıt iptal edilemez", "attendance_recorded")
     reg.status = "cancelled"
     db.flush()
     promoted = promote_waiting(db, e)
@@ -197,7 +202,8 @@ def event_registrations(
 
 def release_all(db: Session, student: Student) -> list[int]:
     """Hesap kapanırken (B1, N1): başlamamış etkinliklerdeki kayıtlar iptal edilir, her
-    boşalan koltuk sıradaki bekleyene geçer (FR-17); bekleme sıraları bırakılır.
+    boşalan koltuk sıradaki bekleyene geçer (FR-17); bekleme sıraları bırakılır. Yoklaması ya
+    da sertifikası olan kayıt (R4-X-004) tarihten bağımsız olarak iptal edilmez: adsız kalır.
 
     Geçmiş kayıtlar ve sertifikalar adsız olarak kalır (§13). Çağıran commit eder ve kullanıcı
     satırını önceden kilitlemiş olmalıdır (`close_account`). Etkinlikler artan kimlikle kilitlenir,

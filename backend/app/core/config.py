@@ -1,4 +1,9 @@
+import contextlib
 import logging
+import os
+import secrets
+import tempfile
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -13,6 +18,9 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 DEFAULT_SECRET_KEY = "dev-insecure-secret-change-me-32bytes!!"
+# Geliştirmede SECRET_KEY yoksa/zayıfsa makineye özgü rastgele anahtar buraya yazılır (0600,
+# .gitignore'da): depoda herkese açık bir varsayılanla imzalanmış jeton kabul edilmez.
+DEV_SECRET_FILE = BACKEND_DIR / ".dev_secret_key"
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]", "0.0.0.0")
 
 
@@ -45,12 +53,25 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     MEDIA_DIR: str = "media"
     ATTENDANCE_TOKEN_TTL: int = 120  # sn (ADR-006)
-    EMAIL_BACKEND: str = "console"  # console | smtp | memory
+    # console (yalnız geliştirme) | smtp | memory (testler); yazım hatası açılışı durdurur
+    EMAIL_BACKEND: Literal["console", "smtp", "memory"] = "console"
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = "UniClubs <no-reply@uniclubs.local>"
+    # starttls (587) | ssl (465, SMTPS) | none (yalnız geliştirme: şifresiz). Sertifika doğrulanır.
+    SMTP_SECURITY: Literal["starttls", "ssl", "none"] = "starttls"
+    SMTP_TIMEOUT_SECONDS: float = 10.0
+    # Kalıcı giden kutusu (ADR-016): en çok deneme, üstel geri çekilmenin tabanı (sn; 30, 60,
+    # 120... en çok 1 sa), gönderici yoklama aralığı (sn; 0 = uygulama içinde gönderici yok,
+    # cron ile `python -m cli.send_emails`), sahiplik süresi (çöken işçinin postası bu kadar
+    # sonra yeniden alınır) ve gönderilmiş kayıtların saklama süresi (gün; gövde zaten boşaltılır).
+    EMAIL_SEND_ATTEMPTS: int = 5
+    EMAIL_RETRY_BASE_SECONDS: float = 30.0
+    EMAIL_OUTBOX_POLL_SECONDS: float = 5.0
+    EMAIL_OUTBOX_LEASE_SECONDS: int = 300
+    EMAIL_OUTBOX_RETENTION_DAYS: int = 7
     STATS_CACHE_SECONDS: int = 300
     # bakım işi (durum sütunu, bekleme listesi kapanışı, süresi dolan yoklamanın sertifikaları)
     # uygulama içinde bu aralıkla çalışır; 0 = kapalı (cron ile `python -m cli.maintenance`)
@@ -63,6 +84,13 @@ class Settings(BaseSettings):
     # Mutlak oturum ömrü: kayan yenileme bu süreyi aşamaz (saat)
     SESSION_MAX_HOURS: int = 12
     PASSWORD_RESET_MINUTES: int = 30
+    # E-posta doğrulaması (D-023, ADR-016). Açıkken kayıt her durumda aynı 202 yanıtını verir,
+    # doğrulanmamış hesap giriş yapamaz, profil e-posta değişimi yeni adres onaylanınca uygulanır.
+    # Geliştirme/demo varsayılanı kapalı; üretimde açılması önerilir (kapalıysa açılışta uyarı).
+    EMAIL_VERIFICATION_REQUIRED: bool = False
+    EMAIL_VERIFICATION_MINUTES: int = 24 * 60
+    # Bu kadar gün içinde doğrulanmayan kayıtlar (hiç giriş yapamamış) prune ile silinir.
+    UNVERIFIED_ACCOUNT_DAYS: int = 7
     BCRYPT_ROUNDS: int = 12  # testlerde 4
     # Süreç-içi IP bazlı sınırlayıcı (giriş, kayıt, parola sıfırlama); testlerde kapalı.
     # Çok işçili kurulumda paylaşımlı sınırlayıcı (ör. slowapi + Redis, M25) gerekir.
@@ -81,6 +109,11 @@ class Settings(BaseSettings):
     API_DB_CONCURRENCY: int = 10
     API_DB_QUEUE: int = 128
     API_DB_WAIT_SECONDS: float = 5.0
+
+    # İstek gövdesi (ASGI düzeyinde, uygulamaya girmeden) üst sınırı; aşılırsa 413.
+    # Yükleme uçları (multipart görsel) için ayrı, daha yüksek sınır.
+    MAX_REQUEST_BODY_BYTES: int = 1 * 1024 * 1024
+    MAX_UPLOAD_BODY_BYTES: int = 6 * 1024 * 1024
 
     @field_validator("ENV", mode="before")
     @classmethod
@@ -120,6 +153,30 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _limits_are_sane(self) -> "Settings":
+        positive = (
+            "MAX_REQUEST_BODY_BYTES",
+            "MAX_UPLOAD_BODY_BYTES",
+            "SMTP_TIMEOUT_SECONDS",
+            "EMAIL_SEND_ATTEMPTS",
+            "EMAIL_RETRY_BASE_SECONDS",
+            "EMAIL_OUTBOX_RETENTION_DAYS",
+            "EMAIL_VERIFICATION_MINUTES",
+            "UNVERIFIED_ACCOUNT_DAYS",
+        )
+        bad = [name for name in positive if getattr(self, name) <= 0]
+        if bad:
+            raise ValueError(f"Şu ayarlar pozitif olmalı: {', '.join(bad)}")
+        if self.EMAIL_OUTBOX_POLL_SECONDS < 0:
+            raise ValueError("EMAIL_OUTBOX_POLL_SECONDS negatif olamaz (0 = uygulama içi kapalı)")
+        if self.EMAIL_OUTBOX_LEASE_SECONDS < 4 * self.SMTP_TIMEOUT_SECONDS:
+            # Gönderim sürerken sahiplik dolarsa başka işçi aynı postayı yeniden gönderirdi
+            raise ValueError("EMAIL_OUTBOX_LEASE_SECONDS en az 4 × SMTP_TIMEOUT_SECONDS olmalı")
+        if self.MAX_UPLOAD_BODY_BYTES < self.MAX_REQUEST_BODY_BYTES:
+            raise ValueError("MAX_UPLOAD_BODY_BYTES, MAX_REQUEST_BODY_BYTES'tan küçük olamaz")
+        return self
+
+    @model_validator(mode="after")
     def _production_rules(self) -> "Settings":
         if self.ENV != "production":
             return self
@@ -130,8 +187,21 @@ class Settings(BaseSettings):
             problems.append("FRONTEND_URL https ve yerel olmayan bir adres olmalı")
         if not self.origins or not all(_public_https(o) for o in self.origins):
             problems.append("ALLOWED_ORIGINS yalnızca https ve yerel olmayan adresler içermeli")
-        if self.EMAIL_BACKEND == "console":
-            problems.append("EMAIL_BACKEND=console üretimde kullanılamaz (smtp kullanın)")
+        if self.EMAIL_BACKEND != "smtp":
+            problems.append(
+                f"EMAIL_BACKEND={self.EMAIL_BACKEND} üretimde kullanılamaz (smtp gerekir)"
+            )
+        else:
+            if not self.SMTP_HOST.strip():
+                problems.append("EMAIL_BACKEND=smtp için SMTP_HOST boş olamaz")
+            if self.SMTP_SECURITY == "none":
+                problems.append("SMTP_SECURITY=none üretimde kullanılamaz (starttls veya ssl)")
+            if "uniclubs.local" in self.SMTP_FROM or "localhost" in self.SMTP_FROM:
+                problems.append("SMTP_FROM yerel (uniclubs.local/localhost) olamaz")
+        if self.BCRYPT_ROUNDS < 10:
+            problems.append("BCRYPT_ROUNDS en az 10 olmalı")
+        if not self.RATE_LIMIT_ENABLED:
+            problems.append("RATE_LIMIT_ENABLED=false üretimde kullanılamaz")
         if problems:
             raise ValueError("Production yapılandırması güvensiz: " + "; ".join(problems))
         return self
@@ -145,11 +215,112 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
 
 
+# Başka işçi dosyayı yazarken (yalnız O_EXCL geri dönüşünde olabilir) okuyucunun bekleyeceği süre.
+DEV_SECRET_WAIT_SECONDS = 2.0
+
+
+def _read_dev_secret() -> str | None:
+    """Dosyadaki anahtar; dosya yoksa ya da içerik geçersizse (boş/kısa) None."""
+    try:
+        key = DEV_SECRET_FILE.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return None
+    return key if len(key) >= 32 else None
+
+
+def _place_dev_secret(key: str) -> bool:
+    """Anahtarı hedef dosyaya atomik yerleştirir; hedef zaten varsa dokunmaz.
+
+    Anahtar aynı dizinde benzersiz geçici dosyaya (0600) yazılıp fsync edilir, sonra `os.link`
+    ile hedef YOKSA bağlanır: hedef ya hiç yoktur ya da tam içeriklidir (POSIX ve Windows NTFS).
+    Dosya sistemi sabit bağlantıyı desteklemiyorsa (FAT, bazı ağ sürücüleri) O_EXCL ile doğrudan
+    yazılır; o kısa pencerede boş dosyayı gören işçi `_persisted_dev_secret` içinde bekler.
+    True: bizim anahtarımız yerleşti; False: hedef zaten vardı.
+    Dizin yazılamıyorsa OSError yükselir.
+    """
+    fd, tmp = tempfile.mkstemp(prefix=".dev_secret_key.", suffix=".tmp", dir=DEV_SECRET_FILE.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(key)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(tmp, DEV_SECRET_FILE)
+            return True
+        except FileExistsError:
+            return False
+        except OSError:
+            pass  # sabit bağlantı desteklenmiyor: aşağıdaki O_EXCL yoluna geç
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+    try:
+        fd = os.open(DEV_SECRET_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(key)
+        f.flush()
+        os.fsync(f.fileno())
+    return True
+
+
+def _persisted_dev_secret() -> str:
+    """Geliştirme anahtarı: tüm işçiler ve yeniden başlatmalar aynı anahtarı kullanır.
+
+    Dosyada geçerli anahtar varsa o; yoksa rastgele üretilip atomik yerleştirilir
+    (`_place_dev_secret`). Yarışı kaybeden işçi kazananın dosyasını okur. Dosya var ama boş ya da
+    geçersizse kısa süre beklenip yeniden okunur; hâlâ geçersizse açılış durur (işçiler farklı
+    anahtara düşmesin). Yalnız dizin hiç yazılamıyorsa süreç ömürlü rastgele anahtar döner
+    (tek işçi için güvenli; çok işçide .env'e SECRET_KEY yazılmalı).
+    """
+    existing = _read_dev_secret()
+    if existing:
+        return existing
+    if not DEV_SECRET_FILE.exists():
+        key = secrets.token_urlsafe(48)
+        try:
+            if _place_dev_secret(key):
+                return key
+        except OSError:
+            if not DEV_SECRET_FILE.exists():
+                logging.getLogger("uniclubs.config").warning(
+                    "%s yazılamadı: süreç ömürlü anahtar kullanılıyor", DEV_SECRET_FILE
+                )
+                return secrets.token_urlsafe(48)
+    deadline = time.monotonic() + DEV_SECRET_WAIT_SECONDS
+    while True:
+        existing = _read_dev_secret()
+        if existing:
+            return existing
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"{DEV_SECRET_FILE} boş ya da geçersiz: dosyayı silin ya da .env'e güçlü bir "
+                "SECRET_KEY yazın"
+            )
+        time.sleep(0.05)
+
+
 @lru_cache
 def get_settings() -> Settings:
     s = Settings()
-    if s.SECRET_KEY == DEFAULT_SECRET_KEY:
-        logging.getLogger("uniclubs.config").warning(
-            "Varsayılan SECRET_KEY kullanılıyor: yalnızca yerel geliştirme için güvenlidir"
+    log = logging.getLogger("uniclubs.config")
+    if "ENV" not in s.model_fields_set:
+        log.warning(
+            "ENV ayarlanmamış: development varsayıldı (/docs ve /auth/token açık). "
+            "Canlı ortamda ENV=production verin."
         )
+    if _insecure_secret(s.SECRET_KEY) and not s.is_production:
+        if s.ENV == "development":
+            # Herkesin bildiği varsayılanla imzalanmış jeton kabul edilmesin
+            s.SECRET_KEY = _persisted_dev_secret()
+            log.warning(
+                "SECRET_KEY varsayılan/zayıf: makineye özgü rastgele anahtar kullanılıyor "
+                "(%s). Kalıcı ve çok işçili kurulum için .env'e güçlü bir SECRET_KEY yazın.",
+                DEV_SECRET_FILE.name,
+            )
+        else:
+            log.warning(
+                "Varsayılan/zayıf SECRET_KEY kullanılıyor (ENV=%s): yalnız testler için", s.ENV
+            )
     return s

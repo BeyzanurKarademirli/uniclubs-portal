@@ -24,6 +24,7 @@ import EventListPage from "../pages/EventListPage";
 import ClubListPage from "../pages/ClubListPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
+import VerifyEmailPage from "../pages/VerifyEmailPage";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import AnnouncementsPage from "../pages/AnnouncementsPage";
@@ -64,6 +65,8 @@ export default function AppRoutes() {
         {/* Parola sıfırlama: herkese açık (e-postadaki bağlantı oturum açıkken de çalışır) */}
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
+        {/* E-posta doğrulama (D-023): kayıt ve e-posta değişimi bağlantısı, oturum açıkken de */}
+        <Route path="verify-email" element={<VerifyEmailPage />} />
 
         {/* Kimlik: yalnızca ziyaretçi */}
         <Route element={<GuestOnlyRoute />}>

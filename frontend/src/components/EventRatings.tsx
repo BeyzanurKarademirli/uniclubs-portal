@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, unwrap, type Schemas } from "../api/client";
 import { useApiError } from "../hooks/useApiError";
-import { formatDate } from "../utils/format";
+import { formatDay } from "../utils/format";
 import StarInput from "./StarInput";
 import Stars from "./Stars";
 
@@ -145,11 +145,11 @@ export default function EventRatings({
       {comments.length > 0 && (
         <ul className="comment-list">
           {comments.map((r, i) => (
-            <li key={`${r.rated_at}-${i}`} className="comment">
+            <li key={`${r.rated_on}-${i}`} className="comment">
               <Stars average={r.score} />
               <p className="comment__text">{r.comment}</p>
-              <time className="comment__date" dateTime={r.rated_at}>
-                {formatDate(r.rated_at, i18n.language)}
+              <time className="comment__date" dateTime={r.rated_on}>
+                {formatDay(r.rated_on, i18n.language)}
               </time>
             </li>
           ))}
