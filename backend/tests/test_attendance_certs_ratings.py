@@ -316,3 +316,38 @@ def test_score_bounds_422(client, db_session):
             ).status_code
             == 422
         )
+
+
+def test_pdf_without_readable_logo_is_not_cached_and_logo_change_regenerates(
+    client, db_session, cert
+):
+    """D-020: logo okunamıyorsa logosuz PDF önbelleğe yazılmaz; logo gelince yeniden üretilir."""
+    from app.modules.certificates.service import URL_PREFIX
+    from app.modules.clubs.models import Club
+    from tests.conftest import png_bytes
+
+    code, media = cert
+    club = db_session.scalar(select(Club))
+    club.logo = f"{URL_PREFIX}/club-logo.png"  # dosya henüz yok (ya da kilitli)
+    db_session.commit()
+    login(client, "ali@x.edu")
+    first = client.get(f"/api/v1/certificates/{code}/pdf")
+    assert first.status_code == 200
+    assert list((media / "certificates").glob(f"{code}-*.pdf")) == []  # logosuz hâl yazılmadı
+
+    (media / "images").mkdir(exist_ok=True)
+    (media / "images" / "club-logo.png").write_bytes(png_bytes())
+    second = client.get(f"/api/v1/certificates/{code}/pdf")
+    assert second.content != first.content  # logo artık basıldı
+    assert len(list((media / "certificates").glob(f"{code}-*.pdf"))) == 1
+
+
+def test_profile_name_change_removes_old_named_pdfs(client, db_session, cert):
+    code, media = cert
+    login(client, "ali@x.edu")
+    client.get(f"/api/v1/certificates/{code}/pdf")
+    assert len(list((media / "certificates").glob(f"{code}-*.pdf"))) == 1
+    h = login(client, "ali@x.edu")
+    r = client.patch("/api/v1/users/me", json={"full_name": "Yeni Ad"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert list((media / "certificates").glob(f"{code}-*.pdf")) == []

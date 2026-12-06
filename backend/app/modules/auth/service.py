@@ -46,15 +46,16 @@ def register(db: Session, data: RegisterIn) -> User:
     return user
 
 
-def _ensure_not_locked(db: Session, email: str, ip: str | None) -> None:
+def _ensure_not_locked(db: Session, email: str, ip: str | None, own: int = 0) -> None:
     """Kilit e-posta + IP çiftine bağlıdır: başkası kurbanın hesabını kendi IP'sinden
     kilitleyemez. Aynı e-postaya tüm IP'lerden gelen toplam deneme de eşikle sınırlıdır."""
     s = get_settings()
     if (
-        repo.recent_failures(db, email, s.LOGIN_LOCK_MINUTES, ip) >= s.LOGIN_MAX_ATTEMPTS
-        or repo.recent_failures(db, email, s.LOGIN_LOCK_MINUTES, any_ip=True)
+        repo.recent_failures(db, email, s.LOGIN_LOCK_MINUTES, ip) - own >= s.LOGIN_MAX_ATTEMPTS
+        or repo.recent_failures(db, email, s.LOGIN_LOCK_MINUTES, any_ip=True) - own
         >= s.LOGIN_MAX_ATTEMPTS_PER_EMAIL
     ):
+        db.rollback()  # kilitliyken yazılan geçici deneme kaydı kalmaz (tablo şişmez)
         raise AppError(429, "login_locked", "Çok fazla deneme. Daha sonra tekrar deneyin")
 
 
@@ -65,7 +66,14 @@ def issue_token(user: User, orig_iat: float | None = None) -> str:
 
 
 def authenticate(db: Session, email: str, password: str, ip: str | None = None) -> tuple[User, str]:
-    _ensure_not_locked(db, email, ip)
+    # Denemeyi bcrypt'ten ÖNCE ve kilit altında say+yaz (D-021): eşzamanlı patlama sınırı aşamaz.
+    # Başarıda `clear_failures` bu geçici kaydı da siler.
+    # Yazma önce gelir: SQLite'ta yazıcı kilidini, PostgreSQL'de advisory kilidi alır; sayım sonra.
+    repo.lock_login_attempts(db, email)
+    repo.record_attempt(db, email, False, ip)
+    db.flush()
+    _ensure_not_locked(db, email, ip, own=1)
+    db.commit()
     user = repo.get_user_by_email(db, email)
     if user and user.is_active:
         ok = verify_password(password, user.hashed_password)
@@ -73,10 +81,8 @@ def authenticate(db: Session, email: str, password: str, ip: str | None = None) 
         verify_dummy(password)  # var olmayan hesapta da aynı bcrypt maliyeti
         ok = False
     if not user or not ok:
-        # E-posta + IP çiftine bağlı yazılır (hesap var olsun olmasın): aksi halde 429 yanıtı
-        # hesabın varlığını sızdırırdı. Eski kayıtlar prune_notifications ile silinir.
-        repo.record_attempt(db, email, False, ip)
-        db.commit()
+        # Kayıt yukarıda yazıldı (hesap var olsun olmasın: 429 hesabın varlığını sızdırmasın).
+        # Eski kayıtlar prune_notifications ile silinir.
         raise BAD_LOGIN
     repo.clear_failures(db, email)
     db.commit()
@@ -222,6 +228,9 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
         if sid and repo.student_number_taken(db, sid, exclude_student_id=student.id):
             raise conflict("Bu öğrenci numarası zaten kayıtlı", "duplicate_student_id")
         student.student_id = sid
+    name_changed = bool(
+        student and "full_name" in changes and changes["full_name"] != student.full_name
+    )
     if student:
         for k, v in changes.items():
             setattr(student, k, v)
@@ -230,6 +239,10 @@ def update_profile(db: Session, user: User, data: ProfileUpdate, ip: str | None 
     except IntegrityError:  # eşzamanlı aynı değer: benzersizlik kısıtı son sözü söyler
         db.rollback()
         raise conflict("Bu e-posta veya öğrenci numarası zaten kayıtlı", "duplicate_user") from None
+    if name_changed and student:  # eski adı taşıyan PDF'ler diskte beklemez (KVKK, D-020)
+        from app.modules.certificates.service import purge_student_pdfs
+
+        purge_student_pdfs(db, student.id)
     if email_changed:
         db.refresh(user)
     return email_changed
@@ -257,6 +270,8 @@ def close_account(db: Session, user: User) -> None:
     """Hesabı kapatır (öz-silme ve admin silmesi aynı yolu kullanır; N1). Commit etmez."""
     from app.modules.registrations.service import release_all
 
+    if user.role == "admin":  # son savunma: hiçbir yol yöneticiyi kapatıp sistemi kilitlemesin
+        raise AppError(409, "admin_delete", "Sistem yöneticisi hesabı kapatılamaz")
     repo.lock_user(db, user.id, exclusive=True)  # eşzamanlı kayıt/yükseltme kapanan hesabı bulamaz
     anon = f"deleted-{user.id}@anon.invalid"
     st = repo.get_student_by_user(db, user.id)

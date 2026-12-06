@@ -27,6 +27,10 @@ GOOD = {
     "FRONTEND_URL": "https://uniclubs.example.edu",
     "ALLOWED_ORIGINS": "https://uniclubs.example.edu",
     "EMAIL_BACKEND": "smtp",
+    "SMTP_HOST": "smtp.example.edu",
+    "SMTP_FROM": "UniClubs <no-reply@example.edu>",
+    "BCRYPT_ROUNDS": 12,  # testlerde ortam 4 verir; üretim kuralı en az 10 ister
+    "RATE_LIMIT_ENABLED": True,
 }
 
 

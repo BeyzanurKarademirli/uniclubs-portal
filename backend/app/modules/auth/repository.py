@@ -74,6 +74,13 @@ def delete_notifications(db: Session, user_id: int) -> None:
     db.query(Notification).filter(Notification.user_id == user_id).delete()
 
 
+def lock_login_attempts(db: Session, email: str) -> None:
+    """E-posta başına sayma+yazma sırasını serileştirir (D-021). PostgreSQL: işlem düzeyinde
+    advisory kilit; SQLite'ta yazıcı kilidi zaten tektir."""
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"login:{email.lower()}"))))
+
+
 def record_attempt(db: Session, email: str, success: bool, ip: str | None = None) -> None:
     db.add(LoginAttempt(email=email.lower(), success=success, ip_address=ip))
 
