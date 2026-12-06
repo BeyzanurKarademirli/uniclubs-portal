@@ -1,13 +1,16 @@
 """D-004/D-005/D-006/D-013: açılış yapılandırması, geliştirme anahtarı, orig_iat, SMTP güvenliği."""
 
 import logging
+import multiprocessing
 import os
 import smtplib
 import ssl
 import stat
 import sys
+import threading
 import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import jwt
 import pytest
@@ -98,6 +101,70 @@ def test_unwritable_dev_secret_file_falls_back_to_process_key(dev_env, monkeypat
     monkeypatch.setattr(config_module, "DEV_SECRET_FILE", dev_env / "yok" / "dizin" / "key")
     get_settings.cache_clear()
     assert get_settings().SECRET_KEY != DEFAULT_SECRET_KEY
+
+
+def _race_worker(paths, barrier, out):
+    """Ayrı süreç (spawn, Windows ile aynı): her turda tüm işçiler aynı anda anahtar ister."""
+    from app.core import config as cfg
+
+    for path in paths:
+        cfg.DEV_SECRET_FILE = Path(path)
+        barrier.wait()
+        out.put((path, cfg._persisted_dev_secret()))
+
+
+@pytest.mark.concurrency
+def test_dev_secret_is_identical_across_racing_processes(tmp_path):
+    """R3-X-001: 8 süreç × 20 tur, taze dosya; her turda tüm süreçler diskteki anahtarı alır."""
+    workers, rounds = 8, 20
+    paths = [str(tmp_path / f"r{i}" / ".dev_secret_key") for i in range(rounds)]
+    for p in paths:
+        Path(p).parent.mkdir()
+    ctx = multiprocessing.get_context("spawn")
+    barrier, out = ctx.Barrier(workers), ctx.Queue()
+    procs = [ctx.Process(target=_race_worker, args=(paths, barrier, out)) for _ in range(workers)]
+    for p in procs:
+        p.start()
+    got: dict[str, set[str]] = {p: set() for p in paths}
+    for _ in range(workers * rounds):
+        path, key = out.get(timeout=60)
+        got[path].add(key)
+    for p in procs:
+        p.join(timeout=30)
+        assert p.exitcode == 0
+    for path, keys in got.items():
+        assert keys == {Path(path).read_text(encoding="utf-8")}
+    assert not list(tmp_path.rglob("*.tmp"))  # geçici dosya kalmaz
+
+
+def test_empty_dev_secret_file_waits_for_writer_then_reads_it(dev_env, monkeypatch):
+    """O_EXCL geri dönüşünde yazan işçinin penceresi: boş dosyayı gören efemerale düşmez."""
+    dev_env.write_text("", encoding="utf-8")
+    key = "w" * 48
+    threading.Timer(0.2, lambda: dev_env.write_text(key, encoding="utf-8")).start()
+    assert config_module._persisted_dev_secret() == key
+
+
+def test_empty_dev_secret_file_fails_loudly(dev_env, monkeypatch):
+    """Yazan işçi öldüyse dosya kalıcı boş kalır: her işçiye farklı anahtar yerine açık hata."""
+    monkeypatch.setattr(config_module, "DEV_SECRET_WAIT_SECONDS", 0.2)
+    dev_env.write_text("kısa", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="boş ya da geçersiz"):
+        config_module._persisted_dev_secret()
+    assert dev_env.read_text(encoding="utf-8") == "kısa"  # kullanıcının dosyası ezilmez
+
+
+def test_dev_secret_without_hard_link_support_falls_back_to_exclusive_create(dev_env, monkeypatch):
+    """FAT/ağ sürücüsü: os.link desteklenmezse O_EXCL ile yazılır, geçici dosya kalmaz."""
+
+    def no_link(*_a, **_k):
+        raise PermissionError("hard links not supported")
+
+    monkeypatch.setattr(config_module.os, "link", no_link)
+    first = config_module._persisted_dev_secret()
+    assert dev_env.read_text(encoding="utf-8") == first and len(first) >= 32
+    assert config_module._persisted_dev_secret() == first
+    assert sorted(p.name for p in dev_env.parent.iterdir()) == [dev_env.name]
 
 
 def test_forged_token_with_public_default_secret_is_rejected_in_development(

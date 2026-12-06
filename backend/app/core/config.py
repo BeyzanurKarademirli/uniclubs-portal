@@ -1,6 +1,9 @@
+import contextlib
 import logging
 import os
 import secrets
+import tempfile
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -190,22 +193,90 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
 
 
-def _persisted_dev_secret() -> str:
-    """Geliştirme anahtarı: dosyada varsa onu, yoksa rastgele üretip (O_EXCL: çok işçide yarış
-    olmaz) 0600 ile yazar. Dosya yazılamıyorsa süreç ömürlü rastgele anahtar döner."""
+# Başka işçi dosyayı yazarken (yalnız O_EXCL geri dönüşünde olabilir) okuyucunun bekleyeceği süre.
+DEV_SECRET_WAIT_SECONDS = 2.0
+
+
+def _read_dev_secret() -> str | None:
+    """Dosyadaki anahtar; dosya yoksa ya da içerik geçersizse (boş/kısa) None."""
+    try:
+        key = DEV_SECRET_FILE.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return None
+    return key if len(key) >= 32 else None
+
+
+def _place_dev_secret(key: str) -> bool:
+    """Anahtarı hedef dosyaya atomik yerleştirir; hedef zaten varsa dokunmaz.
+
+    Anahtar aynı dizinde benzersiz geçici dosyaya (0600) yazılıp fsync edilir, sonra `os.link`
+    ile hedef YOKSA bağlanır: hedef ya hiç yoktur ya da tam içeriklidir (POSIX ve Windows NTFS).
+    Dosya sistemi sabit bağlantıyı desteklemiyorsa (FAT, bazı ağ sürücüleri) O_EXCL ile doğrudan
+    yazılır; o kısa pencerede boş dosyayı gören işçi `_persisted_dev_secret` içinde bekler.
+    True: bizim anahtarımız yerleşti; False: hedef zaten vardı.
+    Dizin yazılamıyorsa OSError yükselir.
+    """
+    fd, tmp = tempfile.mkstemp(prefix=".dev_secret_key.", suffix=".tmp", dir=DEV_SECRET_FILE.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(key)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(tmp, DEV_SECRET_FILE)
+            return True
+        except FileExistsError:
+            return False
+        except OSError:
+            pass  # sabit bağlantı desteklenmiyor: aşağıdaki O_EXCL yoluna geç
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
     try:
         fd = os.open(DEV_SECRET_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
-        existing = DEV_SECRET_FILE.read_text(encoding="utf-8").strip()
-        if len(existing) >= 32:
-            return existing
-        return secrets.token_urlsafe(48)
-    except OSError:
-        return secrets.token_urlsafe(48)
-    key = secrets.token_urlsafe(48)
+        return False
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(key)
-    return key
+        f.flush()
+        os.fsync(f.fileno())
+    return True
+
+
+def _persisted_dev_secret() -> str:
+    """Geliştirme anahtarı: tüm işçiler ve yeniden başlatmalar aynı anahtarı kullanır.
+
+    Dosyada geçerli anahtar varsa o; yoksa rastgele üretilip atomik yerleştirilir
+    (`_place_dev_secret`). Yarışı kaybeden işçi kazananın dosyasını okur. Dosya var ama boş ya da
+    geçersizse kısa süre beklenip yeniden okunur; hâlâ geçersizse açılış durur (işçiler farklı
+    anahtara düşmesin). Yalnız dizin hiç yazılamıyorsa süreç ömürlü rastgele anahtar döner
+    (tek işçi için güvenli; çok işçide .env'e SECRET_KEY yazılmalı).
+    """
+    existing = _read_dev_secret()
+    if existing:
+        return existing
+    if not DEV_SECRET_FILE.exists():
+        key = secrets.token_urlsafe(48)
+        try:
+            if _place_dev_secret(key):
+                return key
+        except OSError:
+            if not DEV_SECRET_FILE.exists():
+                logging.getLogger("uniclubs.config").warning(
+                    "%s yazılamadı: süreç ömürlü anahtar kullanılıyor", DEV_SECRET_FILE
+                )
+                return secrets.token_urlsafe(48)
+    deadline = time.monotonic() + DEV_SECRET_WAIT_SECONDS
+    while True:
+        existing = _read_dev_secret()
+        if existing:
+            return existing
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"{DEV_SECRET_FILE} boş ya da geçersiz: dosyayı silin ya da .env'e güçlü bir "
+                "SECRET_KEY yazın"
+            )
+        time.sleep(0.05)
 
 
 @lru_cache
