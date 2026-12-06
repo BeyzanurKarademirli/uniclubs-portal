@@ -9,12 +9,11 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     false,
-    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 
 class Message(Base):
@@ -42,7 +41,7 @@ class Message(Base):
     )
     sender_name: Mapped[str] = mapped_column(String(150))
     content: Mapped[str] = mapped_column(Text)
-    sent_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=func.now())
+    sent_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
     is_read: Mapped[bool] = mapped_column(default=False)
     # M13.2: sistem yöneticisi şikâyet sonucunda gizler; içerik silinmez, yanıtlarda boş döner.
     is_hidden: Mapped[bool] = mapped_column(default=False, server_default=false())
@@ -71,8 +70,6 @@ class MessageReport(Base):
         server_default="open",
         index=True,
     )
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime)
     resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

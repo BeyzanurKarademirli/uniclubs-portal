@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 
 class Announcement(Base):
@@ -19,5 +19,5 @@ class Announcement(Base):
     image: Mapped[str | None] = mapped_column(String(255))
     is_published: Mapped[bool] = mapped_column(default=True)
     published_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now(), index=True
+        DateTime, default=utcnow, server_default=utc_now(), index=True
     )

@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 
 class Club(Base):
@@ -20,9 +20,7 @@ class Club(Base):
     is_recruiting: Mapped[bool] = mapped_column(default=False)
     is_core_team_recruiting: Mapped[bool] = mapped_column(default=False)
     website_url: Mapped[str | None] = mapped_column(String(500))
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
     manager_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), unique=True
     )
@@ -38,9 +36,7 @@ class MembershipRequest(Base):
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(String(20), default="approved")
-    applied_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    applied_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
@@ -56,6 +52,4 @@ class CoreTeamApplication(Base):
     club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id", ondelete="CASCADE"), index=True)
     department: Mapped[str] = mapped_column(String(30))
     status: Mapped[str] = mapped_column(String(20), default="pending")
-    applied_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    applied_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())

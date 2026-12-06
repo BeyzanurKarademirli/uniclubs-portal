@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, func, text
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 ROLES = ("student", "club_manager", "admin")
 
@@ -19,9 +19,7 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     # Jeton iptali: çıkış, parola değişimi/sıfırlama, hesap kapatmada artar; JWT `tv` ile eşleşir
     token_version: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
 
     student: Mapped["Student | None"] = relationship(back_populates="user", uselist=False)
 
@@ -52,7 +50,7 @@ class LoginAttempt(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255), index=True)
     attempted_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now(), index=True
+        DateTime, default=utcnow, server_default=utc_now(), index=True
     )
     success: Mapped[bool] = mapped_column(default=False)
     ip_address: Mapped[str | None] = mapped_column(String(64))
@@ -68,6 +66,4 @@ class PasswordResetToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used_at: Mapped[datetime | None] = mapped_column(DateTime)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())

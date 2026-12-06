@@ -1,11 +1,11 @@
 import re
 from datetime import datetime
 
-from sqlalchemy import DDL, JSON, DateTime, ForeignKey, String, event, func
+from sqlalchemy import DDL, JSON, DateTime, ForeignKey, String, event
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.core.clock import utcnow
-from app.core.database import Base
+from app.core.database import Base, utc_now
 
 
 class AuditLog(Base):
@@ -28,7 +28,7 @@ class AuditLog(Base):
     ip_address: Mapped[str | None] = mapped_column(String(64))
     extra: Mapped[dict | None] = mapped_column("metadata", JSON)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=utcnow, server_default=func.now(), index=True
+        DateTime, default=utcnow, server_default=utc_now(), index=True
     )
 
 
