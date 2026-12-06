@@ -15,6 +15,7 @@ from fastapi import Path, Query
 from pydantic import AfterValidator, BaseModel, model_validator
 
 MAX_ID = 2**31 - 1
+DESCRIPTION_MAX = 5000  # kulüp/etkinlik açıklaması: liste yanıtlarını şişirmesin (D-007)
 IdPath = Annotated[int, Path(ge=1, le=MAX_ID)]
 IdQuery = Annotated[int | None, Query(ge=1, le=MAX_ID)]
 

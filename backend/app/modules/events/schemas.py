@@ -3,7 +3,7 @@ from datetime import date, time
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 from app.core.errors import ErrorResponse
-from app.core.validation import InputModel, naive_time, url_len
+from app.core.validation import DESCRIPTION_MAX, InputModel, naive_time, url_len
 
 
 def _drive_only(v):
@@ -50,7 +50,7 @@ class EventOut(BaseModel):
 class EventCreate(InputModel):
     club_id: int | None = None  # kulüp yöneticisi için yok sayılır
     title: str = Field(min_length=2, max_length=200)
-    description: str = ""
+    description: str = Field(default="", max_length=DESCRIPTION_MAX)
     location: str = Field(default="", max_length=200)
     event_date: date = Field(ge=MIN_DATE, le=MAX_DATE)
     event_time: time
@@ -66,7 +66,7 @@ class EventCreate(InputModel):
 
 class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
     location: str | None = Field(default=None, max_length=200)
     event_date: date | None = Field(default=None, ge=MIN_DATE, le=MAX_DATE)
     event_time: time | None = None

@@ -618,6 +618,7 @@
     "rate_limit_exceeded": "Too many requests. Please wait a minute and try again.",
     "rate_limiter_unavailable": "The service is busy right now. Please try again shortly.",
     "server_busy": "The server is busy right now. Please try again in a moment.",
+    "payload_too_large": "The request is too large. Please send less data or a smaller file.",
     "same_password": "The new password must be different from the current one.",
     "invalid_value": "One of the values is invalid or too large."
   },

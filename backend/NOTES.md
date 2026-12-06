@@ -244,3 +244,39 @@ python -m cli.export_openapi          # openapi.json'u yeniden üretir (--check:
   parola DEĞİŞTİRME formu vardır (`POST /users/me/password`): başarıda alanlar temizlenir, bilgi mesajı gösterilir ve
   backend'in yenilediği çerezle oturum `refresh()` ile doğrulanır (doğrulanamazsa `/login`'e yönlendirilir; diğer
   cihazlar `token_version` artışıyla düşer).
+
+## fix/meryem-guvenlik: davranış değişiklikleri ve bilinçli kararlar
+
+Denetim raporlarının (D-xxx) kimlik, açılış, dosya ve arama ile ilgili düzeltmeleri.
+
+**Davranış değişiklikleri**
+- Açılış: üretimde zayıf/varsayılan `SECRET_KEY`, `EMAIL_BACKEND` dışı değer, boş `SMTP_HOST`, yerel `SMTP_FROM`,
+  `SMTP_SECURITY=none`, `BCRYPT_ROUNDS<10` ve kapalı hız sınırı reddedilir (D-004, D-005). Geliştirmede varsayılan anahtar
+  yerine makineye özgü kalıcı rastgele anahtar (`backend/.dev_secret_key`, git'te yok) kullanılır; böylece depodaki
+  herkese açık anahtarla imzalanmış sahte yönetici jetonu kabul edilmez. `ENV` verilmemişse uyarı yazılır.
+- Oturum: jetondaki `orig_iat` sayı değilse ya da gelecekteyse oturum süresi dolmuş sayılır (401); geçersiz tipin
+  sessizce `iat`'a düşmesiyle mutlak oturum ömrü atlatılamaz (D-004).
+- SMTP: STARTTLS/SSL'de sertifika ve sunucu adı doğrulanır (`SMTP_SECURITY=starttls|ssl|none`); bekleyen posta
+  kuyruğu sınırlıdır (`EMAIL_QUEUE_MAX`), geçici hatada `EMAIL_SEND_ATTEMPTS` kez denenir (D-006).
+- Giriş kilidi: deneme bcrypt'ten ÖNCE yazılır ve e-posta başına serileştirilir (PostgreSQL advisory kilidi, SQLite yazıcı
+  kilidi); eşzamanlı patlama 5 deneme sınırını aşamaz. Kilitliyken yazılan geçici kayıt geri alınır (D-021).
+- Hesap kapatma: sistem yöneticisi hesabı `close_account` ile kapatılamaz (409 `admin_delete`); açılışta etkin yönetici
+  yoksa uyarı yazılır, `python -m cli.create_admin` ile kurtarılır.
+- İstek gövdesi üst sınırı (`RequestBodyLimit`): `MAX_REQUEST_BODY_BYTES` (1 MB), görsel yüklemede `MAX_UPLOAD_BODY_BYTES`
+  (6 MB); aşım uygulamaya girmeden `413 payload_too_large`. Kulüp/etkinlik açıklaması en çok 5000 karakter (D-007).
+- Yüklemeler `def` (iş parçacığı havuzu): Pillow/disk/DB işi olay döngüsünü ve `/api/health`'i bloklamaz (D-003).
+  Windows'ta yarım görsel silinirken `PermissionError` asıl hatayı gizlemez (D-034).
+- Arama: Türkçe büyük/küçük harf duyarsız (İ/ı/I/i aynı harf), SQLite ve PostgreSQL'de aynı sonuç (`core/textsearch.py`);
+  aksan silinmez ("sık" ile "şık" ayrı kalır) (D-009).
+- Sertifika PDF parmak izi logo dosyası sürümünü ve `TEMPLATE_VERSION`'ı kapsar; okunamayan logoyla üretilen PDF
+  önbelleğe yazılmaz; öğrenci adı değişince eski adlı PDF'ler silinir (D-020).
+- Zaman damgası `server_default` değerleri `utc_now()` (PostgreSQL'de `now() AT TIME ZONE 'utc'`); migration 0008
+  mevcut PostgreSQL varsayılanlarını değiştirir, veri değişmez, SQLite'ta işlem yok (D-033).
+- `calistir_windows.bat` tarayıcıyı sunucu ayağa kalkınca açar; CI'da Windows işi (Python 3.12, SQLite) eklendi (D-029).
+
+**Bilinçli kabuller (tasarım kararı; gerekçe)**
+- D-023 e-posta doğrulaması ve kayıtta hesap varlığı sızıntısı: ders projesi kapsamı dışı (doğrulama akışı ürün kararı).
+- D-025 tek yönlü kilitler (`event_locked`, rozet geri alınmaz): beklenen iş kuralları; admin geçersiz kılma ürün kararı.
+- D-022 (KVKK): mesaj içeriğinin hesap kapanışında boşaltılması ve yorum şikâyeti ekip kararı.
+- D-027 kalıcı e-posta kuyruğu: kuyruk sınırlı ve yeniden denemeli; süreç kapanırken bekleyenler kaybolabilir.
+- D-012/D-019 (sertifika PDF `PermissionError`, `_drop_pdfs` öneki) `main`'de zaten düzeltilmişti; bu dalda yalnız D-020 eklendi.

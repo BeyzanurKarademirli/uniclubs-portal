@@ -64,12 +64,12 @@ def delete(ann_id: IdPath, user: User = Depends(MGR), db: Session = Depends(get_
 
 
 @router.post("/{ann_id}/image", response_model=AnnouncementOut)
-async def upload_image(
+def upload_image(
     ann_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(MGR),
     db: Session = Depends(get_db),
 ):
     a = service._editable(db, user, ann_id)
-    attach_image(db, a, "image", await save_image(file, "announcements"))
+    attach_image(db, a, "image", save_image(file, "announcements"))
     return a

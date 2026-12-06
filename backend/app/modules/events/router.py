@@ -146,7 +146,7 @@ def approve_event(
 
 
 @router.post("/{event_id}/image", response_model=EventOut)
-async def upload_image(
+def upload_image(
     event_id: IdPath,
     file: UploadFile = File(...),
     user: User = Depends(MGR),
@@ -155,5 +155,5 @@ async def upload_image(
     from app.core.images import attach_image, save_image
 
     e = service.get_manageable(db, user, event_id)
-    attach_image(db, e, "image", await save_image(file, "events"))
+    attach_image(db, e, "image", save_image(file, "events"))
     return _with_ratings(db, [e])[0]

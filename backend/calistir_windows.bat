@@ -39,6 +39,7 @@ if errorlevel 1 echo     Seed calismadi (yukaridaki mesaja bakin; veritabani dol
 
 echo [5/5] Sunucu basliyor: http://localhost:8000/docs
 echo     Giris: admin@demo.edu / Demo1234!   (durdurmak icin Ctrl+C)
-start "" http://localhost:8000/docs
+REM tarayici sunucu hazir olduktan sonra acilir (uvicorn ayaga kalkmadan acilirsa ERR_CONNECTION_REFUSED)
+start "" cmd /c "timeout /t 5 /nobreak >nul & start http://localhost:8000/docs"
 .venv\Scripts\uvicorn app.main:app --port 8000
 pause
