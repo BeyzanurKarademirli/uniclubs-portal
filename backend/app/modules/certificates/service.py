@@ -3,6 +3,7 @@ import logging
 import os
 import tempfile
 import time
+from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from reportlab.pdfgen import canvas
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.clock import now_tr
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.images import URL_PREFIX, images_root
@@ -299,6 +301,7 @@ def my_certificates(db: Session, user: User, p: PageParams) -> tuple[list[dict],
 
 def verify(db: Session, code: str) -> dict:
     row = repo.verify_row(db, code)
-    if not row:
+    # R4-X-004: henüz başlamamış etkinliğin sertifikası geçerli sayılmaz (gerçekleşmemiş katılım)
+    if not row or datetime.combine(row[2], row[3]) > now_tr():
         raise AppError(404, "not_found", "Sertifika bulunamadı")
     return {"valid": True, "full_name": row[0], "event_title": row[1], "event_date": row[2]}

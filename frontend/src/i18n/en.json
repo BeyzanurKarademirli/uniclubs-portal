@@ -627,6 +627,8 @@
     "already_approved": "Approved events can't be rejected.",
     "club_inactive": "This club is inactive, so only a system admin can make this change.",
     "event_locked": "This event has attendance or certificates, so its title, date, time and duration can't be changed.",
+    "override_future_date": "An event with attendance or certificates can't be moved into the future. Only corrections that keep it in the past are allowed.",
+    "attendance_recorded": "Your attendance is already recorded for this event, so the registration can't be cancelled.",
     "event_not_started": "Attendance can't be marked before the event starts.",
     "invalid_reset_token": "This reset link is invalid or has expired. Please request a new one.",
     "invalid_verification_token": "This verification link is invalid, already used or expired. Request a new one below.",

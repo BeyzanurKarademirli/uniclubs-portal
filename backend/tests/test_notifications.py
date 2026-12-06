@@ -223,7 +223,8 @@ def test_delete_account_anonymizes_and_certificate_stays_nameless(client, db_ses
 
     mgr = mk_student(db_session, "m@x.edu", "club_manager")
     club = mk_club(db_session, "A", mgr)
-    ev = mk_event(db_session, club)
+    # sertifika gerçekleşmiş etkinliğe aittir (R4-X-004: gelecek tarihli etkinliğinki geçersiz)
+    ev = mk_event(db_session, club, days=-2)
     u = mk_student(db_session, "s@x.edu", name="Gerçek Ad")
     sid = db_session.scalar(select(Student.id).where(Student.user_id == u.id))
     c = Certificate(student_id=sid, event_id=ev.id)

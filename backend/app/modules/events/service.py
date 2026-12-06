@@ -203,6 +203,7 @@ def update(
                 "değiştirilemez",
             )
         e = repo.lock(db, event_id) or e  # yoklama/sertifika üretimiyle serileşir
+        _check_override_keeps_past(db, e, changes)
         override = {k: {"old": str(getattr(e, k)), "new": str(changes[k])} for k in sorted(locked)}
     if changes.get("max_participants") is not None:
         # kontenjan değişirken eşzamanlı kayıtlara karşı satır kilidi (FR-17)
@@ -246,6 +247,29 @@ def update(
     _after_update_notifications(db, user, e, changed, before, overridden=bool(override))
     db.commit()
     return e
+
+
+def _check_override_keeps_past(db: Session, e: Event, changes: dict) -> None:
+    """R4-X-004: yoklaması/sertifikası olan etkinlik GERÇEKLEŞMİŞTİR; override yalnız yanlış
+    girilmiş bilgiyi düzeltir, etkinliği geleceğe taşıyamaz. Yeni başlangıç şimdiden sonra
+    olamaz; bitmiş etkinlik düzeltmeden sonra da bitmiş kalmalıdır (geçmiş içinde tarih/saat/süre
+    düzeltmesi serbest). Aksi halde etkinlik "yaklaşan" görünür: kayıt iptali/yeniden kayıt
+    yoklamayı siler, hesap kapatma yoklamalı kaydı iptal eder, sertifika doğrulama henüz olmamış
+    tarihi "geçerli" gösterir, hatırlatma ve bildirimler yeniden gider."""
+    start = datetime.combine(
+        changes.get("event_date", e.event_date), changes.get("event_time", e.event_time)
+    )
+    end = start + timedelta(minutes=changes.get("duration_minutes", e.duration_minutes))
+    now = now_tr()
+    if start > now or (compute_status(e, now) == "past" and end > now):
+        db.rollback()
+        raise AppError(
+            422,
+            "override_future_date",
+            "Yoklaması veya sertifikası olan etkinlik geleceğe taşınamaz: yeni başlangıç şimdiden "
+            "sonra olamaz ve bitmiş etkinlik bitmiş kalmalıdır (yalnız geçmiş içinde düzeltme "
+            "yapılabilir)",
+        )
 
 
 def _content_state(e: Event) -> str:

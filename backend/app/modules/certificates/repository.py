@@ -67,7 +67,7 @@ def mine_stmt(student_id: int) -> Select[Certificate, Event]:
 
 def verify_row(db: Session, code: str):
     return db.execute(
-        select(Student.full_name, Event.title, Event.event_date)
+        select(Student.full_name, Event.title, Event.event_date, Event.event_time)
         .select_from(Certificate)
         .join(Student, Student.id == Certificate.student_id)
         .join(Event, Event.id == Certificate.event_id)

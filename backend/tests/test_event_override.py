@@ -137,7 +137,8 @@ def test_certificate_pdf_fingerprint_follows_the_override(
     assert verify["event_title"] == "Düzeltilmiş Başlık"
 
 
-@pytest.mark.parametrize("field,value", [("event_time", "09:15"), ("event_date", "2031-01-01")])
+# R4-X-004: override etkinliği geçmiş içinde düzeltir (geleceğe taşıma ayrı testte 422)
+@pytest.mark.parametrize("field,value", [("event_time", "09:15"), ("event_date", "2025-06-01")])
 def test_time_override_closes_open_attendance_window(client, db_session, field, value):
     ev, *_ = _world(db_session)
     ev.attendance_open_until = now_tr() + timedelta(minutes=30)

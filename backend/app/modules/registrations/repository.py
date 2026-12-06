@@ -271,6 +271,31 @@ def my_statuses(
     return out
 
 
+def _has_certificate():
+    from app.modules.certificates.models import Certificate
+
+    return (
+        select(Certificate.id)
+        .where(
+            Certificate.event_id == EventRegistration.event_id,
+            Certificate.student_id == EventRegistration.student_id,
+        )
+        .exists()
+    )
+
+
+def has_certificate(db: Session, event_id: int, student_id: int) -> bool:
+    from app.modules.certificates.models import Certificate
+
+    return bool(
+        db.scalar(
+            select(Certificate.id).where(
+                Certificate.event_id == event_id, Certificate.student_id == student_id
+            )
+        )
+    )
+
+
 def upcoming_registrations(db: Session, student_id: int, now) -> list[EventRegistration]:
     """Başlamamış etkinliklerdeki aktif kayıtlar (hesap kapanınca bırakılır)."""
     return list(
@@ -281,6 +306,8 @@ def upcoming_registrations(db: Session, student_id: int, now) -> list[EventRegis
                 EventRegistration.student_id == student_id,
                 EventRegistration.status == "registered",
                 Event.starts_at > now,
+                EventRegistration.attended.is_(False),
+                ~_has_certificate(),
             )
             .order_by(EventRegistration.event_id)
         )
@@ -296,6 +323,8 @@ def upcoming_registration_event_ids(db: Session, student_id: int, now) -> list[i
                 EventRegistration.student_id == student_id,
                 EventRegistration.status == "registered",
                 Event.starts_at > now,
+                EventRegistration.attended.is_(False),
+                ~_has_certificate(),
             )
         )
     )

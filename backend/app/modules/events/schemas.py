@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
@@ -64,6 +65,27 @@ class EventCreate(InputModel):
     _tz = field_validator("event_time")(naive_time)
 
 
+MIN_REASON_ALNUM = 6
+# Görünmez/denetim karakterleri: Cc (kontrol), Cf (biçim: sıfır genişlikli boşluk/birleştirici,
+# RTL/LTR işaretleri ve geçersiz kılmaları, BOM), Cs/Co/Cn (vekil, özel kullanım, atanmamış)
+_DROPPED_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Cn"})
+
+
+def normalize_reason(v: str) -> str:
+    """R4-X-010: audit'e yazılan gerekçe okunur olmalı. NFKC (tam genişlikli/uyumluluk biçimleri
+    sade karaktere), görünmez ve yön değiştiren karakterler atılır, her tür boşluk (NBSP, satır
+    sonu, sekme) tek boşluğa iner, baş/son boşluk kırpılır."""
+    v = unicodedata.normalize("NFKC", v)
+    kept = []
+    for ch in v:
+        cat = unicodedata.category(ch)
+        if ch in "\t\n\r\v\f" or cat.startswith("Z"):
+            kept.append(" ")
+        elif cat not in _DROPPED_CATEGORIES:
+            kept.append(ch)
+    return " ".join("".join(kept).split())
+
+
 class EventUpdate(InputModel):
     title: str | None = Field(default=None, min_length=2, max_length=200)
     description: str | None = Field(default=None, max_length=DESCRIPTION_MAX)
@@ -85,7 +107,17 @@ class EventUpdate(InputModel):
     @field_validator("override_reason", mode="before")
     @classmethod
     def _strip_reason(cls, v):
-        return v.strip() if isinstance(v, str) else v
+        return normalize_reason(v) if isinstance(v, str) else v
+
+    @field_validator("override_reason")
+    @classmethod
+    def _meaningful_reason(cls, v):
+        if v is not None and sum(ch.isalnum() for ch in v) < MIN_REASON_ALNUM:
+            raise ValueError(
+                f"Gerekçe en az {MIN_REASON_ALNUM} harf veya rakam içermeli; yalnız noktalama, "
+                "boşluk ya da görünmez karakterden oluşan gerekçe kabul edilmez"
+            )
+        return v
 
 
 class EventPage(BaseModel):
