@@ -269,6 +269,10 @@ Denetim raporlarının (D-xxx) kimlik, açılış, dosya ve arama ile ilgili dü
   Windows'ta yarım görsel silinirken `PermissionError` asıl hatayı gizlemez (D-034).
 - Arama: Türkçe büyük/küçük harf duyarsız (İ/ı/I/i aynı harf), SQLite ve PostgreSQL'de aynı sonuç (`core/textsearch.py`);
   aksan silinmez ("sık" ile "şık" ayrı kalır) (D-009).
+  Ölçek sınırı (R3-X-002): katlama sütunu işlevle sardığı için (`translate`/`uc_fold`) indeks kullanılmaz, her arama
+  tam tarama yapar. 10k öğrencide PostgreSQL ~60–120 ms, SQLite ~20–60 ms (LIMIT 50); proje ölçeğinde yeterli.
+  Kayıt sayısı büyürse: katlanmış değeri ayrı bir arama sütununda (generated column ya da yazarken doldurulan)
+  tutup indekslemek; PostgreSQL'de `%...%` araması için bu sütuna `pg_trgm` GIN indeksi.
 - Sertifika PDF parmak izi logo dosyası sürümünü ve `TEMPLATE_VERSION`'ı kapsar; okunamayan logoyla üretilen PDF
   önbelleğe yazılmaz; öğrenci adı değişince eski adlı PDF'ler silinir (D-020).
 - Zaman damgası `server_default` değerleri `utc_now()` (PostgreSQL'de `now() AT TIME ZONE 'utc'`); migration 0008
