@@ -56,6 +56,16 @@ jobs:
         run: |
           alembic upgrade head
           alembic check
+      - name: Seed (demo yolu; ikinci çalıştırma dolu DB'de 1 ile çıkar)
+        env:
+          DATABASE_URL: sqlite:///./ci.db
+        # SECRET_KEY verilmez: .dev_secret_key oluşturma yolu Windows'ta da denenir
+        run: |
+          python -m cli.seed
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python -m cli.seed
+          if ($LASTEXITCODE -ne 1) { Write-Error "ikinci seed 1 ile çıkmalıydı ($LASTEXITCODE)"; exit 1 }
+          exit 0
       - name: Test
         run: pytest -q
 

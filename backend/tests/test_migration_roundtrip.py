@@ -4,6 +4,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 
+from app.core.clock import utcnow
+from app.core.database import Base, utc_now
 from tests.test_badge_migration import migration_db  # noqa: F401  (fixture)
 
 
@@ -11,6 +13,22 @@ def _config(url):
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     return config
+
+
+def test_utc_defaults_pair_python_utcnow_with_sql_utc_now():
+    """R3-D-011: `utcnow` (Python) ve `utc_now()` (SQL) yer değiştirmesin."""
+    import app.main  # noqa: F401  (tüm modeller kayıtlı)
+
+    paired = 0
+    for table in Base.metadata.tables.values():
+        for column in table.columns:
+            default = column.default.arg if column.default is not None else None
+            assert not (isinstance(default, type) and issubclass(default, utc_now)), column
+            server = getattr(column.server_default, "arg", None)
+            if isinstance(server, utc_now):
+                paired += 1
+                assert getattr(default, "__wrapped__", default) is utcnow, column
+    assert paired >= 20
 
 
 def test_0008_sets_utc_defaults_on_postgres(migration_db):  # noqa: F811

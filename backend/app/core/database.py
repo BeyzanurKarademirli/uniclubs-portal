@@ -16,8 +16,10 @@ class Base(DeclarativeBase):
 
 
 class utc_now(expression.FunctionElement):  # noqa: N801 - SQL işlevi gibi okunur
-    """Sunucu tarafı UTC-naive zaman damgası (D-033). `func.now()` PostgreSQL'de OTURUM saat
-    dilimindedir; ham SQL ile eklenen satır UTC-naive kuralını bozardı."""
+    """Sunucu tarafı UTC-naive zaman damgası (D-033), yalnız `server_default=utc_now()` için.
+    Python tarafı değer `app.core.clock.utcnow` (`default=utcnow`); ikisi karıştırılmasın
+    (`test_migration_roundtrip` denetler). `func.now()` PostgreSQL'de OTURUM saat dilimindedir;
+    ham SQL ile eklenen satır UTC-naive kuralını bozardı."""
 
     type = DateTime()
     inherit_cache = True
