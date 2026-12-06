@@ -12,7 +12,8 @@ from app.modules.audit.models import AuditLog
 def test_table_count_matches_doc():
     # 20 tablo (bölüm 10) + login_attempts (FR-47) + password_reset_tokens (parola sıfırlama)
     # + message_reports (M13.2, ADR-013) + email_outbox ve email_verification_tokens (ADR-016)
-    assert len(Base.metadata.tables) == 25
+    # + revoked_sessions (tek cihazdan çıkış, D-025)
+    assert len(Base.metadata.tables) == 26
 
 
 def test_audit_log_is_append_only(db_session):

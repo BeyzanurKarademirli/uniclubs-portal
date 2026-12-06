@@ -74,10 +74,18 @@ class EventUpdate(InputModel):
     max_participants: int | None = Field(default=None, ge=1, le=100000)
     gallery_url: HttpUrl | None = None
     confirm_conflict: bool = False
+    # D-025: yalnız sistem yöneticisi, yoklaması/sertifikası olan etkinliğin başlık/tarih/saat/
+    # süresini bu açık gerekçeyle düzeltebilir (audit'e eski→yeni değerlerle yazılır).
+    override_reason: str | None = Field(default=None, min_length=10, max_length=500)
 
     _chk = field_validator("gallery_url")(_drive_only)
     _len = field_validator("gallery_url")(url_len(500))
     _tz = field_validator("event_time")(naive_time)
+
+    @field_validator("override_reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
 
 class EventPage(BaseModel):

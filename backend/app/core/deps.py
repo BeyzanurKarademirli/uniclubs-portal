@@ -17,7 +17,7 @@ from app.core.security import (
     session_expired,
     session_start,
 )
-from app.modules.auth.models import User
+from app.modules.auth.models import RevokedSession, User
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 # Swagger "Authorize" için (FR-49). Bearer başlığı çerez değildir, CSRF'ye tabi değildir.
@@ -43,10 +43,26 @@ def _resolve_user(request: Request, db: Session, bearer: str | None) -> tuple[Us
     if not payload or session_expired(payload):
         raise AppError(401, "unauthenticated", "Giriş gerekli")
     uid = user_id_of(payload)
-    user = db.get(User, uid) if uid else None
+    user = _load_user(db, uid, payload) if uid else None
     if not user or not user.is_active or payload.get("tv", 0) != user.token_version:
         raise AppError(401, "unauthenticated", "Giriş gerekli")
     return user, payload
+
+
+def _load_user(db: Session, uid: int, payload: dict) -> User | None:
+    """Kullanıcıyı ve oturum iptalini (D-025) TEK sorguda denetler: `sid` iptal listesindeyse
+    (bu cihazdan çıkış yapıldı) None. `sid` taşımayan eski jetonlar geçiş süresince yalnız
+    `tv` ile denetlenir; biçimi bozuk `sid` geçersizdir."""
+    if "sid" not in payload:
+        return db.get(User, uid)
+    sid = payload["sid"]
+    if not isinstance(sid, str) or not 0 < len(sid) <= 64:
+        return None
+    revoked = select(RevokedSession.id).where(RevokedSession.sid == sid).exists()
+    row = db.execute(select(User, revoked).where(User.id == uid)).first()
+    if row is None or row[1]:
+        return None
+    return row[0]
 
 
 def check_csrf(request: Request, bearer: str | None) -> None:
@@ -64,6 +80,7 @@ def _mark_renewal(request: Request, user: User, payload: dict, bearer: str | Non
             user.role,
             token_version=user.token_version,
             orig_iat=session_start(payload),
+            sid=payload.get("sid"),  # aynı oturum (cihaz): bu cihazdan çıkış yenilenmişi de kapsar
         )
 
 

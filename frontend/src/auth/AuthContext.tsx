@@ -105,6 +105,7 @@ export function AuthProvider({
     [login],
   );
 
+  // Yalnız bu cihaz (D-025); tüm cihazlar için profilde "Sign out of all devices".
   const logout = useCallback(async () => {
     try {
       await api.POST("/api/v1/auth/logout");

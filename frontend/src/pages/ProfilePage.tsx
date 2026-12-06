@@ -31,6 +31,7 @@ export default function ProfilePage() {
   );
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [sessionsError, setSessionsError] = useState<string | null>(null);
   const [pw, setPw] = useState({ current: "", next: "", again: "" });
   const [pwMessage, setPwMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
     null,
@@ -155,6 +156,21 @@ export default function ProfilePage() {
         navigate("/login", { replace: true });
         clear();
       });
+    }
+  }
+
+  /** Tüm cihazlardan çıkış (D-025): normal çıkış yalnız bu cihazı kapatır. */
+  async function logoutEverywhere() {
+    if (!window.confirm(t("profile.logoutAllConfirm"))) return;
+    setSessionsError(null);
+    try {
+      unwrap(await api.POST("/api/v1/auth/logout-all"));
+      startTransition(() => {
+        navigate("/login", { replace: true });
+        clear();
+      });
+    } catch (err) {
+      setSessionsError(errorText(err));
     }
   }
 
@@ -299,6 +315,19 @@ export default function ProfilePage() {
       </form>
 
       <BadgeList />
+
+      <section className="panel" aria-labelledby="sessions-title">
+        <h2 id="sessions-title">{t("profile.sessionsTitle")}</h2>
+        <p className="field-hint">{t("profile.sessionsText")}</p>
+        {sessionsError && (
+          <p className="alert alert--error" role="alert">
+            {sessionsError}
+          </p>
+        )}
+        <button type="button" className="btn btn--ghost" onClick={logoutEverywhere}>
+          {t("profile.logoutAllButton")}
+        </button>
+      </section>
 
       <section className="panel danger-zone">
         <h2>{t("profile.deleteTitle")}</h2>

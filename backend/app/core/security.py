@@ -41,14 +41,25 @@ def verify_dummy(pw: str) -> None:
     verify_password(pw, _dummy_hash(get_settings().BCRYPT_ROUNDS))
 
 
+def new_session_id() -> str:
+    return secrets.token_urlsafe(16)
+
+
 def create_access_token(
-    user_id: int, role: str, *, token_version: int = 0, orig_iat: float | None = None
+    user_id: int,
+    role: str,
+    *,
+    token_version: int = 0,
+    orig_iat: float | None = None,
+    sid: str | None = None,
 ) -> str:
     """`sub` = kullanıcı kimliği: e-posta değişse de oturum geçerli kalır (M01).
 
     `orig_iat` oturumun ilk açıldığı an; kayan yenileme bunu korur ve jeton ömrü
     `orig_iat + SESSION_MAX_HOURS`'u aşamaz (mutlak oturum ömrü). `tv` kullanıcının
-    `token_version` değeri: çıkış, parola değişimi ve hesap kapatmada artar, eski jetonlar düşer.
+    `token_version` değeri: tüm cihazlardan çıkış, parola değişimi/sıfırlama ve hesap kapatmada
+    artar, kullanıcının TÜM jetonları düşer. `sid` oturum (cihaz) kimliği: girişte üretilir, kayan
+    yenilemede korunur; `POST /auth/logout` yalnız bu oturumu iptal eder (`revoked_sessions`).
     """
     s = get_settings()
     now = datetime.now(UTC)
@@ -63,6 +74,8 @@ def create_access_token(
         "exp": int(exp),
         "tv": token_version,
     }
+    if sid is not None:
+        claims["sid"] = sid
     return jwt.encode(claims, s.SECRET_KEY, ALGO)
 
 
@@ -99,6 +112,11 @@ def session_start(payload: dict) -> float:
     exp = payload.get("exp")
     ttl = get_settings().ACCESS_TOKEN_EXPIRE_MINUTES * 60
     return float(exp) - ttl if _finite_number(exp) else 0.0
+
+
+def session_end(payload: dict) -> float:
+    """Oturumun hiçbir jetonunun geçemeyeceği an (mutlak ömür sonu, saat kayması payıyla)."""
+    return session_start(payload) + get_settings().SESSION_MAX_HOURS * 3600 + _CLOCK_SKEW_SECONDS
 
 
 def session_expired(payload: dict) -> bool:

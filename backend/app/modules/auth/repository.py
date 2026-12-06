@@ -9,6 +9,7 @@ from app.modules.auth.models import (
     EmailVerificationToken,
     LoginAttempt,
     PasswordResetToken,
+    RevokedSession,
     Student,
     User,
 )
@@ -162,6 +163,24 @@ def purge_reset_tokens(db: Session, older_than: datetime) -> int:
     return rows_affected(
         db.execute(delete(PasswordResetToken).where(PasswordResetToken.expires_at < older_than))
     )
+
+
+# ---------- oturum iptali (D-025) ----------
+def revoke_session_id(db: Session, user_id: int, sid: str, expires_at: datetime) -> None:
+    """Oturumu iptal listesine ekler; aynı oturumun eşzamanlı ikinci çıkışı sessizce geçer."""
+    values = {"sid": sid, "user_id": user_id, "expires_at": expires_at, "revoked_at": utcnow()}
+    if db.get_bind().dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+        db.execute(pg_insert(RevokedSession).values(**values).on_conflict_do_nothing())
+    else:
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+        db.execute(sqlite_insert(RevokedSession).values(**values).on_conflict_do_nothing())
+
+
+def purge_revoked_sessions(db: Session, now: datetime) -> int:
+    return rows_affected(db.execute(delete(RevokedSession).where(RevokedSession.expires_at < now)))
 
 
 # ---------- e-posta doğrulama (D-023) ----------

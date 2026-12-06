@@ -1,7 +1,8 @@
 """Saklama süreleri (NFR-15, KVKK envanteri): bildirimler okunma durumundan bağımsız 90 gün
 (ADR-015); --all ile mesajlar ve audit log 1 yıl.
 Her çalışmada ayrıca 24 saatten eski giriş denemeleri, süresi dolmuş sıfırlama/doğrulama
-jetonları ve `UNVERIFIED_ACCOUNT_DAYS` içinde doğrulanmamış kayıtlar silinir; gönderilmiş/kalıcı
+jetonları, ömrü dolmuş oturum iptalleri ve `UNVERIFIED_ACCOUNT_DAYS` içinde doğrulanmamış
+kayıtlar silinir; gönderilmiş/kalıcı
 başarısız e-posta giden kutusu kayıtları `EMAIL_OUTBOX_RETENTION_DAYS` sonra silinir.
 
 python -m cli.prune_notifications [--all]
@@ -31,6 +32,7 @@ def run(db, include_all: bool = False, now: datetime | None = None) -> dict:
     out["login_attempts"] = auth_repo.prune_login_attempts(db, now - timedelta(hours=24))
     out["certificate_tmp"] = purge_stale_tmp()  # çöken indirmelerden kalan geçici dosyalar
     out["reset_tokens"] = auth_repo.purge_reset_tokens(db, now - timedelta(days=1))
+    out["revoked_sessions"] = auth_repo.purge_revoked_sessions(db, now)
     out["stale_pending_emails"] = auth_repo.clear_stale_pending_emails(db, now)
     out["verification_tokens"] = auth_repo.purge_verification_tokens(db, now - timedelta(days=1))
     out["unverified_accounts"] = auth_service.purge_unverified_accounts(db, now)

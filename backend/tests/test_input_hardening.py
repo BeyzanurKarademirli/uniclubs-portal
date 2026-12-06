@@ -110,6 +110,7 @@ COVERED_ELSEWHERE = {
     ("email_verification_tokens", "token_hash"),
     ("email_outbox", "to_addr"), ("email_outbox", "subject"), ("email_outbox", "kind"),
     ("email_outbox", "claimed_by"), ("email_outbox", "last_error"),
+    ("revoked_sessions", "sid"),  # sunucunun ürettiği oturum kimliği; JWT'de <= 64 denetlenir
 }  # fmt: skip
 
 

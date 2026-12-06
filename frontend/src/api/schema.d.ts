@@ -90,12 +90,34 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).
+         * @description Bu cihazdan çıkış. Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi
+         *     bırakmaz).
          *
-         *     Geçerli jeton (çerezde CSRF doğrulanmışsa) iptal edilir: aynı kullanıcının tüm oturumları
-         *     düşer (`token_version`). Sahte bir siteden gelen çıkış isteği jetonu iptal edemez.
+         *     Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal edilir (`sid`);
+         *     kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`). Sahte bir
+         *     siteden gelen çıkış isteği jetonu iptal edemez.
          */
         post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout All
+         * @description Tüm cihazlardan çıkış: kullanıcının bütün oturumları (bu cihaz dahil) düşer.
+         */
+        post: operations["logout_all_api_v1_auth_logout_all_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2095,6 +2117,8 @@ export interface components {
              * @default false
              */
             confirm_conflict: boolean;
+            /** Override Reason */
+            override_reason?: string | null;
         };
         /**
          * ExportErrorResponse
@@ -3433,6 +3457,62 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description İstek gövdesi çok büyük (`payload_too_large`). */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description PostgreSQL üzerinde istek kapasitesi geçici olarak dolu. */
+            503: {
+                headers: {
+                    /** @description Yeniden denemeden önce beklenecek saniye. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    logout_all_api_v1_auth_logout_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Geçerli oturum gerekli. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Yetki veya CSRF doğrulaması başarısız. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             /** @description İstek gövdesi çok büyük (`payload_too_large`). */
             413: {
@@ -5415,6 +5495,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
+            };
+            /** @description Yoklaması/sertifikası olan etkinlikte başlık/tarih/saat/süre (`event_locked`; sistem yöneticisi `override_reason` ile düzeltebilir), kontenjan veya çakışma. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description İstek gövdesi çok büyük (`payload_too_large`). */
             413: {

@@ -1,7 +1,7 @@
 import hashlib
 import logging
 import secrets
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -14,6 +14,8 @@ from app.core.security import (
     create_access_token,
     decode_access_token,
     hash_password,
+    new_session_id,
+    session_end,
     verify_dummy,
     verify_password,
 )
@@ -241,8 +243,13 @@ def _ensure_not_locked(db: Session, email: str, ip: str | None, own: int = 0) ->
 
 
 def issue_token(user: User, orig_iat: float | None = None) -> str:
+    """Yeni oturum (cihaz) jetonu: her girişte yeni `sid`."""
     return create_access_token(
-        user.id, user.role, token_version=user.token_version, orig_iat=orig_iat
+        user.id,
+        user.role,
+        token_version=user.token_version,
+        orig_iat=orig_iat,
+        sid=new_session_id(),
     )
 
 
@@ -279,14 +286,30 @@ def authenticate(db: Session, email: str, password: str, ip: str | None = None) 
 
 
 def revoke_session(db: Session, token: str | None) -> None:
-    """Çıkış: jetonun sahibinin `token_version` değeri artar; bu kullanıcının TÜM açık
-    oturumları (başka cihazlar dahil) düşer. Geçersiz/süresi dolmuş jetonda sessizce geçilir."""
+    """Bu cihazdan çıkış (D-025): jetonun oturum kimliği (`sid`) oturumun mutlak ömrü dolana
+    kadar iptal listesine yazılır; kullanıcının diğer cihazları açık kalır.
+
+    Geçiş: `sid` taşımayan eski jetonda tek oturumu ayırt etmek mümkün olmadığından eski
+    davranış uygulanır (`token_version` artar, tüm oturumlar düşer). Geçersiz/süresi dolmuş
+    ya da zaten iptal edilmiş jetonda sessizce geçilir."""
     payload = decode_access_token(token) if token else None
     uid = user_id_of(payload) if payload else None
     user = db.get(User, uid) if uid else None
-    if user and payload and payload.get("tv", 0) == user.token_version:
+    if not (user and payload and payload.get("tv", 0) == user.token_version):
+        return
+    sid = payload.get("sid")
+    if sid is None:
         bump_token_version(user)
-        db.commit()
+    elif isinstance(sid, str) and 0 < len(sid) <= 64:
+        expires = datetime.fromtimestamp(session_end(payload), UTC).replace(tzinfo=None)
+        repo.revoke_session_id(db, user.id, sid, expires)
+    db.commit()
+
+
+def logout_everywhere(db: Session, user: User) -> None:
+    """Tüm cihazlardan çıkış: `token_version` artar, kullanıcının bütün jetonları düşer."""
+    bump_token_version(user)
+    db.commit()
 
 
 def bump_token_version(user: User) -> None:

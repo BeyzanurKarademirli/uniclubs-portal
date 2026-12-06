@@ -136,10 +136,12 @@ def logout(
     db: Session = Depends(get_db),
     bearer: str | None = Depends(oauth2),
 ):
-    """Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi bırakmaz).
+    """Bu cihazdan çıkış. Oturum süresi dolmuş olsa da çerezler temizlenir (401 dönüp çerezi
+    bırakmaz).
 
-    Geçerli jeton (çerezde CSRF doğrulanmışsa) iptal edilir: aynı kullanıcının tüm oturumları
-    düşer (`token_version`). Sahte bir siteden gelen çıkış isteği jetonu iptal edemez.
+    Geçerli jeton (çerezde CSRF doğrulanmışsa) yalnız BU oturum için iptal edilir (`sid`);
+    kullanıcının diğer cihazları açık kalır (hepsi için `POST /auth/logout-all`). Sahte bir
+    siteden gelen çıkış isteği jetonu iptal edemez.
     """
     request.state.renew_token = None  # çıkışta kayan oturum çerezi yeniden yazmaz
     try:
@@ -147,6 +149,20 @@ def logout(
         service.revoke_session(db, bearer or request.cookies.get(ACCESS_COOKIE))
     except AppError:
         pass  # CSRF doğrulanamadı: yalnızca bu tarayıcının çerezleri temizlenir
+    response.delete_cookie(ACCESS_COOKIE, path="/")
+    response.delete_cookie(CSRF_COOKIE, path="/")
+
+
+@router.post("/auth/logout-all", status_code=204)
+def logout_all(
+    request: Request,
+    response: Response,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    """Tüm cihazlardan çıkış: kullanıcının bütün oturumları (bu cihaz dahil) düşer."""
+    request.state.renew_token = None
+    service.logout_everywhere(db, user)
     response.delete_cookie(ACCESS_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
 

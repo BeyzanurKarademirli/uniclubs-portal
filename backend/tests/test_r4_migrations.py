@@ -1,4 +1,4 @@
-"""0009 (e-posta giden kutusu) ve 0010 (e-posta doğrulaması): dolu veride
+"""0009 (e-posta giden kutusu), 0010 (e-posta doğrulaması), 0011 (oturum iptali): dolu veride
 yükseltme / geri alma / yeniden yükseltme kayıpsızdır; kayıp doğuracak geri alma reddedilir."""
 
 import pytest
@@ -115,3 +115,29 @@ def test_0010_downgrade_refused_when_verification_state_would_be_lost(
         conn.execute(text("UPDATE users SET email_verified_at = created_at, pending_email = NULL"))
     command.downgrade(config, "0009")
     command.upgrade(config, "0010")
+
+
+def test_0011_downgrade_turns_live_revocations_into_token_version_bump(
+    migration_db,  # noqa: F811
+):
+    """Tek cihaz iptali geri almada kaybolmaz: eski şemada karşılığı tüm oturumların düşmesidir."""
+    url, engine = migration_db
+    config = _config(url)
+    command.upgrade(config, "head")
+    with engine.begin() as conn:
+        _user(conn, "cikan@x.edu")
+        _user(conn, "eski-iptal@x.edu")
+        _user(conn, "diger@x.edu")
+        ids = dict(conn.execute(text("SELECT email, id FROM users")).all())
+        conn.execute(
+            text(
+                "INSERT INTO revoked_sessions (sid, user_id, expires_at) VALUES "
+                "('canli', :a, '2999-01-01 00:00:00'), ('olu', :b, '2000-01-01 00:00:00')"
+            ),
+            {"a": ids["cikan@x.edu"], "b": ids["eski-iptal@x.edu"]},
+        )
+    command.downgrade(config, "0010")
+    with engine.connect() as conn:
+        versions = dict(conn.execute(text("SELECT email, token_version FROM users")).all())
+    assert versions == {"cikan@x.edu": 1, "eski-iptal@x.edu": 0, "diger@x.edu": 0}
+    command.upgrade(config, "head")

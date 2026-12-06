@@ -6,6 +6,7 @@ from app.modules.auth.models import (  # noqa: F401
     EmailVerificationToken,
     LoginAttempt,
     PasswordResetToken,
+    RevokedSession,
     Student,
     User,
 )

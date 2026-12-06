@@ -89,3 +89,17 @@ class EmailVerificationToken(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime)
     used_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
+
+
+class RevokedSession(Base):
+    """Tek cihazdan çıkış (D-025): iptal edilen oturum kimlikleri (JWT `sid`). Oturumun en uzun
+    ömrü (`expires_at` = ilk giriş + SESSION_MAX_HOURS) dolana kadar tutulur, sonra prune siler.
+    Tüm cihazlardan çıkış ayrıca `users.token_version` ile yapılır."""
+
+    __tablename__ = "revoked_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sid: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, server_default=utc_now())
