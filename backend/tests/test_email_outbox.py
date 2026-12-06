@@ -60,7 +60,7 @@ def test_pending_row_survives_until_dispatched(db_session, queued_backend):
     assert (row.status, row.body, row.attempts) == ("pending", "bağlantı-jetonu", 0)
     assert queued_backend == []  # süreç içi kuyruk yok: yalnız gönderici gönderir
     out = outbox.dispatch_due(db_session)
-    assert out == {"claimed": 1, "sent": 1, "retry": 0, "failed": 0}
+    assert out == {"claimed": 1, "sent": 1, "retry": 0, "failed": 0, "lost": 0}
     assert queued_backend == [("a@x.edu", "Sıfırlama", "bağlantı-jetonu")]
     (row,) = _rows(db_session)
     assert (row.status, row.body, row.attempts, row.claimed_by) == ("sent", "", 1, None)
@@ -121,7 +121,9 @@ def test_expired_lease_is_reclaimed_after_worker_crash(db_session, queued_backen
     out = outbox.dispatch_due(db_session, now=now + timedelta(seconds=301))
     assert out["sent"] == 1 and len(queued_backend) == 1
     (row,) = _rows(db_session)
-    assert row.attempts == 2  # çöken deneme de sayılır
+    # R4-X-005: deneme gerçek gönderimden hemen önce sayılır; sahiplenip GÖNDERMEDEN çöken
+    # işçinin sahiplenmesi deneme harcamaz (gönderim sırasında çökme sayılır, ayrı test).
+    assert row.attempts == 1
 
 
 def test_prune_removes_finished_rows_after_retention_but_keeps_pending(db_session, queued_backend):

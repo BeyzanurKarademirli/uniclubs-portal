@@ -85,6 +85,8 @@ def claim_due(
     PostgreSQL: adaylar `FOR UPDATE SKIP LOCKED` ile seçilir; başka işçinin kilitlediği satır
     atlanır (beklemez). Her iki veritabanında da UPDATE koşulu (`_due`) yeniden denetlenir:
     SQLite'ta (SKIP LOCKED yok) iki işçi aynı adayı seçse bile yalnız biri sahiplenir.
+    Deneme sayısı burada değil, gerçek gönderimden hemen önce (`renew_lease`) artar: partide
+    sırası gelmeden başka göndericiye geçen posta deneme harcamaz (R4-X-005).
     """
     candidates = (
         select(EmailOutbox.id)
@@ -100,12 +102,7 @@ def claim_due(
     db.execute(
         update(EmailOutbox)
         .where(EmailOutbox.id.in_(ids), _due(now))
-        .values(
-            status="sending",
-            claimed_by=token,
-            lease_until=lease_until,
-            attempts=EmailOutbox.attempts + 1,
-        )
+        .values(status="sending", claimed_by=token, lease_until=lease_until)
         .execution_options(synchronize_session=False)
     )
     return list(
@@ -116,6 +113,23 @@ def claim_due(
             .execution_options(populate_existing=True)
         )
     )
+
+
+def renew_lease(db: Session, outbox_id: int, token: str, lease_until: datetime) -> bool:
+    """Gönderimden hemen önce, posta BAŞINA: sahiplik hâlâ bu göndericideyse süre yenilenir ve
+    deneme sayılır. Süresi dolup başka göndericiye geçmişse 0 satır: posta atlanır (çift
+    gönderim yok). Commit etmez."""
+    r = db.execute(
+        update(EmailOutbox)
+        .where(
+            EmailOutbox.id == outbox_id,
+            EmailOutbox.claimed_by == token,
+            EmailOutbox.status == "sending",
+        )
+        .values(lease_until=lease_until, attempts=EmailOutbox.attempts + 1)
+        .execution_options(synchronize_session=False)
+    )
+    return rows_affected(r) == 1
 
 
 def finish_outbox(
@@ -139,7 +153,11 @@ def finish_outbox(
         values.update(body="", finished_at=now)
     r = db.execute(
         update(EmailOutbox)
-        .where(EmailOutbox.id == outbox_id, EmailOutbox.claimed_by == token)
+        .where(
+            EmailOutbox.id == outbox_id,
+            EmailOutbox.claimed_by == token,
+            EmailOutbox.status == "sending",
+        )
         .values(**values)
         .execution_options(synchronize_session=False)
     )

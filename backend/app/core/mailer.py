@@ -6,9 +6,12 @@ SMTP bağlantısı sertifika ve ana makine adı doğrulamalıdır (`ssl.create_d
 `deliver` başarısızlıkta istisna fırlatır; çağıran (giden kutusu) yeniden denemeyi planlar.
 """
 
+import contextlib
 import logging
 import smtplib
 import ssl
+from collections.abc import Iterator
+from contextvars import ContextVar
 from email.message import EmailMessage
 
 from app.core.config import Settings, get_settings
@@ -16,6 +19,18 @@ from app.core.config import Settings, get_settings
 log = logging.getLogger("uniclubs.mail")
 # EMAIL_BACKEND=memory (yalnız testler): teslim edilen postalar burada birikir.
 outbox: list[dict] = []
+# Giden kutusu her posta için sabit bir Message-ID verir (R4-X-005: en-az-bir-kez teslimde
+# yinelenen ileti alıcı tarafında ayırt edilebilsin). `deliver` imzası değişmesin diye bağlamla.
+_MESSAGE_ID: ContextVar[str | None] = ContextVar("uniclubs_message_id", default=None)
+
+
+@contextlib.contextmanager
+def message_id(value: str) -> Iterator[None]:
+    reset = _MESSAGE_ID.set(value)
+    try:
+        yield
+    finally:
+        _MESSAGE_ID.reset(reset)
 
 
 def _deliver_smtp(s: Settings, msg: EmailMessage) -> None:
@@ -43,13 +58,18 @@ def deliver(to: str, subject: str, body: str) -> None:
     """Postayı seçili arka uçla bir kez teslim eder; başarısızlıkta istisna fırlatır."""
     s = get_settings()
     subject = clean_subject(subject)
+    mid = _MESSAGE_ID.get()
     if s.EMAIL_BACKEND == "memory":
-        outbox.append({"to": to, "subject": subject, "body": body})
+        outbox.append(
+            {"to": to, "subject": subject, "body": body, **({"message_id": mid} if mid else {})}
+        )
     elif s.EMAIL_BACKEND == "smtp":
         if not s.SMTP_HOST:
             raise RuntimeError("SMTP_HOST tanımlı değil")
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = s.SMTP_FROM, to, subject
+        if mid:
+            msg["Message-ID"] = mid
         msg.set_content(body)
         _deliver_smtp(s, msg)
     else:
