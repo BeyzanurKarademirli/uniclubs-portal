@@ -179,8 +179,8 @@ a.kpi:focus-visible {
   letter-spacing: 0.04em;
 }
 .tag--general {
-  background: #fff;
-  border-color: #fff;
+  background: var(--frost-white);
+  border-color: rgba(255, 255, 255, 0.6);
   color: var(--brand);
   text-transform: uppercase;
   letter-spacing: 0.04em;

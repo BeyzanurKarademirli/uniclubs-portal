@@ -13,8 +13,7 @@ const sources = (name: string) => [
   { src: `/backgrounds/${name}.mp4`, type: "video/mp4" },
 ];
 const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
-/** Kampüs videolu (koyu zeminli) sayfalar; diğerleri açık buzlu cam zemin. */
-export const VIDEO_PAGES = ["/login", "/register"];
+const VIDEO_PAGES = ["/login", "/register"];
 
 /**
  * Video "hareketi azalt" kapalıyken ve veri tasarrufu istenmediğinde oynar; aksi halde (veya
