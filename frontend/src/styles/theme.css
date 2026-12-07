@@ -1311,13 +1311,15 @@ h1 {
   color: var(--color-danger);
 }
 
-/* ===== Açık kutular: kartlar, paneller ve kutucuklar buzlu beyaz cam =====
+/* ===== Açık kutular ve açık zemin: kartlar, paneller, kutucuklar buzlu beyaz cam =====
+   Giriş/kayıt dışındaki sayfalarda içerik alanı (.site-main--light) da açık buzlu cam
+   zemin üzerindedir; aynı koyu metin değişkenlerini kullanır. Üst menü ve alt bilgi koyu kalır.
    Zemin yarı saydam sıcak beyaz + güçlü bulanıklık; üstte hafif ışık yansıması ve
    parlak kenar. Koyu metnin okunurluğu için saydamlık %64'ün altına inmez.
    Bordo üst menü, alt bilgi ve kampüs arka planı aynı kalır. Kutuların içinde renk
    değişkenleri koyu metne göre yeniden tanımlanır; içerideki her öğe (metin, bağlantı,
    rozet, düğme, form alanı) bu değişkenlerden renk aldığı için kendiliğinden uyar. */
-:where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link, .admin-item) {
+:where(.site-main--light, .card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link, .admin-item) {
   --color-bg: rgba(255, 246, 244, 0.64);
   --color-surface: rgba(255, 255, 255, 0.42);
   --color-input: #ffffff;
@@ -1353,78 +1355,99 @@ h1 {
   --color-bg: rgba(255, 255, 255, 0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-:where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) h1 {
+:where(.site-main--light, .card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) h1 {
   text-shadow: none;
 }
-:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) a:hover {
+:where(.site-main--light, .card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) a:hover {
   color: var(--color-primary-dark);
 }
-:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost {
+:where(.site-main--light, .card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost {
   color: var(--color-link);
   border-color: rgba(128, 0, 32, 0.45);
 }
-:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost:hover {
+:where(.site-main--light, .card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost:hover {
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
 }
-:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge {
+:where(.site-main--light, .card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge {
   background: #ffffff;
 }
-:where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge--registered {
+:where(.site-main--light, .card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge--registered {
   background: var(--color-success-bg);
 }
-:where(.card, .panel, .admin-item, .auth-card, .action-card) :is(.field input, .field textarea)::placeholder {
+:where(.site-main--light, .card, .panel, .admin-item, .auth-card, .action-card) :is(.field input, .field textarea)::placeholder {
   color: rgba(42, 17, 22, 0.42);
 }
-:where(.card, .panel, .admin-item, .auth-card, .action-card) .field select option {
+:where(.site-main--light, .card, .panel, .admin-item, .auth-card, .action-card) .field select option {
   background: #ffffff;
   color: #2a1116;
 }
-:where(.card, .panel, .admin-item, .slide__link) .tag--general {
+:where(.site-main--light, .card, .panel, .admin-item, .slide__link) .tag--general {
   border-color: var(--brand);
 }
-:where(.card, .panel, .slide__link) .event-card__date {
+:where(.site-main--light, .card, .panel, .slide__link) .event-card__date {
   background: var(--color-primary-light);
   box-shadow: none;
 }
-:where(.card, .panel, .admin-item) .tabs__tab--active {
+:where(.site-main--light, .card, .panel, .admin-item) .tabs__tab--active {
   color: var(--color-link);
 }
-:where(.card, .panel, .auth-card, .action-card) :is(.star, .star-input__star) {
+:where(.site-main--light, .card, .panel, .auth-card, .action-card) :is(.star, .star-input__star) {
   color: #dccbcd;
 }
-:where(.card, .panel, .auth-card, .action-card) :is(.star--full, .star-input__star.star--full) {
+:where(.site-main--light, .card, .panel, .auth-card, .action-card) :is(.star--full, .star-input__star.star--full) {
   color: #d99a00;
 }
-:where(.card, .panel) .star--half {
+:where(.site-main--light, .card, .panel) .star--half {
   background: linear-gradient(90deg, #d99a00 50%, #dccbcd 50%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 /* Kutu içindeki uyarılar açık zemine göre */
-:where(.card, .panel, .auth-card, .action-card) .alert--error {
+:where(.site-main--light, .card, .panel, .auth-card, .action-card) .alert--error {
   color: #8a1020;
   border-color: #e8a3ad;
   background: #fdecee;
 }
-:where(.card, .panel, .auth-card, .action-card) .alert--success {
+:where(.site-main--light, .card, .panel, .auth-card, .action-card) .alert--success {
   color: #14532d;
   border-color: #9fd3b0;
   background: #e8f5ec;
 }
-:where(.card, .panel, .auth-card, .action-card) .alert--warning {
+:where(.site-main--light, .card, .panel, .auth-card, .action-card) .alert--warning {
   color: #6b4500;
   border-color: #e7c27a;
   background: #fff6e0;
 }
 
+/* Açık zeminde kutular masaüstü pencereleri gibi: zeminden daha beyaz, belirgin gölge */
+.site-main--light :is(.card, .panel, .empty-state, .action-card, .notif, .kpi, .slide__link) {
+  --color-bg: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 32px rgba(74, 0, 22, 0.18);
+}
+.site-main--light .panel :is(.card, .slide__link, .kpi, .notif) {
+  --color-bg: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 4px 14px rgba(74, 0, 22, 0.1);
+}
+/* Açık zeminde sayfa başlığı gölgesiz, alt menü ve sekmeler koyu */
+.site-main--light h1 {
+  text-shadow: none;
+}
+.site-main--light .tabs__tab--active {
+  color: var(--color-link);
+  border-bottom-color: var(--color-link);
+}
 /* Panel dışındaki liste satırları (kulüp etkinlikleri, duyurular, öğrenciler...) da beyaz kart */
 .admin-item {
   background: var(--color-surface);
 }
 :not(.panel) > .admin-list > .admin-item {
-  --color-surface: rgba(255, 246, 244, 0.64);
+  --color-surface: rgba(255, 255, 255, 0.6);
   background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 70%);
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);

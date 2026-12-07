@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "../auth/AuthContext";
 import ChatWidget from "./ChatWidget";
 import NotificationBell from "./NotificationBell";
-import PageBackground from "./PageBackground";
+import PageBackground, { VIDEO_PAGES } from "./PageBackground";
 
 export default function Layout() {
   const { t } = useTranslation();
@@ -113,7 +113,11 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main id="main" className="container site-main" tabIndex={-1}>
+      <main
+        id="main"
+        className={`container site-main${VIDEO_PAGES.includes(location.pathname) ? "" : " site-main--light"}`}
+        tabIndex={-1}
+      >
         <Outlet />
       </main>
       <ChatWidget />
