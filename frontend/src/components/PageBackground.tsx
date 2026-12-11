@@ -12,10 +12,10 @@ const sources = (name: string) => [
   { src: `/backgrounds/${name}.webm`, type: "video/webm" },
   { src: `/backgrounds/${name}.mp4`, type: "video/mp4" },
 ];
-/** Giriş ve kayıt dışındaki sayfaların arkasındaki havadan kampüs fotoğrafı. */
-const CAMPUS_PHOTO = "/backgrounds/kampus-hava.jpg";
-/** Dikey ekranlar (telefon) için Beyza'nın hazırladığı dikey fotoğraf. */
-const CAMPUS_PHOTO_PORTRAIT = "/backgrounds/kampus-hava-telefon.jpg";
+/** Giriş/kayıt dışındaki sayfaların arkasındaki gün batımında havadan kampüs fotoğrafı (Beyza). */
+const CAMPUS_PHOTO = "/backgrounds/kampus-gunbatimi.jpg";
+/** Dikey ekranlar (telefon) için dikey kırpım. */
+const CAMPUS_PHOTO_PORTRAIT = "/backgrounds/kampus-gunbatimi-telefon.jpg";
 const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
 const VIDEO_PAGES = ["/login", "/register"];
 
@@ -38,8 +38,9 @@ export function videoOrientation(win: Window = window): "portrait" | "landscape"
 }
 
 /**
- * Sayfaların arkasındaki kampüs görüntüsü (bordo katmanın altında). Giriş ve kayıtta gündüzden
- * geceye kapı videosu, diğer sayfalarda havadan kampüs fotoğrafı. Süs amaçlıdır, ekran okuyucudan gizlidir.
+ * Sayfaların arka planı. Giriş ve kayıtta gündüzden geceye kampüs kapısı videosu; diğer
+ * sayfalarda gün batımında havadan kampüs fotoğrafı, üstünde koyu bordo buzlu cam katmanı.
+ * Süs amaçlıdır, ekran okuyucudan gizlidir.
  */
 export default function PageBackground() {
   const { pathname } = useLocation();
