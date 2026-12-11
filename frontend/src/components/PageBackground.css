@@ -21,23 +21,16 @@
   max-width: none;
   object-fit: cover;
 }
-/* Giriş/kayıt dışındaki sayfalar: masaüstü duvar kâğıdı + üstünde koyu bordo buzlu cam.
-   Duvar kâğıdı bordo, gül, altın ve mürdüm renk lekeleri; ::after koyu bordo cam katmanıdır,
-   lekeler camın arkasından yumuşakça seçilir. Beyaz metin için cam en az %66 koyu. */
-.page-bg--plain {
-  background:
-    radial-gradient(ellipse 55% 50% at 8% 10%, #c2002f, transparent 70%),
-    radial-gradient(ellipse 45% 45% at 92% 18%, #e0a83a, transparent 70%),
-    radial-gradient(ellipse 50% 55% at 75% 85%, #d0507a, transparent 70%),
-    radial-gradient(ellipse 55% 50% at 15% 92%, #6a1f58, transparent 70%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, #b8325a, transparent 75%),
-    linear-gradient(135deg, #7a0a2a 0%, #4a0618 100%);
+/* Giriş/kayıt dışındaki sayfalar: gün batımında havadan kampüs fotoğrafı + koyu bordo buzlu cam.
+   Fotoğraflar düşük çözünürlüklü (768 ve 399 px genişlik); bulanıklık büyük ekranda
+   pikselleşmeyi gizler ve cam hissi verir. Üst kısım (gökyüzü, en parlak yer) daha koyu
+   örtülür ki beyaz başlıklar okunsun. */
+.page-bg--photo .page-bg__media {
+  filter: blur(3px) saturate(115%);
+  transform: scale(1.06);
 }
-.page-bg.page-bg--plain::after {
-  content: "";
-  background: linear-gradient(180deg, rgba(52, 0, 16, 0.66) 0%, rgba(36, 0, 10, 0.76) 100%);
-  backdrop-filter: blur(40px) saturate(140%);
-  -webkit-backdrop-filter: blur(40px) saturate(140%);
+.page-bg.page-bg--photo::after {
+  background: linear-gradient(180deg, rgba(52, 0, 16, 0.72) 0%, rgba(44, 0, 13, 0.6) 45%, rgba(36, 0, 10, 0.74) 100%);
 }
 .page-bg::after {
   content: "";

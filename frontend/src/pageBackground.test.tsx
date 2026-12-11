@@ -28,12 +28,16 @@ const renderAt = (path: string) =>
     </MemoryRouter>,
   ).container.querySelector(".page-bg")!;
 
-test("giriş ve kayıt dışındaki sayfalarda fotoğraf yok, sade bordo zemin", () => {
+test("giriş ve kayıt dışındaki sayfalarda gün batımı kampüs fotoğrafı", () => {
   for (const path of ["/", "/clubs", "/dashboard"]) {
     const bg = renderAt(path);
     expect(bg).toHaveAttribute("aria-hidden", "true");
-    expect(bg).toHaveClass("page-bg--plain");
-    expect(bg.querySelector("img, video, picture")).toBeNull();
+    expect(bg).toHaveClass("page-bg--photo");
+    expect(bg.querySelector("img")).toHaveAttribute("src", "/backgrounds/kampus-gunbatimi.jpg");
+    const portrait = bg.querySelector("source")!;
+    expect(portrait).toHaveAttribute("srcset", "/backgrounds/kampus-gunbatimi-telefon.jpg");
+    expect(portrait).toHaveAttribute("media", "(max-aspect-ratio: 4/5)");
+    expect(bg.querySelector("video")).toBeNull();
   }
 });
 
