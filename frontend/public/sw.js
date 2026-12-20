@@ -6,7 +6,7 @@
  *  - Diğer statik dosyalar (ikonlar, manifest): önce ağ, yoksa önbellek.
  * Yeni sürümde CACHE adını değiştirmek yeterli; eski önbellekler activate'te silinir.
  */
-const CACHE = "uniclubs-v7";
+const CACHE = "uniclubs-v9";
 const PRECACHE = [
   "/",
   "/offline.html",
@@ -19,8 +19,8 @@ const PRECACHE = [
   "/brand/firat-logo-320.png",
   "/backgrounds/kampus.jpg",
   "/backgrounds/kampus-telefon.jpg",
-  "/backgrounds/kampus-hava.jpg",
-  "/backgrounds/kampus-hava-telefon.jpg",
+  "/backgrounds/kampus-gunbatimi.jpg",
+  "/backgrounds/kampus-gunbatimi-telefon.jpg",
 ];
 
 self.addEventListener("install", (event) => {

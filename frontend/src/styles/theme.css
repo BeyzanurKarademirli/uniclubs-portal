@@ -23,6 +23,11 @@
   --color-input: rgba(36, 0, 10, 0.45);
   --color-border: rgba(255, 255, 255, 0.18);
   --glass-blur: blur(14px) saturate(140%);
+  /* Buzlu beyaz: düz beyaz yüzeylerin yerine (menü düğmesi, kullanıcı adı, tarih rozeti,
+     etiketler, giriş alanları...). Üzerindeki bordo/koyu metin en az 4.5:1 kalır. */
+  --frost-white: rgba(255, 255, 255, 0.74);
+  --frost-white-hover: rgba(255, 255, 255, 0.88);
+  --frost-blur: blur(10px) saturate(160%);
   --shadow: 0 12px 32px rgba(20, 0, 6, 0.35);
   /* Durum renkleri */
   --color-success: #7ee2a8;
@@ -284,7 +289,10 @@ h3 {
   white-space: nowrap;
   padding: 6px var(--space-3);
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--frost-white);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: var(--frost-blur);
+  -webkit-backdrop-filter: var(--frost-blur);
   color: var(--brand);
   font-weight: 700;
   text-transform: uppercase;
@@ -433,12 +441,15 @@ h3 {
   color: #fff;
 }
 .site-header .btn--primary {
-  background: #fff;
+  background: var(--frost-white);
+  border-color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: var(--frost-blur);
+  -webkit-backdrop-filter: var(--frost-blur);
   color: var(--brand);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 .site-header .btn--primary:hover {
-  background: #ffe9ee;
+  background: var(--frost-white-hover);
   color: var(--brand);
 }
 .btn--ghost {
@@ -1052,7 +1063,10 @@ h1 {
   justify-content: center;
   height: 56px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--frost-white);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: var(--frost-blur);
+  -webkit-backdrop-filter: var(--frost-blur);
   color: var(--brand);
   line-height: 1.1;
   box-shadow: 0 4px 12px rgba(20, 0, 6, 0.3);
@@ -1311,33 +1325,47 @@ h1 {
   color: var(--color-danger);
 }
 
-/* ===== Açık kutular: kartlar, paneller ve kutucuklar sıcak beyaz =====
+/* ===== Açık kutular: kartlar, paneller ve kutucuklar buzlu beyaz cam =====
+   Zemin yarı saydam sıcak beyaz + güçlü bulanıklık; üstte hafif ışık yansıması ve
+   parlak kenar. Koyu metnin okunurluğu için saydamlık %64'ün altına inmez.
    Bordo üst menü, alt bilgi ve kampüs arka planı aynı kalır. Kutuların içinde renk
    değişkenleri koyu metne göre yeniden tanımlanır; içerideki her öğe (metin, bağlantı,
    rozet, düğme, form alanı) bu değişkenlerden renk aldığı için kendiliğinden uyar. */
 :where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link, .admin-item) {
-  --color-bg: rgba(255, 250, 248, 0.97);
-  --color-surface: #f8efee;
-  --color-input: #ffffff;
-  --color-border: #ead8da;
+  --color-bg: rgba(255, 246, 244, 0.64);
+  --color-surface: rgba(255, 255, 255, 0.42);
+  --color-input: rgba(255, 255, 255, 0.8);
+  --color-border: rgba(128, 0, 32, 0.16);
   --color-text: #2a1116;
-  --color-text-muted: #6e4f56;
-  --color-link: var(--brand);
-  --color-primary: var(--brand);
+  --color-text-muted: #4a2d34;
+  --color-link: #6e001c;
+  --color-primary: #6e001c;
   --color-primary-dark: #5c0017;
   --color-primary-light: #f6e8eb;
   --color-success: #1e7a3c;
   --color-success-bg: #1a7f43;
   --color-warning: #8a5a00;
-  --color-danger: #a4161a;
+  --color-danger: #74101a;
   --color-danger-bg: #c8102e;
   --color-neutral: #6b6466;
   color: var(--color-text);
   color-scheme: light;
 }
-/* Panelin içindeki kartlar tam beyaz: panel zemininden ayrışsın */
+/* Cam yüzey: bulanıklık, üst kenardan ışık yansıması, parlak iç kenar.
+   :is() ile gerçek özgüllük: kutuların kendi kurallarındaki kenar/gölgeyi ezer. */
+:is(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 70%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 30px rgba(20, 0, 6, 0.28);
+}
+/* Panelin içindeki kartlar biraz daha opak: panel zemininden ayrışsın */
 .panel :where(.card, .slide__link, .kpi, .notif) {
-  --color-bg: #ffffff;
+  --color-bg: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 :where(.card, .panel, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) h1 {
   text-shadow: none;
@@ -1346,7 +1374,7 @@ h1 {
   color: var(--color-primary-dark);
 }
 :where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost {
-  color: var(--brand);
+  color: var(--color-link);
   border-color: rgba(128, 0, 32, 0.45);
 }
 :where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif) .btn--ghost:hover {
@@ -1354,7 +1382,7 @@ h1 {
   color: var(--color-primary-dark);
 }
 :where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge {
-  background: #ffffff;
+  background: var(--frost-white);
 }
 :where(.card, .panel, .admin-item, .empty-state, .auth-card, .action-card, .notif, .kpi, .slide__link) .badge--registered {
   background: var(--color-success-bg);
@@ -1374,7 +1402,7 @@ h1 {
   box-shadow: none;
 }
 :where(.card, .panel, .admin-item) .tabs__tab--active {
-  color: var(--brand);
+  color: var(--color-link);
 }
 :where(.card, .panel, .auth-card, .action-card) :is(.star, .star-input__star) {
   color: #dccbcd;
@@ -1410,6 +1438,12 @@ h1 {
   background: var(--color-surface);
 }
 :not(.panel) > .admin-list > .admin-item {
-  --color-surface: #fffaf8;
-  box-shadow: var(--shadow);
+  --color-surface: rgba(255, 246, 244, 0.64);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 70%);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 30px rgba(20, 0, 6, 0.28);
 }
