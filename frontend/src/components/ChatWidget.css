@@ -152,7 +152,24 @@
   }
 }
 
-/* Sayfanın en altında yüzen düğme alt bilginin (imza) üstüne binmesin */
+/* Sayfanın en altında yüzen düğme alt bilginin (imza) üstüne binmesin.
+   Telefonda alt bilgi satırlara bölündüğü için altta boşluk bırakılır; geniş ekranda
+   alt bilgi tek satırdır, yüksekliği büyütmek yerine sağda düğme kadar yer açılır. */
 .site-footer {
   padding-bottom: calc(var(--space-4) + 64px);
+}
+@media (min-width: 700px) {
+  .site-footer {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+  .site-footer__inner {
+    padding-right: 88px;
+  }
+}
+/* 1200 px'lik içerik düğmeye ulaşmıyor: ek boşluk gerekmez */
+@media (min-width: 1344px) {
+  .site-footer__inner {
+    padding-right: var(--space-3);
+  }
 }
