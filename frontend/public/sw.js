@@ -6,7 +6,7 @@
  *  - Diğer statik dosyalar (ikonlar, manifest): önce ağ, yoksa önbellek.
  * Yeni sürümde CACHE adını değiştirmek yeterli; eski önbellekler activate'te silinir.
  */
-const CACHE = "uniclubs-v9";
+const CACHE = "uniclubs-v10";
 const PRECACHE = [
   "/",
   "/offline.html",
