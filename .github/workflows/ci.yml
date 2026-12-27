@@ -152,7 +152,9 @@ jobs:
       - name: Python bağımlılık denetimi (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit -r backend/requirements.txt
+          # Geçici istisna (28.12.2026): Pillow ImageMath tamsayı bölme çökmesi. Düzeltilmiş sürüm yok
+          # ve proje ImageMath kullanmıyor (app/core/images.py). Düzeltme çıkınca Pillow'u yükseltip kaldırın.
+          pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
