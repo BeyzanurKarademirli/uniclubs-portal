@@ -8,12 +8,14 @@ from datetime import date, datetime, time
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import CSRF_HEADER
 from app.main import create_app
 from app.modules.announcements.models import Announcement
+from app.modules.auth.models import Student
 from app.modules.chat import groq, service
 from app.modules.chat.repository import (
     PublicAnnouncement,
@@ -22,7 +24,8 @@ from app.modules.chat.repository import (
     PublicEvent,
     public_context,
 )
-from tests.conftest import mk_club, mk_event
+from app.modules.events.models import EventRegistration
+from tests.conftest import mk_club, mk_event, mk_student
 
 ORIGIN = "https://portal.test"
 KEY = "test-groq-key-SAHTE"
@@ -124,14 +127,14 @@ def test_context_separates_past_and_upcoming():
     assert upcoming.index("Akşam") < upcoming.index("Konser") and "Sabah" not in upcoming
     assert past.index("Eski") < past.index("Sabah") and "Konser" not in past
     today = _line(system, "Bugün")
-    assert "Sabah" in today and "(başladı veya bitti)" in today and "Akşam" in today
+    assert "Sabah, 5 Aralık Cumartesi 09.00 (bitti)" in today and "Akşam" in today
 
 
 def test_prompt_has_no_raw_rows():
     """Model ham "a | b | 2026-12-30" satırlarını yanıta kopyalıyordu: veri cümle biçiminde."""
     system = _system(_ctx(("Sunum", date(2026, 12, 30), time(15, 0))), datetime(2026, 12, 27, 20))
     data = system.split("Şu an:")[1]
-    assert "Sunum (K), 30 Aralık Çarşamba saat 15.00, yer: B2" in data
+    assert "Sunum (K), 30 Aralık Çarşamba saat 15.00, bitiş 17.00, yer: B2" in data
     assert "|" not in data and "2026-12-30" not in data
     assert "Join club" in system and "onay gerekmez" in system
     assert groq.FALLBACK_REPLY_TR in system
@@ -147,16 +150,59 @@ def test_schedule_states_empty_periods_and_next_event():
     system = _system(ctx, datetime(2026, 12, 27, 20, 0))
     for label in ("Bugün", "Yarın", "Bu hafta sonu", "Bu hafta:"):
         line = _line(system, label)
-        assert "etkinlik yok; sıradaki: Sunum (K), 30 Aralık Çarşamba" in line, line
+        assert line.endswith(": etkinlik yok"), line
+    assert "Sunum (K), 30 Aralık Çarşamba saat 15.00" in _line(system, "Sıradaki etkinlik")
     assert "Sunum" in _line(system, "Gelecek hafta") and "Konser" not in _line(system, "Gelecek h")
     assert "Sunum" in _line(system, "Bu ay (Aralık)") and "Atölye" not in _line(system, "Bu ay")
     assert "- 31 Aralık Perşembe: etkinlik yok\n- 1 Ocak 2027 Cuma: etkinlik yok\n" in system
     assert "- 30 Aralık Çarşamba: Sunum" in system
-    assert "Konser (K), 6 Ocak 2027 Çarşamba" in _line(system, "Gelecek ay (Ocak)")
+    assert "Konser, 6 Ocak 2027 Çarşamba 19.00" in _line(system, "Gelecek ay (Ocak)")
 
     assert "Sunum" in _line(_system(ctx, datetime(2026, 12, 29, 9)), "Yarın")
     assert "Sunum" in _line(_system(ctx, datetime(2026, 12, 29, 9)), "Bu hafta:")
-    assert "yaklaşan etkinlik yok" in _line(_system(ctx, datetime(2027, 1, 7, 9)), "Bugün")
+    assert _line(_system(ctx, datetime(2027, 1, 7, 9)), "Sıradaki etkinlik").endswith(": yok")
+
+
+def test_schedule_past_periods_and_special_days():
+    ctx = _ctx(
+        ("Atölye", date(2026, 12, 20), time(14, 0)),
+        ("Tören", date(2026, 11, 10), time(9, 0)),
+        ("Yılbaşı Partisi", date(2026, 12, 31), time(20, 0)),
+    )
+    system = _system(ctx, datetime(2026, 12, 27, 20))
+    assert "Atölye" in _line(system, "Geçen hafta")
+    assert "Tören" in _line(system, "Geçen ay (Kasım)")
+    assert _line(system, "Dün").endswith("etkinlik yok")
+    assert "Yılbaşı Partisi" in _line(system, "Yılbaşı gecesi (31 Aralık Perşembe)")
+    assert _line(system, "Yılbaşı (1 Ocak 2027 Cuma)").endswith("etkinlik yok")
+    assert "Sevgililer Günü" not in system  # 45 günden uzak
+
+
+@pytest.mark.parametrize("day", [date(2026, 1, 1), date(2028, 2, 29), date(2026, 12, 31)])
+def test_schedule_handles_calendar_edges(day):
+    ctx = _ctx(("Güncel", day, time(12, 0)))
+    system = _system(ctx, datetime.combine(day, time(13, 0)))
+    assert "(şu an sürüyor)" in _line(system, "Bugün")
+    assert "Güncel" in system.split("Şu an süren etkinlikler:")[1].split("\n\n")[0]
+
+
+def test_public_details_are_in_context(db_session):
+    club = mk_club(db_session, name="Robotik")
+    club.is_recruiting = club.is_core_team_recruiting = True
+    full = mk_event(db_session, club, title="Dolu", cap=1)
+    full.description = "Arduino\nile giriş"
+    mk_event(db_session, club, title="Boş", cap=5)
+    mk_student(db_session, "chat-reg@x.edu")
+    student_id = db_session.scalar(select(Student.id).where(Student.email == "chat-reg@x.edu"))
+    db_session.add(EventRegistration(event_id=full.id, student_id=student_id))
+    db_session.commit()
+    system = _system(public_context(db_session), datetime(2020, 1, 1))
+    lines = system.split("Yaklaşan etkinlikler:")[1].split("\n\n")[0].splitlines()
+    dolu = next(x for x in lines if x.startswith("- Dolu"))
+    assert "kontenjan dolu" in dolu and "konu: Arduino ile giriş" in dolu
+    assert "5 boş yer var; konu: yazılmamış" in next(x for x in lines if x.startswith("- Boş"))
+    assert "yeni üye arıyor; çekirdek ekip başvurusu açık" in system
+    assert "chat-reg@x.edu" not in system
 
 
 @pytest.mark.parametrize(

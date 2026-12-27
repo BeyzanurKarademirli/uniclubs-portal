@@ -200,7 +200,15 @@ def test_chat_all_roles_use_same_public_context(chat_app, db_session):
         clubs=(repository.PublicClub(public.name, "ş" * 100),),
         events=(
             repository.PublicEvent(
-                event.title, public.name, event.event_date, event.event_time, event.location
+                event.title,
+                public.name,
+                event.event_date,
+                event.event_time,
+                event.location,
+                event.description,
+                event.duration_minutes,
+                event.max_participants,
+                registered_count=0,
             ),
         ),
     )
