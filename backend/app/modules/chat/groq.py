@@ -3,8 +3,8 @@
 Yalnız `GROQ_API_KEY` tanımlıysa etkinleşir; anahtar yoksa sohbet 503 ile kapalı kalır.
 Modele yalnız sunucunun seçtiği kamuya açık bağlam (aktif ve onaylı kulüpler, onaylı
 etkinlikler, yayımlanmış duyurular) gider. Kullanıcı mesajı ayrı `user` rolünde iletilir;
-sistem talimatıyla birleştirilmez. Anahtar, mesaj ve sağlayıcı yanıtı günlüğe yazılmaz. Yeni bağımlılık
-eklememek için standart kütüphanenin HTTP istemcisi iş parçacığında çalıştırılır.
+sistem talimatıyla birleştirilmez. Anahtar, mesaj ve sağlayıcı yanıtı günlüğe yazılmaz. Yeni
+bağımlılık eklememek için standart kütüphanenin HTTP istemcisi iş parçacığında çalıştırılır.
 """
 
 import json
