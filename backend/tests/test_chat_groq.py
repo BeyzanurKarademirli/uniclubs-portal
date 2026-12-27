@@ -90,80 +90,97 @@ def test_request_shape_and_public_context_only(settings, monkeypatch):
     system, user = payload["messages"]
     assert system["role"] == "system" and user == {"role": "user", "content": "Hangi kulüpler var?"}
     assert "Yazılım Kulübü: Kod ve proje" in system["content"]
-    assert "Bahar Konseri | Müzik Kulübü | 2026-12-14 19:00" in system["content"]
-    assert groq.FALLBACK_REPLY in system["content"]
+    assert "Bahar Konseri (Müzik Kulübü), 14 Aralık" in system["content"]
     assert "Hangi kulüpler var?" not in system["content"]
     assert KEY not in json.dumps(payload)
 
 
-def test_context_marks_past_events_and_today():
-    """Canlı denemede geçmiş etkinlik "yaklaşan" sayıldı: bağlam bugünü ve durumu taşır."""
-    ctx = PublicContext(
-        clubs=(),
-        events=(
-            # Depo tarihe göre azalan sırada verir; bağlam kronolojik olmalı.
-            PublicEvent("Bahar Konseri", "K", date(2026, 12, 14), time(19, 0), "Amfi"),
-            PublicEvent("Bugünkü Sunum", "K", date(2026, 12, 5), time(15, 0), "B2"),
-            PublicEvent("Eski Atölye", "K", date(2026, 11, 28), time(14, 0), "A1"),
-        ),
+def _system(ctx, now):
+    return groq.build_messages("?", ctx, now=now)[0]["content"]
+
+
+def _ctx(*events):
+    return PublicContext(
+        clubs=(), events=tuple(PublicEvent(t, "K", d, h, "B2") for t, d, h in events)
     )
-    system = groq.build_messages("Yaklaşan etkinlikler?", ctx, today=date(2026, 12, 5))[0][
-        "content"
-    ]
-    assert "Today (Europe/Istanbul): 2026-12-05" in system
-    assert "Eski Atölye | K | 2026-11-28 14:00 (Europe/Istanbul) | A1 (past)" in system
-    assert "Bugünkü Sunum" in system and "B2 (today)" in system
-    assert "Amfi (upcoming)" in system
-    assert "same language as the user's message" in system
-    assert "Join club" in system  # ürün rehberi ekrandaki düğme adlarıyla
-    assert system.index("Eski Atölye") < system.index("Bugünkü") < system.index("Bahar Konseri")
+
+
+def _line(system, label):
+    return next(x for x in system.splitlines() if x.startswith(f"- {label}"))
+
+
+def test_context_separates_past_and_upcoming():
+    """Canlı denemede geçmiş etkinlik "yaklaşan" sayıldı; bugün başlamış olan da geçmiştir."""
+    ctx = _ctx(
+        ("Konser", date(2026, 12, 14), time(19, 0)),
+        ("Akşam", date(2026, 12, 5), time(18, 0)),
+        ("Sabah", date(2026, 12, 5), time(9, 0)),
+        ("Eski", date(2026, 11, 28), time(14, 0)),
+    )
+    system = _system(ctx, datetime(2026, 12, 5, 12, 0))
+    assert "Şu an: 5 Aralık 2026 Cumartesi saat 12.00" in system
+    upcoming, past = system.split("Yaklaşan etkinlikler:\n")[1].split("Geçmiş etkinlikler:\n")
+    past = past.split("\n\n")[0]
+    assert upcoming.index("Akşam") < upcoming.index("Konser") and "Sabah" not in upcoming
+    assert past.index("Eski") < past.index("Sabah") and "Konser" not in past
+    today = _line(system, "Bugün")
+    assert "Sabah" in today and "(başladı veya bitti)" in today and "Akşam" in today
+
+
+def test_prompt_has_no_raw_rows():
+    """Model ham "a | b | 2026-12-30" satırlarını yanıta kopyalıyordu: veri cümle biçiminde."""
+    system = _system(_ctx(("Sunum", date(2026, 12, 30), time(15, 0))), datetime(2026, 12, 27, 20))
+    data = system.split("Şu an:")[1]
+    assert "Sunum (K), 30 Aralık Çarşamba saat 15.00, yer: B2" in data
+    assert "|" not in data and "2026-12-30" not in data
+    assert "Join club" in system and "onay gerekmez" in system
     assert groq.FALLBACK_REPLY_TR in system
-    assert "no Markdown" in system  # pencere metni olduğu gibi gösterir (#60), ** görünmesin
-
-
-def _system(ctx, today, message="Bugün ne var?"):
-    return groq.build_messages(message, ctx, today=today)[0]["content"]
 
 
 def test_schedule_states_empty_periods_and_next_event():
     """27.12.2026 (pazar) denemesi: bugün boşken "bilgim yok" veya başka günün etkinliği geldi."""
-    ctx = PublicContext(
-        clubs=(),
-        events=(
-            PublicEvent("Konser", "K", date(2027, 1, 6), time(19, 0), "Amfi"),
-            PublicEvent("Sunum", "K", date(2026, 12, 30), time(15, 0), "B2"),
-            PublicEvent("Atölye", "K", date(2026, 12, 20), time(14, 0), "A1"),
-        ),
+    ctx = _ctx(
+        ("Konser", date(2027, 1, 6), time(19, 0)),
+        ("Sunum", date(2026, 12, 30), time(15, 0)),
+        ("Atölye", date(2026, 12, 20), time(14, 0)),
     )
-    system = _system(ctx, date(2026, 12, 27))
-    assert "2026-12-27 (Sunday)" in system
-    assert "- Today (2026-12-27): no events; next event: Sunum (2026-12-30)\n" in system
-    assert "- Tomorrow (2026-12-28): no events" in system
-    assert "- Rest of this week (2026-12-27): no events" in system
-    assert "- Next week (2026-12-28 to 2027-01-03): Sunum (2026-12-30)\n" in system
+    system = _system(ctx, datetime(2026, 12, 27, 20, 0))
+    for label in ("Bugün", "Yarın", "Bu hafta sonu", "Bu hafta:"):
+        line = _line(system, label)
+        assert "etkinlik yok; sıradaki: Sunum (K), 30 Aralık Çarşamba" in line, line
+    assert "Sunum" in _line(system, "Gelecek hafta") and "Konser" not in _line(system, "Gelecek h")
+    assert "Sunum" in _line(system, "Bu ay (Aralık)") and "Atölye" not in _line(system, "Bu ay")
+    assert "- 31 Aralık Perşembe: etkinlik yok\n- 1 Ocak 2027 Cuma: etkinlik yok\n" in system
+    assert "- 30 Aralık Çarşamba: Sunum" in system
+    assert "Konser (K), 6 Ocak 2027 Çarşamba" in _line(system, "Gelecek ay (Ocak)")
 
-    system = _system(ctx, date(2026, 12, 29))
-    assert "- Tomorrow (2026-12-30): Sunum (2026-12-30)" in system
-    assert "- Rest of this week (2026-12-29 to 2027-01-03): Sunum (2026-12-30)\n" in system
-    assert "- Today (2027-01-07): no events; next event: none" in _system(ctx, date(2027, 1, 7))
+    assert "Sunum" in _line(_system(ctx, datetime(2026, 12, 29, 9)), "Yarın")
+    assert "Sunum" in _line(_system(ctx, datetime(2026, 12, 29, 9)), "Bu hafta:")
+    assert "yaklaşan etkinlik yok" in _line(_system(ctx, datetime(2027, 1, 7, 9)), "Bugün")
 
 
 @pytest.mark.parametrize(
-    ("message", "expected"),
+    ("message", "english"),
     [
-        ("BUGÜN etkinlik var mı", True),
-        ("Yarın ne var?", True),
-        ("Which events are this week?", True),
-        ("Hangi etkinlikler var?", False),
-        ("Son duyurular neler?", False),
+        ("How do I get my certificate?", True),
+        ("which events are today?", True),
+        ("bugun etknlik varmı", False),
+        ("hangi etkinlikler var", False),
+        ("What is Müzik Kulübü?", False),  # Türkçe harf: karar modele kalır
     ],
 )
-def test_schedule_only_for_period_questions(message, expected):
-    system = _system(PublicContext(clubs=(), events=()), date(2026, 12, 27), message)
-    assert ("Schedule:\n" in system) is expected
+def test_english_message_gets_english_rule(message, english):
+    system = groq.build_messages(message, _ctx(), now=datetime(2026, 12, 27, 9))[0]["content"]
+    assert (groq.ENGLISH_RULE in system) is english
 
 
-def test_announcements_and_membership_rule_in_prompt():
+def test_bold_markers_are_removed(settings, monkeypatch):
+    answer = _ok("**Join club** düğmesine bas.")
+    monkeypatch.setattr(groq.urllib.request, "urlopen", _fake_urlopen([], answer))
+    assert asyncio.run(groq.groq_reply("?", _ctx())) == "Join club düğmesine bas."
+
+
+def test_announcements_in_prompt():
     ctx = PublicContext(
         clubs=(),
         events=(),
@@ -174,9 +191,8 @@ def test_announcements_and_membership_rule_in_prompt():
             ),
         ),
     )
-    system = _system(ctx, date(2026, 12, 27))
-    assert "- Hoş geldiniz! | UniClubs Portal | 2026-12-27 | İlk duyuru" in system
-    assert "no approval is needed" in system
+    system = _system(ctx, datetime(2026, 12, 27, 9))
+    assert "- Hoş geldiniz! (portal geneli, 27 Aralık Pazar): İlk duyuru" in system
 
 
 def test_context_has_only_public_announcements(db_session):
@@ -205,7 +221,7 @@ def test_non_reasoning_model_has_no_reasoning_parameter(settings, monkeypatch):
     asyncio.run(groq.groq_reply("Merhaba", PublicContext(clubs=(), events=())))
     payload = json.loads(captured[0][0].data)
     assert "reasoning_effort" not in payload
-    assert "- (none)" in payload["messages"][0]["content"]
+    assert "- (yok)" in payload["messages"][0]["content"]
 
 
 @pytest.fixture
