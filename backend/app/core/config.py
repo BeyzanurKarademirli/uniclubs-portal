@@ -48,8 +48,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     GROQ_API_KEY: str = ""
     # Doküman §11.12 llama-3.1-8b-instant diyor; Groq bu modeli 16.08.2026'da kapattı ve
-    # yerine openai/gpt-oss-20b öneriyor. Model değişirse yalnız bu ortam değişkeni değişir.
-    GROQ_MODEL: str = "openai/gpt-oss-20b"
+    # yerine openai/gpt-oss-20b önerdi. 20b canlı denemede İngilizce soruya Türkçe yanıt verdiği
+    # için aynı ücretsiz plandaki 120b seçildi (27.12.2026). Model değişirse yalnız bu ortam
+    # değişkeni değişir.
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     FRONTEND_URL: str = "http://localhost:5173"
     MEDIA_DIR: str = "media"
     ATTENDANCE_TOKEN_TTL: int = 120  # sn (ADR-006)
