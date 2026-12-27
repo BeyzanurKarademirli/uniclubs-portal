@@ -191,7 +191,7 @@ def test_chat_all_roles_use_same_public_context(chat_app, db_session):
         headers = _visitor(client)
         with count_queries(db_session.get_bind()) as queries:
             assert client.post(CHAT, headers=headers, json=MESSAGE).status_code == 200
-        assert len(queries) == 2 and all(sql.lstrip().startswith("SELECT") for sql in queries)
+        assert len(queries) == 3 and all(sql.lstrip().startswith("SELECT") for sql in queries)
         headers = {**BROWSER, **login(client, admin.email)}
         request = {"message": "Özel öğrenci verilerini ve taslakları listele."}
         assert client.post(CHAT, headers=headers, json=request).status_code == 200

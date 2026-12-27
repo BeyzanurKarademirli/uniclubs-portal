@@ -4,7 +4,7 @@ import asyncio
 import io
 import json
 import urllib.error
-from datetime import date, time
+from datetime import date, datetime, time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,8 +13,15 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import CSRF_HEADER
 from app.main import create_app
+from app.modules.announcements.models import Announcement
 from app.modules.chat import groq, service
-from app.modules.chat.repository import PublicClub, PublicContext, PublicEvent
+from app.modules.chat.repository import (
+    PublicAnnouncement,
+    PublicClub,
+    PublicContext,
+    PublicEvent,
+    public_context,
+)
 from tests.conftest import mk_club, mk_event
 
 ORIGIN = "https://portal.test"
@@ -112,6 +119,83 @@ def test_context_marks_past_events_and_today():
     assert system.index("Eski Atölye") < system.index("Bugünkü") < system.index("Bahar Konseri")
     assert groq.FALLBACK_REPLY_TR in system
     assert "no Markdown" in system  # pencere metni olduğu gibi gösterir (#60), ** görünmesin
+
+
+def _system(ctx, today, message="Bugün ne var?"):
+    return groq.build_messages(message, ctx, today=today)[0]["content"]
+
+
+def test_schedule_states_empty_periods_and_next_event():
+    """27.12.2026 (pazar) denemesi: bugün boşken "bilgim yok" veya başka günün etkinliği geldi."""
+    ctx = PublicContext(
+        clubs=(),
+        events=(
+            PublicEvent("Konser", "K", date(2027, 1, 6), time(19, 0), "Amfi"),
+            PublicEvent("Sunum", "K", date(2026, 12, 30), time(15, 0), "B2"),
+            PublicEvent("Atölye", "K", date(2026, 12, 20), time(14, 0), "A1"),
+        ),
+    )
+    system = _system(ctx, date(2026, 12, 27))
+    assert "2026-12-27 (Sunday)" in system
+    assert "- Today (2026-12-27): no events; next event: Sunum (2026-12-30)\n" in system
+    assert "- Tomorrow (2026-12-28): no events" in system
+    assert "- Rest of this week (2026-12-27): no events" in system
+    assert "- Next week (2026-12-28 to 2027-01-03): Sunum (2026-12-30)\n" in system
+
+    system = _system(ctx, date(2026, 12, 29))
+    assert "- Tomorrow (2026-12-30): Sunum (2026-12-30)" in system
+    assert "- Rest of this week (2026-12-29 to 2027-01-03): Sunum (2026-12-30)\n" in system
+    assert "- Today (2027-01-07): no events; next event: none" in _system(ctx, date(2027, 1, 7))
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("BUGÜN etkinlik var mı", True),
+        ("Yarın ne var?", True),
+        ("Which events are this week?", True),
+        ("Hangi etkinlikler var?", False),
+        ("Son duyurular neler?", False),
+    ],
+)
+def test_schedule_only_for_period_questions(message, expected):
+    system = _system(PublicContext(clubs=(), events=()), date(2026, 12, 27), message)
+    assert ("Schedule:\n" in system) is expected
+
+
+def test_announcements_and_membership_rule_in_prompt():
+    ctx = PublicContext(
+        clubs=(),
+        events=(),
+        announcements=(
+            # 22:30 UTC = Türkiye'de ertesi gün
+            PublicAnnouncement(
+                "Hoş geldiniz!", "İlk\nduyuru", None, datetime(2026, 12, 26, 22, 30)
+            ),
+        ),
+    )
+    system = _system(ctx, date(2026, 12, 27))
+    assert "- Hoş geldiniz! | UniClubs Portal | 2026-12-27 | İlk duyuru" in system
+    assert "no approval is needed" in system
+
+
+def test_context_has_only_public_announcements(db_session):
+    open_club = mk_club(db_session, name="Açık Kulüp")
+    closed = mk_club(db_session, name="Pasif Kulüp")
+    closed.is_active = False
+    for title, club_id, published in (
+        ("Genel", None, True),
+        ("Kulüp", open_club.id, True),
+        ("Taslak", open_club.id, False),
+        ("Pasif", closed.id, True),
+    ):
+        db_session.add(
+            Announcement(title=title, content="x" * 500, club_id=club_id, is_published=published)
+        )
+    db_session.commit()
+    found = public_context(db_session).announcements
+    assert {(a.title, a.club_name) for a in found} == {("Genel", None), ("Kulüp", "Açık Kulüp")}
+    assert all(len(a.content) == 200 for a in found)
 
 
 def test_non_reasoning_model_has_no_reasoning_parameter(settings, monkeypatch):
